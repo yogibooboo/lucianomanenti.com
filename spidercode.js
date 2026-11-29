@@ -304,7 +304,10 @@ var scala = {
 			scala.scaladowny = ev.offsetY;
 			scala.deltamovex = 0;
 			scala.deltamovey = 0;
-			scala.checkgruppo(scala.cartadown);
+			// Se il gruppo non e' spostabile (carta coperta, sequenza rotta) non
+			// si entra nel trascinamento: prima giocomove usava un
+			// gruppomove.prima rimasto dalla mossa precedente (errore a 335).
+			if (!scala.checkgruppo(scala.cartadown)) scala.scaladown = false;
 		}
 		return;
 	},
@@ -312,6 +315,7 @@ var scala = {
 	giocomove: function (ev) {
 
 		if (!scala.scaladown) return;
+		if (!scala.gruppomove.ncarte || !scala.gruppomove.stecca) return;
 		var deltax = ev.offsetX - scala.scaladownx;
 		var deltay = ev.offsetY - scala.scaladowny;
 		scala.deltamovex = deltax;
@@ -338,7 +342,7 @@ var scala = {
 		scala.gruppomove.nsteccaattacca = 100;
 
 
-		if ((nsteccavicina < 10)) {
+		if ((nsteccavicina >= 0) && (nsteccavicina < 10)) {
 			steccavicina = scala.stecche[nsteccavicina];
 
 			if (steccavicina.length != 0) {
@@ -430,7 +434,7 @@ var scala = {
 	},
 
 	muovigruppo: function (steccasource, nsteccadest) {
-		if (nsteccadest == 100) return false
+		if (!(nsteccadest >= 0 && nsteccadest < 10)) return false   // 100 = nessuna destinazione
 		scala.moves++;
 		scala.pushstato();
 		var mcarta, lsteccadest = scala.stecche[nsteccadest].length;
@@ -464,7 +468,8 @@ var scala = {
 	},
 
 	deselect: function () {
-		for (var i = 0; i < 104; i++) {
+		if (!scala.stock) return;
+		for (var i = 0; i < scala.stock.length; i++) {
 			scala.stock[i].selected = false;
 			scala.stock[i].dragging = false;
 		}
@@ -544,6 +549,7 @@ var scala = {
 		scala.gruppomove.ncarte = 0;
 		var stecca = scala.stecche[cartagruppo.stecca]
 		scala.gruppomove.stecca = stecca;
+		if (!stecca || !cartagruppo.carta) return false;
 		var ncarte = stecca.length;
 		if (ncarte == 0) return false;   //non dovrebbe succedere
 		if (!cartagruppo.carta.faceUp) return false;
@@ -652,6 +658,7 @@ var scala = {
 			}
 		}
 
+		if (!(carta >= 0)) return false;   // tocco sopra la prima carta: indice negativo
 		punta.stecca = stecca;
 		punta.carte = carteinstecca;
 		punta.ncarta = carta;
