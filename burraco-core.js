@@ -445,10 +445,38 @@ function selezionaPersonaggiCasuali(numero) {
 // Unica fonte di verità — usata da core.js, burraco-ui.js e popup analisi
 // ============================================================================
 window.isCartaAttaccabileACombo = function(carta, combo) {
+    // QUESTIONE IN SOSPESO (29/11/2026): questo filtro butta via anche la
+    // pinella che sta nella sua posizione naturale, che matta non e'. Cosi'
+    // numMatte la conta per matta e l'IA non vede alcune attaccature lecite
+    // (es. AF 2F 3F con il 2F naturale: un secondo 2 come matta del 4 e'
+    // legale, ma qui risulta no). Chi la sistema deve guardare le posizioni
+    // come fa `matteUsate` in Combinazione, non i conteggi. Lasciata fuori
+    // dalla correzione del 29/11/2026 perche' non e' chirurgica: cambia il
+    // ventaglio di mosse dell'IA in casi che il banco appaiato non copre.
     var fisiche = combo.carte.filter(function(c) { return !c.isJolly && !c.isPinella; });
     var numMatte = combo.carte.length - fisiche.length;
     if (fisiche.length === 0) return false;
-    if (carta.isJolly || carta.isPinella) return numMatte === 0;
+    if (carta.isJolly) return numMatte === 0;
+    if (carta.isPinella) {
+        // Una pinella del seme della scala che cade nella sua posizione
+        // naturale (il 2) NON agisce da matta: si puo' attaccare anche se la
+        // combinazione ne ha gia' una. Fuori da quel caso resta la regola di
+        // prima: fa la matta, e una sola per combinazione.
+        var dueNaturale = false;
+        var giaUnDue = combo.carte.some(function(c) {
+            return c.isPinella && c.seme === carta.seme && !c.jollycomeNumero;
+        });
+        if (!giaUnDue && carta.seme === fisiche[0].seme &&
+            !fisiche.every(function(c) { return c.numero === fisiche[0].numero; })) {
+            var nn = fisiche.map(function(c) { return c.numero; }).sort(function(a,b){ return a-b; });
+            var altaConAsso = nn[0] === 1 && nn.some(function(n){ return n >= 10; });
+            // Nelle scale alte il 2 non entra (giro A-2 vietato); negli altri
+            // casi il posto del 2 esiste se c'e' il 3 davanti o l'asso dietro.
+            if (!altaConAsso && (nn.indexOf(3) !== -1 || nn.indexOf(1) !== -1)) dueNaturale = true;
+        }
+        if (!dueNaturale) return numMatte === 0;
+        return true;
+    }
     var isTris = fisiche.every(function(c) { return c.numero === fisiche[0].numero; });
     if (isTris) return carta.numero === fisiche[0].numero;
     if (carta.seme !== fisiche[0].seme) return false;

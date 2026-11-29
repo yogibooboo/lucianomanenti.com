@@ -1371,6 +1371,36 @@ body {
     transform-origin: bottom left;
 }
 
+/* PROVA (29/11/2026): la carta calata sotto il puntatore viene in primo piano.
+   Le carte di una combinazione si sovrappongono (margin-bottom negativo),
+   quindi di ognuna si vede solo la fascia alta e sulle figure il seme puo'
+   restare coperto. Qui NON si tocca la geometria: cambia solo l'ordine di
+   sovrapposizione, cosi' la carta sotto il puntatore si vede intera.
+   La classe la mette `setupCarteInPrimoPiano` in burraco-ui.js e NON `:hover`:
+   appena una carta sale si prenderebbe anche l'area di quella sotto, e
+   scendendo col cursore non si scoprirebbe piu' niente fino al suo bordo
+   inferiore. Il codice sceglie la carta con la geometria A RIPOSO, che lo
+   z-index non cambia, quindi il cursore scopre le carte in tutti i versi.
+   Solo su puntatore vero: sul tocco il sollevamento resterebbe appiccicato. */
+@media (hover: hover) and (pointer: fine) {
+    .combinazione .carta.in-primo-piano {
+        /* Solo l'ordine di sovrapposizione, la carta sollevata deve apparire
+           identica a com'e' quando sta giu'. L'ombra di `.carta` va spenta:
+           a riposo cade sotto la carta seguente e non si vede, mentre qui
+           finirebbe SOPRA di lei e si leggerebbe come un bordino scuro. */
+        z-index: 50;
+        box-shadow: none;
+    }
+
+    /* Quando le combinazioni sono tante si comprimono una sull'altra
+       (margini negativi in `comprimiCombinazioni`): serve alzare anche la
+       colonna, altrimenti la vicina continua a coprirla. L'`!important`
+       perche' li' lo z-index e' scritto inline dal codice. */
+    .area-combinazioni .combinazione.in-primo-piano {
+        z-index: 300 !important;
+    }
+}
+
 /* Burraco indicator */
 .combinazione.burraco-pulito {
     border: 4px solid #ffd700;

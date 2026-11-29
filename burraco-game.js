@@ -64,6 +64,16 @@ function aiEpocaValida(epoca) {
     return (game.aiEpoch || 0) === epoca;
 }
 
+// Fa partire un turno AI fra ms millisecondi (subito, in fast mode). L'epoca si
+// prende ADESSO, non quando il timer scatta: se nell'attesa arriva un undo o una
+// partita nuova, il turno prenotato non deve piu' partire. Prima leggeva l'epoca
+// turnoAI, cioe' gia' quella nuova, e la IA giocava al posto della persona.
+function programmaTurnoAI(ms) {
+    const epoca = game.aiEpoch || 0;
+    const parti = () => { if (aiEpocaValida(epoca)) turnoAI(); };
+    if (game.fastMode) _fastTick(parti); else setTimeout(parti, ms);
+}
+
 // Rimuove le carte volanti lasciate a meta' da un'animazione abortita.
 // Sono div.carta appesi a document.body con position:fixed (vedi animaCarta):
 // si autorimuoverebbero comunque a fine transizione, ma resterebbero visibili
@@ -293,6 +303,9 @@ function iniziaPartita() {
     document.body.classList.remove('modalita-1v1', 'modalita-2v2');
     document.body.classList.add('modalita-' + game.modalita);
 
+    // Turni AI e scarti ancora sospesi sono della partita vecchia
+    invalidaTurnoAI();
+
     // Reset stato
     game.stati = [];
     game.carteSelezionate = [];
@@ -398,7 +411,7 @@ function iniziaPartita() {
     if (typeof window.burracoOnInizio === 'function') {
         window.burracoOnInizio();
     } else if (!game.giocatori[game.giocatoreCorrente].isUmano) {
-        setTimeout(turnoAI, 1000);
+        programmaTurnoAI(1000);
     }
 }
 
@@ -659,6 +672,19 @@ function verificaScala(carte) {
         });
     }
 
+    // Con DUE o piu' pinelle dello stesso seme serve anche l'assegnazione
+    // MISTA: una fa la matta, le altre stanno nella loro posizione naturale
+    // (es. 2F-3F-[2F come 4]-5F). Le opzioni A e B restano le prime provate,
+    // quindi nessuna combinazione oggi valida cambia lettura.
+    if (pinelleStesoSeme.length >= 2) {
+        for (let i = 0; i < pinelleStesoSeme.length; i++) {
+            opzioni.push({
+                normali: [...altreNormali, ...pinelleStesoSeme.filter((_, k) => k !== i)],
+                jolly: [...jollyVeri, ...pinelleAltroSeme, pinelleStesoSeme[i]]
+            });
+        }
+    }
+
     for (const opz of opzioni) {
         const ris = _verificaScalaOpzione(opz.normali, opz.jolly, carte, seme);
         if (ris.valida) return ris;
@@ -755,14 +781,49 @@ function ordinaScalaConJolly(carte, assoAlto = false) {
             return num;
         }).sort((a, b) => a - b);
 
-        if (jollyTest.length <= 1 && verificaSequenza(numeriTest, jollyTest.length)) {
+        // Senza questo controllo un doppione (due pinelle dello stesso seme
+        // prese entrambe per naturali) passerebbe: verificaSequenza vede un
+        // gap di -1 e si ritrova una matta in piu' di quelle che ha.
+        let doppioneTest = false;
+        for (let k = 1; k < numeriTest.length; k++) {
+            if (numeriTest[k] === numeriTest[k - 1]) doppioneTest = true;
+        }
+        if (!doppioneTest && jollyTest.length <= 1 && verificaSequenza(numeriTest, jollyTest.length)) {
             // Pinella come naturale funziona
             normali = normaliTest;
             jolly = jollyTest;
         } else {
-            // Pinella come matta
-            normali = [...altreNormali];
-            jolly = [...jollyVeri, ...pinelleStesoSeme, ...pinelleAltroSeme];
+            // Assegnazione MISTA: una sola pinella fa la matta, le altre
+            // stanno al posto loro. Ha senso solo da DUE pinelle dello stesso
+            // seme in su: sotto, questo ramo non e' raggiungibile.
+            let mista = false;
+            if (pinelleStesoSeme.length >= 2) {
+                for (let i = 0; i < pinelleStesoSeme.length && !mista; i++) {
+                    const natTest = [...altreNormali, ...pinelleStesoSeme.filter((_, k) => k !== i)];
+                    const mattaTest = [...jollyVeri, ...pinelleAltroSeme, pinelleStesoSeme[i]];
+                    if (mattaTest.length > 1) continue;
+                    const numMix = natTest.map(c => {
+                        let num = c.numero;
+                        if (assoAlto && num === 1) num = 14;
+                        return num;
+                    }).sort((a, b) => a - b);
+                    let doppione = false;
+                    for (let k = 1; k < numMix.length; k++) {
+                        if (numMix[k] === numMix[k - 1]) doppione = true;
+                    }
+                    if (doppione) continue;
+                    if (verificaSequenza(numMix, mattaTest.length)) {
+                        normali = natTest;
+                        jolly = mattaTest;
+                        mista = true;
+                    }
+                }
+            }
+            if (!mista) {
+                // Pinella come matta
+                normali = [...altreNormali];
+                jolly = [...jollyVeri, ...pinelleStesoSeme, ...pinelleAltroSeme];
+            }
         }
     } else {
         normali = [...altreNormali];
@@ -962,7 +1023,10 @@ function puoAggiungereACombinazione(carta, combinazione) {
             const pinellaNaturale = combinazione.carte.find(c =>
                 c.isPinella && c.jollycomeNumero === null
             );
-            if (pinellaNaturale) {
+            // Due pinelle dello stesso seme non si sostituiscono a vicenda:
+            // lo scambio non cambierebbe nulla, la carta nuova va AGGIUNTA
+            // (es. AF 2F 3F piu un secondo 2F, che fa la matta del 4).
+            if (pinellaNaturale && pinellaNaturale.seme !== carta.seme) {
                 return { sostituzione: true, matta: pinellaNaturale };
             }
         }
@@ -1321,7 +1385,7 @@ function prossimoTurno() {
     aggiornaIndicatoreTurno();
 
     if (!game.giocatori[game.giocatoreCorrente].isUmano) {
-        if (game.fastMode) _fastTick(turnoAI); else setTimeout(turnoAI, 1000);
+        programmaTurnoAI(1000);
     } else {
         // Turno dell'umano: salva stato post-AI come punto di ripristino
         salvaStato('inizio-turno');
@@ -1386,7 +1450,9 @@ async function turnoAI() {
     }
 
     const giocatore = game.giocatori[game.giocatoreCorrente];
-    if (giocatore.isUmano) _anomalia('ia-su-umano');   // solo osservazione, vedi _anomalia
+    // Il turno e' di una persona: la IA non ha niente da fare. Non dovrebbe piu'
+    // succedere (vedi programmaTurnoAI); l'evento dice se succede lo stesso.
+    if (giocatore.isUmano) { _anomalia('ia-su-umano'); return; }
     const selettoreCarte = getSelettoreCarteGiocatore(giocatore);
     const isLaterale = giocatore.posizione === 'left' || giocatore.posizione === 'right';
 
@@ -1587,6 +1653,7 @@ async function turnoAI() {
                     rotazioneFinale: isLaterale ? 90 : 0
                 });
                 ultimaCarta.style.visibility = 'visible';
+                if (!vivo()) return;
             }
             controlloMazzoEsaurito();
         }
@@ -2550,8 +2617,10 @@ function _automaPersonaggiDaConfig(cfg) {
 // turno IA aspetta di partire. Osserva soltanto: non deve MAI cambiare la
 // partita, percio' sta tutta in try/catch e non restituisce niente.
 // In Analytics: evento anomalia, con dove e dettagli. Al massimo tre per pagina.
-// _scartoInVolo e' l'ora di partenza dell'animazione dello scarto, 0 se non c'e'.
-let _scartoInVolo = 0;
+// _scartoInVolo e' l'epoca (vedi invalidaTurnoAI) dello scarto della persona che
+// sta volando, null se non ce n'e'. Finche' vola la mossa e' fatta: niente altri
+// scarti ne' calate. Un undo cambia l'epoca e quindi lo libera da se'.
+let _scartoInVolo = null;
 let _ultimaAzione = { nome: 'nessuna', ora: 0 };
 let _anomalieMandate = 0;
 
@@ -2559,10 +2628,15 @@ function _segnaAzione(nome) {
     _ultimaAzione = { nome: nome, ora: Date.now() };
 }
 
-// Dopo un secondo l'animazione (300 ms) e' certo finita: un'ora rimasta segnata
-// per un errore non deve far contare anomalie per tutta la partita.
 function _scartoVola() {
-    return _scartoInVolo > 0 && Date.now() - _scartoInVolo < 1000;
+    return _scartoInVolo !== null && aiEpocaValida(_scartoInVolo);
+}
+
+// Da chiamare all'ingresso delle azioni della persona: vero se vanno ignorate.
+function _bloccatoDaScarto(dove) {
+    if (!_scartoVola()) return false;
+    _anomalia(dove);
+    return true;
 }
 
 function _anomalia(dove) {
@@ -2583,10 +2657,6 @@ function _anomalia(dove) {
 // Salva uno snapshot PRIMA di ogni azione del giocatore umano
 function salvaStato(azione) {
     if (azione.indexOf('inizio-') !== 0) {
-        if (_scartoVola()) {
-            if (azione === 'scarta') _anomalia('doppio-scarto');
-            else if (azione === 'combinazione' || azione === 'aggiungi-carta') _anomalia('calata-in-volo');
-        }
         _segnaAzione(azione);
     }
     if (!game.undoStack) game.undoStack = [];
@@ -2613,13 +2683,17 @@ function undo() {
     // conseguenza dello scarto che stiamo annullando.
     const durantTurnoAI = !game.giocatori[game.giocatoreCorrente]?.isUmano;
     if (durantTurnoAI) {
-        invalidaTurnoAI();
-        pulisciCarteVolanti();
         // Risali fino allo snapshot salvato PRIMA dell'ultimo scarto umano.
         const idxScarto = game.undoStack.map(s => s.azione).lastIndexOf('scarta');
         if (idxScarto < 0) return;          // nessuno scarto da annullare
         game.undoStack.length = idxScarto + 1;
     }
+
+    // Solo adesso che si annulla davvero (prima, uscendo qui sopra, il turno AI
+    // restava abortito e la partita ferma). Vale anche nel turno della persona:
+    // il suo scarto puo' essere ancora in volo e non deve passare il turno.
+    invalidaTurnoAI();
+    pulisciCarteVolanti();
 
     // Se siamo a inizio turno (prima della pesca), il top e' 'inizio-turno'
     // che e' lo stesso stato attuale: saltarlo e tornare allo scarto precedente
@@ -2631,6 +2705,10 @@ function undo() {
     // Ripristina il turno
     game.turno = stato.turno;
     game.giocatoreCorrente = 0;
+
+    // Non sta nello snapshot: se l'ultima carta l'aveva pescata un turno annullato,
+    // la partita non e' piu' all'ultimo turno.
+    game.ultimoTurno = game.mazzo.length <= 2;
 
     // Ricalcola punteggi
     calcolaPunteggi();

@@ -1014,6 +1014,79 @@ function comprimiCombinazioni(container, containerSel) {
     }
 }
 
+// ============================================================================
+// CARTA CALATA IN PRIMO PIANO (prova del 29/11/2026)
+// ============================================================================
+// Nelle combinazioni calate le carte si sovrappongono e di ognuna si vede
+// solo la fascia alta: sulle figure il seme puo' restare coperto. Qui la
+// carta sotto il puntatore viene portata davanti alle altre (solo z-index,
+// la geometria non cambia).
+//
+// Perche' non basta `:hover`: appena una carta sale, si prende anche l'area
+// che a riposo era della carta sotto, e il cursore che scende non scopre piu'
+// niente fino al bordo inferiore di quella sollevata. Qui la carta si sceglie
+// con i rettangoli A RIPOSO - che lo z-index non tocca - usando la stessa
+// regola del browser: sta sopra l'ultima del DOM. Per l'area "loro" l'ordine
+// e' rovesciato, perche' `comprimiCombinazioni` ci scrive lo z-index inline.
+
+var _cartaInPrimoPiano = null;
+
+function _puntoDentro(el, x, y) {
+    var r = el.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+function _togliPrimoPiano() {
+    if (!_cartaInPrimoPiano) return;
+    _cartaInPrimoPiano.classList.remove('in-primo-piano');
+    if (_cartaInPrimoPiano.parentElement) {
+        _cartaInPrimoPiano.parentElement.classList.remove('in-primo-piano');
+    }
+    _cartaInPrimoPiano = null;
+}
+
+function _aggiornaPrimoPiano(container, x, y) {
+    var combs = Array.prototype.slice.call(container.querySelectorAll('.combinazione'));
+    if (container.id.indexOf('loro') !== -1) combs.reverse();
+
+    var comb = null;
+    for (var i = 0; i < combs.length; i++) {
+        if (_puntoDentro(combs[i], x, y)) comb = combs[i];
+    }
+
+    var carta = null;
+    if (comb) {
+        var carte = comb.querySelectorAll('.carta');
+        for (var j = 0; j < carte.length; j++) {
+            if (_puntoDentro(carte[j], x, y)) carta = carte[j];
+        }
+    }
+
+    if (carta === _cartaInPrimoPiano) return;
+    _togliPrimoPiano();
+    if (!carta) return;
+    carta.classList.add('in-primo-piano');
+    if (carta.parentElement) carta.parentElement.classList.add('in-primo-piano');
+    _cartaInPrimoPiano = carta;
+}
+
+function setupCarteInPrimoPiano() {
+    // Sul tocco no: il sollevamento resterebbe appiccicato dopo il tap.
+    if (!window.matchMedia ||
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    ['#combinazioni-noi', '#combinazioni-loro'].forEach(function (sel) {
+        var container = $(sel);
+        if (!container) return;
+        // Il listener sta sul contenitore, che `renderAreaCombinazioni` non
+        // ricrea (svuota solo l'innerHTML): si attacca una volta sola.
+        container.addEventListener('mousemove', function (e) {
+            _aggiornaPrimoPiano(container, e.clientX, e.clientY);
+        });
+        container.addEventListener('mouseleave', _togliPrimoPiano);
+    });
+}
+
 function renderPunteggi() {
     if (game.fastMode) return;
     // Pannello torneo: visibile solo in modalita torneo
@@ -1187,10 +1260,40 @@ function _animaVoloDeal(fromR, toR, duration, callback) {
     setTimeout(finish, duration + 200);
 }
 
+// Le mani si nascondono gia' PRIMA del toast del mazziere: `iniziaPartita`
+// chiama `render()`, che dipinge subito tutte le carte, e l'animazione parte
+// solo 1200 ms dopo. Senza questo, il giocatore vede la mano gia' servita,
+// la vede sparire e poi la vede distribuire. Nascondere qui non sposta niente:
+// `visibility` lascia il posto occupato, quindi i rettangoli di arrivo
+// dell'animazione restano quelli giusti.
+
+function _contenitoriManiDeal() {
+    return [
+        document.getElementById('carte-giocatore'),
+        document.getElementById('carte-compagno'),
+        document.getElementById('carte-avv-sx'),
+        document.getElementById('carte-avv-dx')
+    ];
+}
+
+function nascondiManiPerDeal() {
+    _contenitoriManiDeal().forEach(function (c) {
+        if (c) c.querySelectorAll('.carta').forEach(function (el) { el.style.visibility = 'hidden'; });
+    });
+}
+
+function mostraManiDopoDeal() {
+    _contenitoriManiDeal().forEach(function (c) {
+        if (c) c.querySelectorAll('.carta').forEach(function (el) { el.style.visibility = ''; });
+    });
+}
+
 function animaDealBurraco(onComplete) {
-    if (game.fastMode) { if (onComplete) onComplete(); return; }
+    if (game.fastMode) { mostraManiDopoDeal(); if (onComplete) onComplete(); return; }
     const mazzoEl = document.getElementById('mazzo');
-    if (!mazzoEl) { if (onComplete) onComplete(); return; }
+    // Senza mazzo non si anima: le carte nascoste prima del toast vanno
+    // rimesse, altrimenti la mano resta invisibile.
+    if (!mazzoEl) { mostraManiDopoDeal(); if (onComplete) onComplete(); return; }
 
     const containerMap = {
         'bottom': document.getElementById('carte-giocatore'),
@@ -1224,13 +1327,11 @@ function animaDealBurraco(onComplete) {
         return item.cardEl ? item.cardEl.getBoundingClientRect() : null;
     });
 
-    // Nascondi tutte le carte
-    Object.values(containerMap).forEach(function (c) {
-        if (c) c.querySelectorAll('.carta').forEach(function (el) { el.style.visibility = 'hidden'; });
-    });
+    // Nascondi tutte le carte (di solito gia' fatto prima del toast)
+    nascondiManiPerDeal();
 
     const total = sequence.length;
-    if (total === 0) { if (onComplete) onComplete(); return; }
+    if (total === 0) { mostraManiDopoDeal(); if (onComplete) onComplete(); return; }
 
     const STAGGER = 45;
     const ANIM_DURATION = 280;
@@ -1447,6 +1548,7 @@ function pescaDaScarti() {
 }
 
 async function scartaCarta(carta, fromRect = null) {
+    if (_bloccatoDaScarto('doppio-scarto')) return;
     if (game.fase !== 'gioco') {
         mostraMessaggio('Pescare prima di scartare', 'error');
         setTimeout(nascondiMessaggio, 2000);
@@ -1531,11 +1633,21 @@ async function scartaCarta(carta, fromRect = null) {
             fakePartenza.style.height = '1px';
             document.body.appendChild(fakePartenza);
 
-            _scartoInVolo = Date.now();   // diagnostica, vedi _anomalia
-            await animaCarta(carta, fakePartenza, cartaElFinale, { mostraFronte: true });
-            _scartoInVolo = 0;
+            // Finche' la carta vola lo scarto e' bloccato (vedi _scartoInVolo)
+            const epoca = game.aiEpoch || 0;
+            _scartoInVolo = epoca;
+            try {
+                await animaCarta(carta, fakePartenza, cartaElFinale, { mostraFronte: true });
+            } finally {
+                // Solo se e' ancora il proprio: dopo un undo puo' esserci in volo
+                // uno scarto nuovo
+                if (_scartoInVolo === epoca) _scartoInVolo = null;
+                fakePartenza.remove();
+            }
 
-            fakePartenza.remove();
+            // Annullato (o partita nuova) mentre volava: il turno non si passa
+            if (!aiEpocaValida(epoca)) return;
+
             cartaElFinale.style.visibility = 'visible';
         }
     }
@@ -1590,6 +1702,7 @@ function toggleSelezioneCarta(carta) {
 
 async function depositaCombinazione(e) {
     if (game.fase !== 'gioco') return;
+    if (game.carteSelezionate.length > 0 && _bloccatoDaScarto('calata-in-volo')) return;
 
     // Se ci sono carte selezionate e si clicca su una combinazione, prova ad attaccarle
     if (game.carteSelezionate.length > 0) {
@@ -1866,6 +1979,7 @@ function riordinaCartaMano(cartaOrigine, cartaDest) {
 // Aggiunge una carta a una combinazione esistente
 function aggiungiCartaACombinazione(carta, combinazione, skipRenderAndSound = false, skipValidazione = false) {
     if (!skipValidazione) {
+        if (_bloccatoDaScarto('calata-in-volo')) return;
         if (game.fase !== 'gioco') {
             mostraMessaggio('Pescare prima di attaccare', 'error');
             setTimeout(nascondiMessaggio, 2000);
@@ -2049,6 +2163,7 @@ async function attaccaCarteSelezionateACombinazione(combinazione) {
     }
 
     // Anima tutte le carte in parallelo
+    const epoca = game.aiEpoch || 0;
     console.log('Carte da animare:', posizioniPartenza.length);
     const animazioni = posizioniPartenza.map(pos => {
         const carta = pos.carta;
@@ -2080,6 +2195,10 @@ async function attaccaCarteSelezionateACombinazione(combinazione) {
 
     // Aspetta che tutte le animazioni finiscano
     await Promise.all(animazioni);
+
+    // Se intanto c'e' stato un undo, o uno scarto (in volo o gia' finito), alle
+    // carte finite ha pensato lui: rifarlo qui chiuderebbe la mano due volte.
+    if (!aiEpocaValida(epoca) || _scartoVola() || game.fase !== 'gioco') return true;
 
     // Controlla se ha finito le carte
     if (game.giocatori[0].carte.length === 0) {
@@ -5227,20 +5346,28 @@ function init() {
 
     // Setup eventi UI
     setupEventi();
+    setupCarteInPrimoPiano();
 
     // Hook chiamato da iniziaPartita() dopo render():
     // mostra dealer badge, anima la distribuzione, avvia AI se primo giocatore non è umano
     window.burracoOnInizio = function () {
         if (game.fastMode) {
             if (typeof window._aggiornaTurnoFast === 'function') window._aggiornaTurnoFast();
-            if (!game.giocatori[game.giocatoreCorrente].isUmano) setTimeout(turnoAI, 0);
+            if (!game.giocatori[game.giocatoreCorrente].isUmano) programmaTurnoAI(0);
             return;
         }
         aggiornaDealerBadge();
+        // Prima del toast, non dopo: altrimenti per tutta la sua durata si
+        // vedono le mani gia' servite, che poi spariscono per essere
+        // distribuite daccapo.
+        nascondiManiPerDeal();
+        const epoca = game.aiEpoch || 0;
         _mostraToastMazziere(function () {
+            if (!aiEpocaValida(epoca)) return;   // partita nuova nel frattempo
             animaDealBurraco(function () {
+                if (!aiEpocaValida(epoca)) return;
                 if (!game.giocatori[game.giocatoreCorrente].isUmano) {
-                    setTimeout(turnoAI, 800);
+                    programmaTurnoAI(800);
                 }
             });
         });
