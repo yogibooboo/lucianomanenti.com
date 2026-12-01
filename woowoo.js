@@ -182,7 +182,8 @@
         D: EN ? 'arctic' : 'artico',
         E: EN ? 'jurassic' : 'giurassico',
         F: EN ? 'space' : 'spazio',
-        G: EN ? 'aquarium' : 'acquario'
+        G: EN ? 'aquarium' : 'acquario',
+        H: EN ? 'money' : 'soldi'
     };
     function t(k, v) {
         return T[k].replace(/\{(\w+)\}/g, function (m, n) { return v && v[n] !== undefined ? v[n] : m; });
@@ -947,20 +948,42 @@
         return trenoSu(st);
     }
 
+    // Da dove si pesca la meta, e lo dice il parametro `limitdest'.
+    // A 1 - il modo normale, e l'unico con cui i quadri sono stati disegnati -
+    // si pesca fra le stazioni che la partenza serve davvero: l'ordine e'
+    // sempre eseguibile, basta trovare la strada.
+    // A 0 si pesca fra TUTTE le stazioni del quadro, servite o no. La consegna
+    // puo' essere impossibile, e allora il treno finisce in una stazione
+    // sbagliata come qualunque altro treno mal instradato: nessuno resta
+    // appeso. E' un banco di prova, non un modo di giocare.
+    // Il campo e' lo slot che fino all'1/12/2026 si chiamava `dest' e accendeva
+    // la lettera della meta sopra al treno. Stesso posto, stesso valore di
+    // partenza: a 1 voleva dire "lettera accesa", adesso vuol dire "mete
+    // limitate a quelle servite", e la lettera si disegna sempre. Dove il
+    // campo manca del tutto vale 1.
+    function limitate() {
+        var v = parametri().limitdest;
+        return v === undefined ? true : !!v;
+    }
+
     // Restituisce true solo se l'ordine e' stato davvero annunciato: chi chiama
     // deve poterlo contare, e riprovare piu' tardi se non c'era posto.
     function nuovoOrdine() {
         if (S.stazioni.length < 2) return false;
-        var p = parametri();
-        // solo stazioni libere e con almeno una meta servita
+        var p = parametri(), lim = limitate();
+        // Solo stazioni libere. Con le mete limitate anche servite da almeno
+        // una: una stazione che non porta da nessuna parte non ha un ordine da
+        // annunciare. Senza il limite parte chiunque, perche' la meta non si
+        // pesca piu' dalle sue.
         var buone = S.stazioni.filter(function (s) {
-            return s.mete.length > 0 && !occupata(s);
+            return (!lim || s.mete.length > 0) && !occupata(s);
         });
         if (!buone.length) return false;
         var part = buone[Math.floor(Math.random() * buone.length)];
+        var urna = lim ? part.mete : S.stazioni;
         S.coda.push({
             id: ++logId,
-            part: part, dest: part.mete[Math.floor(Math.random() * part.mete.length)],
+            part: part, dest: urna[Math.floor(Math.random() * urna.length)],
             resta: p.ann * tara().mAnnuncio,
             colore: coloreACaso(),
             modello: Math.floor(Math.random() * MODELLI.length)
@@ -1896,18 +1919,22 @@
         (MODELLI[tr.modello] || MODELLI[0])(ctx, tr.colore);
         ctx.restore();
 
-        // la lettera di destinazione sta sempre a nord del convoglio
-        if (parametri().dest) {
-            // niente riquadro: la lettera si legge da sola grazie al contorno
-            ctx.font = 'bold 11px monospace';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.lineWidth = 2.5;
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-            ctx.strokeText(tr.dest, p[0], p[1] - 11);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(tr.dest, p[0], p[1] - 11);
-        }
+        // La lettera di destinazione sta sempre a nord del convoglio, e si
+        // disegna sempre. L'interruttore che l'accendeva era il campo `dest',
+        // che dall'1/12/2026 si chiama `limitdest' e fa un altro mestiere:
+        // quello slot e' stato riciclato perche' era a 1 in tutti e 144 i
+        // sottolivelli, cioe' la lettera era accesa da sempre e dappertutto.
+        // Nei dati del dischetto invece c'erano dieci sottolivelli su 108 col
+        // campo a 0: quel dettaglio dell'originale non si puo' piu' rifare.
+        // Niente riquadro: la lettera si legge da sola grazie al contorno.
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(tr.dest, p[0], p[1] - 11);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(tr.dest, p[0], p[1] - 11);
         if (tr.fermo) {
             ctx.fillStyle = '#cc0000';
             ctx.fillRect(p[0] + 6, p[1] - 2, 9, 4);
@@ -2247,12 +2274,28 @@
     // da due a cinque - e, se le stazioni sono piu' di quattro, da una seconda
     // e una terza campana un po' piu' alte: due toni e quattro toni sopra la
     // prima. Niente tre toni, che e' il tritono e stride.
-    // Quattro conteggi per tre serie fanno dodici combinazioni, ed e'
-    // esattamente il massimo di stazioni che c'e' in un quadro (E/3 e G/2).
+    // Quattro conteggi per tre serie facevano dodici combinazioni, che erano
+    // il massimo di stazioni di un quadro (E/3 e G/2).
+    //
+    // QUARTA CAMPANA, 30 novembre 2026: a undici semitoni dalla prima, per
+    // arrivare a sedici stazioni. Perche' undici e non dodici: dodici e'
+    // l'ottava, e una campana all'ottava si sente come la stessa campana.
+    // Undici tiene fuori anche il tritono - fra le quattro campane gli
+    // intervalli sono 3, 4, 4, 7, 8 e 11 semitoni, mai 6 e mai 12 - e le
+    // quattro stanno dentro un'ottava sola, come vuole la riga qui sopra.
+    // Le prime tre NON si toccano, ed e' il punto: le dodici stazioni da A a
+    // L suonano esattamente come prima, perche' cifraStazione legge la serie
+    // con floor(i/4) e i primi dodici indici cadono dove cadevano. La campana
+    // nuova la sentono solo la tredicesima, quattordicesima, quindicesima e
+    // sedicesima stazione.
+    //
     // Il prezzo: contare richiede tempo, cinque colpi sono 2,7 secondi, e due
     // annunci accavallati non si contano piu'. Un'altezza si riconosce subito,
-    // un conteggio no. Scelta sua, misurata contro il suono vero.
-    var SERIE = [0, 4, 8];        // semitoni sopra la campana di base
+    // un conteggio no. Scelta sua, misurata contro il suono vero. Con sedici
+    // stazioni in un quadro gli annunci si accavallano piu' spesso: se in un
+    // quadro pieno non si contano, la strada e' meno stazioni in quel quadro,
+    // non una quinta campana.
+    var SERIE = [0, 4, 8, 11];    // semitoni sopra la campana di base
     var COLPI_MIN = 2;            // la A ne batte due, la D cinque
 
     // A -> 2 colpi serie 0, B -> 3, C -> 4, D -> 5, E -> 2 colpi serie 1, ...

@@ -284,11 +284,15 @@ var DIR = { N: [-1, 0], S: [1, 0], E: [0, 1], O: [0, -1] };
 var OPP = { N: 'S', S: 'N', E: 'O', O: 'E' };
 // punta (Zungenspitze) degli scambi: il capo che le due rotte condividono
 // La bocca da cui lo scambio si apre a ventaglio: quella che le sue rotte
-// hanno in comune. Serve al controllo delle vie d'accesso, che vuole la punta
-// girata verso la stazione. Sui pezzi a tre stati la punta cambia con lo
-// stato, e quella scritta qui e' la bocca della DIRAMAZIONE, cioe' l'unica
-// che si raggiunge da tutte e due le parti: e' il senso che interessa al
-// controllo.
+// hanno in comune. Oggi serve a una cosa sola: dire a `trovaGola' che quel
+// codice e' uno scambio e non un binario qualsiasi. Quante vie apre lo
+// scambio NON si chiede piu' qui, si legge in D.rotta: vedi `vieDaGola'.
+// Corretto il 30 novembre 2026. Sui pezzi a tre stati (31-34) la punta
+// cambia con lo stato e ogni bocca si raggiunge dalle altre due, quindi la
+// lettera scritta qui e' una delle tre a caso: il controllo la confrontava
+// con il lato da cui entra il treno e gridava "una via sola" su stazioni
+// che ne hanno due. Sugli scambi a due stati il confronto era giusto, e il
+// conto nuovo da' per loro la stessa risposta.
 // I numeri erano quelli del dischetto - gli scambi li' partivano da 1 - e
 // questa tabella se li e' portati dietro mentre tutto il resto passava alla
 // nostra numerazione: le lettere erano giuste ma spostate di otto caselle.
@@ -364,7 +368,20 @@ var PARAM = [
     { k: 'traf', eti: 'traffico', voci: ['0 massimo', '1 molto alto', '2 alto', '3 medio'] },
     { k: 'tmax', eti: 'treni',    min: 1, max: 9,  disco: 'da 3 a 7' },
     { k: 'vel',  eti: 'velocita', voci: ['1 molto alta', '2 alta', '3 media', '4 bassa'], base: 1 },
-    { k: 'dest', eti: 'lettera',  voci: ['0 no', '1 si'] },
+    // `limitdest' sta nello slot che il dischetto usava per accendere la
+    // lettera della meta sopra al treno, e che qui si chiamava `lettera'.
+    // Riciclato l'1/12/2026: era a 1 in tutti i nostri 144 sottolivelli, e
+    // adesso la lettera si disegna sempre. Dal dischetto non si copia piu',
+    // perche' il campo nostro vuol dire un'altra cosa: nella tabella di
+    // riferimento qui a lato resta un punto.
+    { k: 'limitdest', eti: 'mete', voci: ['0 a caso', '1 servite'],
+      nota: 'da dove si pesca la meta di ogni ordine. "servite" e\' il modo'
+          + ' normale, e l\'unico con cui i quadri sono stati disegnati: solo'
+          + ' le stazioni che la partenza raggiunge davvero, quindi l\'ordine'
+          + ' si puo\' sempre eseguire. "a caso" pesca fra tutte le stazioni'
+          + ' del quadro, anche quelle che non si raggiungono, e allora la'
+          + ' consegna puo\' essere impossibile: il treno finisce in una'
+          + ' stazione sbagliata. Banco di prova, non un modo di giocare.' },
     { k: 'amb',  eti: 'stazione', voci: ['0 no', '1 si'],
       nota: 'disegna la stazione: "no" vuol dire che sta dipinta nello'
           + ' sfondo e il motore non ci mette sopra la sua piastrella.'
@@ -865,12 +882,60 @@ function manicoDB(modo, h, chiave) {
     });
 }
 
+// Quanto si aspetta una risposta dal disco prima di dirsi che non arriva.
+var ATTESA = 3000;
+
+// Fa partire `fai' e aspetta la sua risposta, ma non per sempre: passati `ms'
+// millisecondi si arrende. Risponde sempre una scatoletta, cosi' chi chiama
+// distingue i tre casi senza confonderli: { val: la risposta } se e' arrivata,
+// { err: l'inciampo } se e' andata storta, { muto: true } se non e' arrivata
+// niente. Una scatoletta e non il valore nudo perche' qui dentro passa anche
+// il contenuto di un file, e un file puo' contenere qualunque cosa, compresa
+// la parola con cui diremmo "non risponde".
+function conAttesa(fai, ms) {
+    var p;
+    try { p = Promise.resolve(fai()); } catch (e) { return Promise.resolve({ err: e }); }
+    return Promise.race([
+        p.then(function (v) { return { val: v }; }, function (e) { return { err: e }; }),
+        new Promise(function (ok) { setTimeout(function () { ok({ muto: true }); }, ms); })
+    ]);
+}
+
+// Legge il file come testo. Una riga sola, ma la si chiama da due posti.
+function leggiTesto(h) {
+    return h.getFile().then(function (f) { return f.text(); });
+}
+
+// Chiedere al browser se possiamo ancora scrivere e' una domanda che su questa
+// macchina non torna mai: `queryPermission' resta appesa in eterno - nessuna
+// risposta, nessun errore - e tutto il Salva muore ad aspettarla in silenzio.
+// Misurato in console il 1 dicembre 2026: il manico si legge, il nome del file
+// e' quello giusto, e la domanda sul permesso non risponde ne' dopo tre
+// secondi ne' mai. Da fuori il pulsante sembrava morto.
+// Quindi non la si aspetta piu': un secondo e mezzo, poi si tira avanti
+// comunque. Il permesso vero non lo da' questa domanda, lo da' l'apertura del
+// file in scrittura, che fa comparire la richiesta sotto la barra degli
+// indirizzi; e se il permesso manca, quella fallisce dicendo perche'. Meglio
+// una strada che parla di una che tace.
 async function permesso(h) {
     var o = { mode: 'readwrite' };
-    try {
-        if (await h.queryPermission(o) === 'granted') return true;
-        return (await h.requestPermission(o)) === 'granted';
-    } catch (e) { return false; }
+    traccia('chiedo al browser se posso ancora scrivere');
+    var q = await conAttesa(function () { return h.queryPermission(o); }, 1500);
+    // In tutti e due i casi storti si tira avanti: che la domanda non si possa
+    // fare, o che non torni, non vuol dire che il permesso non ci sia. Chi lo
+    // sa per certo e' l'apertura in scrittura, qui sotto.
+    if (q.muto) { traccia('il browser non risponde: tiro avanti e provo a scrivere'); return true; }
+    if (q.err) {
+        traccia('il permesso non si puo' + String.fromCharCode(39) + ' chiedere (' + q.err.name + '): provo a scrivere comunque');
+        return true;
+    }
+    traccia('il browser dice: ' + q.val);
+    if (q.val === 'granted') return true;
+    traccia('ti sto chiedendo il permesso: rispondi alla domanda del browser');
+    var rq = await conAttesa(function () { return h.requestPermission(o); }, 1500);
+    if (rq.muto || rq.err) { traccia('nessuna risposta: tiro avanti e provo a scrivere'); return true; }
+    traccia('hai risposto: ' + rq.val);
+    return rq.val === 'granted';
 }
 
 // Apre il selettore del file dei dati. Lo fa partire il clic sul pulsante
@@ -972,18 +1037,33 @@ async function confermaSalva() {
 // al file sbagliato, se la fa indicare qui. Prima c'era un secondo pulsante,
 // ma bisognava sapere quando premerlo - e lo si sapeva solo dopo che il
 // salvataggio era gia' andato a vuoto.
+// Il diario del Salva. Ogni strada che non arriva a scrivere lascia detto
+// dove si e' fermata, nella barra di stato e in console. Le strade mute
+// erano tre - la conferma chiusa con Annulla, la finestra "In che file
+// scrivo" chiusa con No, il selettore di Windows annullato con la X o con
+// Esc - e da fuori il pulsante sembrava morto. 30 novembre 2026.
+function traccia(msg) {
+    var s = document.getElementById('stato');
+    if (s) s.textContent = 'Salva: ' + msg;
+    try { console.log('[salva] ' + msg); } catch (e) { }
+}
+
 async function salvaSuDisco() {
     try {
-        if (!F) return false;
+        if (!F) { traccia('nessun file aperto'); return false; }
         // La modale sta prima di tutto, anche prima dei selettori di file: da
         // qui in avanti si scrive, e il clic sul suo Salva vale come gesto
         // fresco per i selettori che potrebbero servire subito dopo.
-        if (!(await confermaSalva())) return false;
+        if (!(await confermaSalva())) { traccia('annullato nella finestra di conferma'); return false; }
         // Prima il dipinto, poi i dati: se il dipinto non ce la fa, i dati
         // restano com'erano invece di nominare un file che non esiste.
-        if (!(await deponiDipinto())) return false;
+        if (!(await deponiDipinto())) { traccia('fermo sul dipinto, i dati non li ho toccati'); return false; }
         if (!manico) manico = await manicoDB('leggi');
-        if (manico && !(await permesso(manico))) manico = null;
+        traccia(manico ? 'il browser ricorda la destinazione' : 'il browser non ricorda nessuna destinazione');
+        if (manico && !(await permesso(manico))) {
+            traccia('permesso di scrittura non dato: adesso ti faccio indicare il file');
+            manico = null;
+        }
 
         var titolo = 'In che file scrivo';
         var spiega = 'Devo sapere dov\'e\' il woowoo-mie.js del sito: il browser non mi '
@@ -992,19 +1072,36 @@ async function salvaSuDisco() {
 
         if (manico) {
             var esito = await salva(manico);
-            if (esito !== 'altrofile') return esito === true;
-            // Il file che il browser si ricordava non e' quello aperto dal
-            // sito: non l'ho toccato, e adesso mi faccio indicare quello buono.
-            manico = null;
+            if (esito !== 'altrofile' && esito !== 'muto') return esito === true;
+            if (esito === 'muto') {
+                // Il browser non ha detto ne' si ne' no sulla destinazione che
+                // si ricordava: ha taciuto. Quel ricordo non serve a niente, lo
+                // si butta - un file indicato a mano arriva col permesso gia'
+                // dato, e quella e' la strada che funziona.
+                traccia('abbandono la destinazione ricordata e te la faccio indicare');
+                manico = null;
+                await manicoDB('scrivi', null);
+                titolo = 'Non ho risposta dal file che il browser ricordava';
+                spiega = 'Ho chiesto al browser di leggere e di scrivere quel file, e non '
+                    + 'ha risposto: nessun permesso, nessun errore, silenzio. Non ho '
+                    + 'scritto niente e ho buttato il ricordo. Indicami di nuovo il '
+                    + 'woowoo-mie.js che sta nella cartella del sito.';
+            } else {
+                traccia('la destinazione ricordata non contiene il file del sito');
+                // Il file che il browser si ricordava non e' quello aperto
+                // dal sito: non l'ho toccato, e adesso mi faccio indicare
+                // quello buono.
+                manico = null;
             titolo = 'Quello non e\' il file del sito';
             spiega = 'Il file che il browser si ricordava non e\' quello che ho aperto dal '
                 + 'sito: o sta in un\'altra cartella, o qualcuno l\'ha cambiato nel '
                 + 'frattempo. Non l\'ho riscritto. Indicami il woowoo-mie.js che sta '
                 + 'nella cartella del sito.';
+            }
         }
 
         var h = await chiediFile(titolo, spiega);
-        if (!h) return false;
+        if (!h) { traccia('nessun file indicato: non ho scritto niente'); return false; }
         manico = h;
         await manicoDB('scrivi', h);
         return await salva(h, true) === true;   // l'hai appena scelto tu
@@ -1016,8 +1113,10 @@ async function salvaSuDisco() {
 document.getElementById('bSalva').onclick = function () { salvaSuDisco(); };
 
 async function salva(h, scelto) {
-    if (!F || !h) return false;
+    if (!F || !h) { traccia('manca il file aperto o la destinazione'); return false; }
+    traccia('compongo il testo nuovo');
     var testo = F.tipo === 'json' ? componiJson() : componiJs();
+    traccia('testo pronto: ' + testo.length + ' caratteri (prima erano ' + F.testo.length + ')');
 
     // Prima rete: quello che sto per scrivere si deve poter rileggere. Un file
     // rotto non se ne accorge nessuno finche' il gioco non parte piu', e li'
@@ -1029,6 +1128,7 @@ async function salva(h, scelto) {
     } catch (e) {
         alert('Non scrivo niente: il testo che verrebbe fuori non si rilegge (' +
             e.message + '). Il file su disco resta com\'e\'.');
+        traccia('il testo da scrivere non si rilegge: non ho scritto niente');
         return false;
     }
 
@@ -1038,8 +1138,42 @@ async function salva(h, scelto) {
         // all'altra, e se la prima volta si e' sbagliata cartella continua a
         // scrivere li' senza dirlo: il gioco non vede niente e sembra un
         // problema suo.
-        var giaLi = await (await h.getFile()).text();
-        if (giaLi !== F.testo) {
+        traccia('leggo quello che c' + String.fromCharCode(39) + 'e' + String.fromCharCode(39) + ' adesso in ' + h.name);
+        var giaLi, l1 = await conAttesa(function () { return leggiTesto(h); }, ATTESA);
+        if (l1.muto) {
+            // Non e' un no, e' un silenzio: aspetteremmo in eterno, e di fuori
+            // il pulsante sembrerebbe morto. Si abbandona questa destinazione.
+            traccia('la destinazione ricordata non risponde da ' + (ATTESA / 1000) + ' secondi');
+            return 'muto';
+        }
+        if (!l1.err) giaLi = l1.val;
+        else {
+            // Leggerlo puo' fallire per un motivo solo che non e' un guaio: il
+            // permesso scade a ogni ricarica della pagina. Aprire il file in
+            // scrittura e' proprio quello che fa comparire la richiesta del
+            // browser; `keepExistingData' porta dentro il contenuto di adesso,
+            // quindi chiudere subito senza scrivere lo lascia come sta, e dopo
+            // si rilegge e le due reti valgono come prima.
+            traccia('non riesco a leggerlo (' + l1.err.name + '): apro in scrittura, rispondi alla richiesta del browser');
+            var ap = await conAttesa(function () { return h.createWritable({ keepExistingData: true }); }, ATTESA);
+            if (ap.muto) { traccia('anche aprirlo in scrittura resta senza risposta'); return 'muto'; }
+            if (ap.err) { traccia('non si apre nemmeno in scrittura (' + ap.err.name + ')'); return 'muto'; }
+            await ap.val.close();
+            var l2 = await conAttesa(function () { return leggiTesto(h); }, ATTESA);
+            if (l2.muto || l2.err) { traccia('dopo il permesso non lo leggo ancora'); return 'muto'; }
+            giaLi = l2.val;
+            traccia('permesso dato, adesso lo leggo');
+        }
+        traccia('su disco ci sono ' + giaLi.length + ' caratteri');
+        // Il file che arriva dal selettore si legge sempre vuoto: Chrome lo
+        // azzera nel momento stesso in cui lo confermi. Trovarlo vuoto non e'
+        // quindi il sintomo della cartella sbagliata, e' la firma del
+        // selettore - e una domanda che scatta a ogni salvataggio si impara a
+        // chiudere senza leggerla, cosi' il giorno che dice qualcosa di vero
+        // non la legge nessuno. Qui il confronto non puo' dire niente: il
+        // selettore ha distrutto la prova prima che potessimo guardarla.
+        if (scelto && !giaLi.length) traccia('era vuoto: lo ha svuotato il selettore, scrivo senza chiedere');
+        else if (giaLi !== F.testo) {
             // Qui la destinazione l'ha tirata fuori il browser dai suoi
             // ricordi. Non si scrive e non si chiede conferma - a una domanda
             // si risponde "si" per abitudine e il file continuerebbe ad
@@ -1051,12 +1185,18 @@ async function salva(h, scelto) {
             // Qui invece il file l'hai appena indicato tu, quindi potresti
             // saperne piu' di me - ma un secondo sbaglio di cartella resta il
             // caso probabile, e prima passava senza che nessuno fiatasse.
-            if (!confirm(dubbio + '\n\nLo riscrivo lo stesso?')) return false;
+            if (!confirm(dubbio + '\n\nLo riscrivo lo stesso?')) { traccia('non riscritto: hai detto di no'); return false; }
         }
 
-        var w = await h.createWritable();
+        traccia('apro ' + h.name + ' in scrittura');
+        var ws = await conAttesa(function () { return h.createWritable(); }, ATTESA);
+        if (ws.muto) { traccia('aprire in scrittura resta senza risposta'); return 'muto'; }
+        if (ws.err) throw ws.err;
+        var w = ws.val;
+        traccia('scrivo');
         await w.write(testo);
         await w.close();
+        traccia('chiuso');
         F.testo = testo;
         // Dove comincia e dove finisce il pezzo JSON dentro il testo. Vanno
         // rifatti: se il quadro nuovo e' piu' lungo di quello vecchio, F.jsonB
@@ -1072,9 +1212,14 @@ async function salva(h, scelto) {
             e.g0 = e.g.map(function (r) { return r.slice(); });
             e.st0 = clona(stileSlot(i));
         });
-        segnaPulito('salvato in ' + h.name);
+        segnaPulito('salvato in ' + h.name + ': ' + testo.length + ' caratteri');
+        try { console.log('[salva] scritti ' + testo.length + ' caratteri in ' + h.name); } catch (e3) { }
         return true;
-    } catch (e) { alert('Salvataggio fallito: ' + e.message); return false; }
+    } catch (e) {
+        traccia('fallito su ' + h.name + ': ' + e.name + ' - ' + e.message);
+        alert('Salvataggio fallito (' + e.name + '): ' + e.message);
+        return false;
+    }
 }
 
 function componiJson() {
@@ -1462,17 +1607,35 @@ var cartella = null;
 // piu'; tiles-nuove.png e' il nostro foglio di piastrelle, sta in
 // images/woowoo e lo serve il sito, quindi fa lo stesso lavoro.
 async function cartellaGiusta(dir) {
+    // Qui si tocca il disco, e su questa macchina un manico che il browser si
+    // ricorda da una ricarica all'altra puo' restare muto per sempre: non
+    // risponde e non sbaglia, resta appeso. Un `await' nudo su di lui fermava
+    // tutto il Salva in silenzio, subito dopo la riga del permesso. Quindi
+    // anche queste due chiamate passano per `conAttesa'. 1 dicembre 2026.
+    traccia("guardo se la cartella ricordata e' quella del sito");
+    var fh = await conAttesa(function () { return dir.getFileHandle('tiles-nuove.png'); }, ATTESA);
+    if (fh.muto) { traccia('la cartella dei dipinti non risponde da ' + (ATTESA / 1000) + ' secondi'); return false; }
+    if (fh.err) { traccia('in quella cartella non trovo tiles-nuove.png (' + fh.err.name + ')'); return false; }
+    var qui = await conAttesa(function () { return fh.val.getFile(); }, ATTESA);
+    if (qui.muto) { traccia('il tiles-nuove.png di quella cartella non si apre: nessuna risposta'); return false; }
+    if (qui.err) { traccia('il tiles-nuove.png di quella cartella non si legge (' + qui.err.name + ')'); return false; }
     try {
-        var qui = await (await dir.getFileHandle('tiles-nuove.png')).getFile();
         var la = await fetch('../' + CARTELLA + 'tiles-nuove.png?t=' + Date.now(), { cache: 'no-store' });
-        return la.ok && (await la.blob()).size === qui.size;
-    } catch (e) { return false; }
+        return la.ok && (await la.blob()).size === qui.val.size;
+    } catch (e) { traccia('il tiles-nuove.png del sito non arriva: ' + e.message); return false; }
 }
 
 async function cartellaDipinti() {
     if (!cartella) cartella = await manicoDB('leggi', null, 'sfondi');
     if (cartella && !(await permesso(cartella))) cartella = null;
-    if (cartella && !(await cartellaGiusta(cartella))) cartella = null;
+    if (cartella && !(await cartellaGiusta(cartella))) {
+        // Muta o sbagliata, quella cartella non serve a niente: si butta il
+        // ricordo e te la si fa indicare di nuovo. Una cartella appena
+        // indicata col selettore risponde - e' il ricordo che tace.
+        traccia('butto la cartella ricordata e adesso te la faccio indicare');
+        cartella = null;
+        await manicoDB('scrivi', null, 'sfondi');
+    }
     if (cartella) return cartella;
 
     // La cartella si chiede dal pannello e non da un alert: il selettore lo
@@ -1511,13 +1674,25 @@ async function deponiDipinto() {
     if (!dipintoNuovo) return true;
     var dir = await cartellaDipinti();
     if (!dir) return false;
-    try {
+    // Tutta la scrittura dentro la rete, in un colpo solo: anche qui un manico
+    // muto fermerebbe il Salva senza dire niente, e il dipinto va su disco
+    // prima dei dati, quindi si pianterebbe tutto il salvataggio.
+    traccia('scrivo il dipinto ' + dipintoNuovo.nome);
+    var scritto = await conAttesa(async function () {
         var fh = await dir.getFileHandle(dipintoNuovo.nome, { create: true });
         var w = await fh.createWritable();
         await w.write(await dipintoNuovo.file.arrayBuffer());
         await w.close();
-    } catch (e) {
-        alert('Il dipinto non e\' andato su disco: ' + e.message);
+    }, ATTESA);
+    if (scritto.muto) {
+        traccia("la cartella dei dipinti non risponde: il dipinto non e' andato su disco");
+        alert('La cartella dei dipinti non risponde da ' + (ATTESA / 1000) + ' secondi: il '
+            + 'dipinto non e\' andato su disco.\n\nNon salvo nemmeno i dati. Riprova: '
+            + 'questa volta ti faccio indicare la cartella.');
+        return false;
+    }
+    if (scritto.err) {
+        alert('Il dipinto non e\' andato su disco: ' + scritto.err.message);
         return false;
     }
 
@@ -1837,19 +2012,33 @@ function dopoModifica() {
 function mostraVie(r, c) {
     var g = trovaGola(r, c);
     if (!g) { document.getElementById('info').textContent = 'nessuno scambio davanti alla bocca'; return; }
-    var rot = D.rotta[g.cod];
-    var capi = {};
-    rot.forEach(function (v) { capi[v[0]] = 1; capi[v[1]] = 1; });
-    delete capi[PUNTA[g.cod] || ''];
-    var lati = Object.keys(capi);
-    // se la punta non guarda la stazione i "calci" non sono due vie vere:
-    // si colora comunque quello che c'e', il controllo lo dira'.
+    var lati = vieDaGola(g.cod, g.serve);
+    if (!lati.length) {
+        document.getElementById('info').textContent =
+            'gola ' + g.cod + ' in (' + g.r + ',' + g.c + '): da ' + g.serve + ' non ci si entra';
+        return;
+    }
+    // se lo scambio apre una via sola non ci sono due bacini da colorare:
+    // si colora quello che c'e', il controllo lo dira'.
     evid = { a: bacino(g.r, g.c, lati[0]), b: lati[1] ? bacino(g.r, g.c, lati[1]) : {},
              sr: g.r, sc: g.c };
     document.getElementById('info').textContent =
-        'gola ' + g.cod + ' in (' + g.r + ',' + g.c + '), punta a ' + (PUNTA[g.cod] || '-') +
-        ', serve ' + g.serve + '  -> ' + (PUNTA[g.cod] === g.serve ? 'due vie' : 'UNA VIA SOLA');
+        'gola ' + g.cod + ' in (' + g.r + ',' + g.c + '), il treno entra da ' + g.serve +
+        ' ed esce a ' + lati.join('/') + '  -> ' + (lati.length > 1 ? 'due vie' : 'UNA VIA SOLA');
     disegna();
+}
+
+// Le bocche verso cui lo scambio `cod' puo' mandare un treno che gli entra
+// dal lato `lato', una sola volta ciascuna. Due o piu' = due vie d'accesso
+// alla stazione; una = binario morto travestito da scambio; zero = da quel
+// lato lo scambio non ha nemmeno la bocca, il binario e' interrotto.
+function vieDaGola(cod, lato) {
+    var fuori = {};
+    (D.rotta[cod] || []).forEach(function (v) {
+        if (v[0] === lato) fuori[v[1]] = 1;
+        else if (v[1] === lato) fuori[v[0]] = 1;
+    });
+    return Object.keys(fuori);
 }
 
 function trovaGola(r, c) {
@@ -1938,7 +2127,14 @@ function controlla() {
         if (D.staz[G[r][c]]) staz.push({ r: r, c: c, uscita: D.staz[G[r][c]],
                                          lettera: String.fromCharCode(65 + staz.length) });
     if (!staz.length) err.push('nessuna stazione');
-    if (staz.length > 8) err.push('piu di otto stazioni');
+    // Il tetto lo danno le campane, non il tabellone: in woowoo.js SERIE ha
+    // quattro altezze e i colpi vanno da due a cinque, quattro per quattro
+    // fa sedici annunci distinti. Alla diciassettesima il modulo di
+    // cifraStazione gira e due stazioni suonano identiche.
+    // Era 8, numero del dischetto, e sbagliato da un pezzo: gia' oggi E/2 ha
+    // dieci stazioni e G/1 ne ha dodici. Alzato a 16 il 30 novembre 2026,
+    // insieme alla quarta campana.
+    if (staz.length > 16) err.push('piu di sedici stazioni: le campane sanno fare sedici annunci diversi');
 
     // 3bis. due vie d'accesso
     staz.forEach(function (st) {
@@ -1946,11 +2142,16 @@ function controlla() {
         if (!g) {
             err.push('stazione ' + st.lettera + '(' + st.r + ',' + st.c + '): nessuno scambio davanti alla bocca -- una via sola');
             marchi.push({ r: st.r, c: st.c, t: 'gola' });
-        } else if (PUNTA[g.cod] !== g.serve) {
-            err.push('stazione ' + st.lettera + '(' + st.r + ',' + st.c + '): gola ' + g.cod +
-                     ' in (' + g.r + ',' + g.c + ') -- una via sola (punta a ' + PUNTA[g.cod] + ', serve ' + g.serve + ')');
-            marchi.push({ r: st.r, c: st.c, t: 'gola' });
-            marchi.push({ r: g.r, c: g.c, t: 'gola' });
+        } else {
+            var vie = vieDaGola(g.cod, g.serve);
+            if (vie.length < 2) {
+                err.push('stazione ' + st.lettera + '(' + st.r + ',' + st.c + '): gola ' + g.cod +
+                         ' in (' + g.r + ',' + g.c + ') -- ' + (vie.length
+                             ? 'una via sola (il treno entra da ' + g.serve + ' ed esce solo a ' + vie[0] + ')'
+                             : 'binario interrotto (la gola non ha bocca a ' + g.serve + ')'));
+                marchi.push({ r: st.r, c: st.c, t: 'gola' });
+                marchi.push({ r: g.r, c: g.c, t: 'gola' });
+            }
         }
     });
 
@@ -2429,7 +2630,7 @@ window.__ed = {
     scegli: scegli,
     carica: function (f) { F = f; idx = 0; G = F.elenco[0].g; },
     componi: function () { return F.tipo === 'json' ? componiJson() : componiJs(); },
-    controlla: controlla, mostraVie: mostraVie, trovaGola: trovaGola, PUNTA: PUNTA
+    controlla: controlla, mostraVie: mostraVie, trovaGola: trovaGola, vieDaGola: vieDaGola, PUNTA: PUNTA
 };
 
 avvio();
