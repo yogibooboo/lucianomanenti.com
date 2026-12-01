@@ -275,6 +275,7 @@ let penalitaSpecialiTorneo = [0, 0, 0, 0]; // Ciapanò: penalità speciali (Asso
 let puntiSmazzata = [0, 0, 0, 0];
 let pezzeSmazzata = [0, 0, 0, 0];  // terzi accumulati nella smazzata
 let tavolo = [];                   // presa corrente: [{ g, carta }]
+let storicoPrese = [];             // storico prese concluse nella smazzata per memoria AI
 let turno = 0;
 let primoDiMano = 0;
 let carteGiocateIds = {};
@@ -516,7 +517,9 @@ function mostraProssimaAccusa() {
     riproduciAudio('sounds/scala40/cardplace1.mp3');
 }
 
-// === INTELLIGENZA ARTIFICIALE ===
+// === INTELLIGENZA ARTIFICIALE ESPERTA (CHITARRELLA + MEMORIA + PIMC FINALE) ===
+const ORDINE_FORZA_NUMERI = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4];
+
 function scegliCartaAI(g) {
     const legali = carteGiocabili(g);
     if (legali.length === 1) return legali[0];
@@ -529,14 +532,14 @@ function scegliCartaAI(g) {
 }
 
 // Calcola quante carte del seme di 'carta' con forza superiore non sono ancora state viste
-// (esclude carte già finite in cartePrese, carte sul tavolo e carte in mano a mioG)
 function quanteCarteSuperioriFuori(carta, mioG) {
     if (!carta) return 99;
     const suit = carta.suit;
     const forza = FORZA_TRESSETTE[carta.number];
-    const superiori = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4].filter(n => FORZA_TRESSETTE[n] > forza);
     let nonViste = 0;
-    for (const num of superiori) {
+    for (let i = 0; i < ORDINE_FORZA_NUMERI.length; i++) {
+        const num = ORDINE_FORZA_NUMERI[i];
+        if (FORZA_TRESSETTE[num] <= forza) break;
         const giaUscita =
             cartePrese.some(prese => (prese || []).some(c => c.suit === suit && c.number === num)) ||
             tavolo.some(t => t.carta.suit === suit && t.carta.number === num) ||
@@ -546,162 +549,999 @@ function quanteCarteSuperioriFuori(carta, mioG) {
     return nonViste;
 }
 
-// Logica AI per Tressette Classico
-function scegliCartaTressette(g, legali) {
-    if (difficolta === 'facile') {
-        return legali[Math.floor(Math.random() * legali.length)];
-    }
+// Ricostruisce tutta la conoscenza legale (senza mai guardare le mani altrui)
+function aiAnalizzaStato(g) {
+    const nG = modalitaGiocatori;
+    const mioMano = mani[g] || [];
+    const viste = new Set();
+    const vuoti = Array.from({ length: nG }, () => ({ F: false, Q: false, C: false, P: false }));
+    const semiAperti = Array.from({ length: nG }, () => []);
+    const carteConosciute = Array.from({ length: nG }, () => new Set());
+    const terziPresi = Array(nG).fill(0);
+    const assiPresi = Array(nG).fill(0);
+    const pezzePrese = Array(nG).fill(0);
 
-    const leadSuit = tavolo.length > 0 ? tavolo[0].carta.suit : null;
-    const sq = squadraDi(g);
+    // 1. Carte nella mia mano
+    for (const c of mioMano) viste.add(c.id);
 
-    // 1. Se è il primo a giocare la presa
-    if (!leadSuit) {
-        // Se esperto e ha 3 o 2 sicuro, o gioca cartina per esplorare
-        const tre = legali.filter(c => c.number === 3);
-        if (tre.length > 0 && Math.random() > 0.4) return tre[0];
-        const due = legali.filter(c => c.number === 2);
-        if (due.length > 0 && Math.random() > 0.5) return due[0];
-        // Altrimenti esce con una cartina bassa (4, 5, 6, 7)
-        const cartine = legali.filter(c => c.number >= 4 && c.number <= 7);
-        if (cartine.length > 0) return cartine[0];
-        return legali[0];
-    }
-
-    const iv = idxVincente();
-    const vincitoreAttuale = tavolo[iv].g;
-    const compagnoStaVincendo = (modalitaGiocatori === 4 && squadraDi(vincitoreAttuale) === sq);
-
-    // 2. Se risponde a seme
-    const haSeme = (legali[0].suit === leadSuit);
-    if (haSeme) {
-        const miglioriDelVincente = legali.filter(c => FORZA_TRESSETTE[c.number] > FORZA_TRESSETTE[tavolo[iv].carta.number]);
-
-        if (compagnoStaVincendo) {
-            // Compagno sta vincendo: se siamo gli ultimi a giocare o la carta del compagno è imbattibile (0 carte superiori fuori)
-            const supFuori = quanteCarteSuperioriFuori(tavolo[iv].carta, g);
-            const presaSicura = (supFuori === 0 || tavolo.length === modalitaGiocatori - 1);
-            if (presaSicura) {
-                // Carichiamo punti! Asso o pezza
-                const assi = legali.filter(c => c.number === 1);
-                if (assi.length > 0) return assi[0];
-                const carichi = legali.filter(c => [2, 10, 9, 8].includes(c.number));
-                if (carichi.length > 0) return carichi[0];
-            }
-            // Altrimenti lisciamo basso per non sprecare
-            return legali[legali.length - 1];
+    // 2. Prese storiche: vuoti, aperture di seme, carte giocate e punti presi
+    for (const presa of storicoPrese) {
+        const ls = presa.leadSuit;
+        if (presa.giocata.length > 0) {
+            const opener = presa.giocata[0];
+            semiAperti[opener.g].push({ suit: ls, number: opener.number });
         }
+        for (const item of presa.giocata) {
+            const id = item.number + '_' + item.suit;
+            viste.add(id);
+            if (item.suit !== ls) {
+                vuoti[item.g][ls] = true;
+            }
+            const t = TERZI_CARTA[item.number] || 0;
+            terziPresi[presa.vincitore] += t;
+            if (item.number === 1) assiPresi[presa.vincitore]++;
+            else if (t === 1) pezzePrese[presa.vincitore]++;
+        }
+    }
 
-        // Avversario sta vincendo:
-        if (miglioriDelVincente.length > 0) {
-            // Se la presa vale punti o siamo all'ultima carta della presa:
-            const ptInGioco = terziTavolo();
-            if (ptInGioco >= 2 || tavolo.length === modalitaGiocatori - 1) {
-                // Supera con la minima vincente per prendere i punti!
-                miglioriDelVincente.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-                return miglioriDelVincente[0];
+    // Fallback se cartePrese contiene carte (es. snapshot legacy)
+    for (let p = 0; p < nG; p++) {
+        for (const c of (cartePrese[p] || [])) viste.add(c.id);
+    }
+
+    // 3. Tavolo corrente
+    if (tavolo.length > 0) {
+        const ls = tavolo[0].carta.suit;
+        semiAperti[tavolo[0].g].push({ suit: ls, number: tavolo[0].carta.number });
+        for (const item of tavolo) {
+            viste.add(item.carta.id);
+            if (item.carta.suit !== ls) {
+                vuoti[item.g][ls] = true;
             }
         }
-        // Se non conviene superare o non possiamo superare, lisciamo con la minima possibile
-        legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-        return legali[0];
     }
 
-    // 3. Sprovvisto (Piomba): non può vincere la presa
-    if (compagnoStaVincendo) {
-        const supFuori = quanteCarteSuperioriFuori(tavolo[iv].carta, g);
-        const presaSicura = (supFuori === 0 || tavolo.length === modalitaGiocatori - 1);
-
-        if (presaSicura) {
-            // Presa sicura al 100%: regala un Asso (1 pt) o una figura/carico (1/3 pt)!
-            const assi = legali.filter(c => c.number === 1);
-            if (assi.length > 0) return assi[0];
-            const carichi = legali.filter(c => [10, 9, 8].includes(c.number));
-            if (carichi.length > 0) return carichi[0];
-        } else if (supFuori === 1) {
-            // Presa quasi sicura (manca solo 1 carta superiore in circolazione):
-            // Non rischiamo mai l'Asso. Valuta se dare 1/3 di punto (figura 10, 9, 8):
-            const carichi = legali.filter(c => [10, 9, 8].includes(c.number));
-            if (carichi.length > 0) {
-                const carteValore = (mani[g] || []).filter(c => [1, 2, 3, 10, 9, 8].includes(c.number));
-                const maniRimaste = (mani[g] || []).length;
-                // Criterio prudenziale: se è l'unica carta di valore e mancano più di 4 mani, non rischiare
-                const proteggiUnicaRisorsa = (carteValore.length <= 1 && maniRimaste > 4);
-                if (!proteggiUnicaRisorsa) {
-                    // Scegli la figura con forza minore per non sprecare le più alte (Fante > Cavallo > Re)
-                    carichi.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-                    return carichi[0];
+    // 4. Carte note tramite Accuse pubbliche (Napoli / Bongioco)
+    if (accuseAttive && varianteGioco === 'tressette') {
+        for (let sq = 0; sq < 2; sq++) {
+            for (const acc of (accuseSmazzata[sq] || [])) {
+                if (acc.g === g) continue;
+                if (Array.isArray(acc.carteIds)) {
+                    for (const cid of acc.carteIds) {
+                        if (!viste.has(cid)) {
+                            carteConosciute[acc.g].add(cid);
+                        }
+                    }
                 }
             }
         }
     }
 
-    // Altrimenti scarta una cartina insignificante
-    const scartine = legali.filter(c => c.number >= 4 && c.number <= 7);
-    if (scartine.length > 0) return scartine[0];
-    // Se deve scartare una figura/pezza, scarta quella meno forte
-    legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-    return legali[0];
+    // 5. Carte non viste per seme (ordinate dalla più forte alla più debole)
+    const rimasteFuori = { F: [], Q: [], C: [], P: [] };
+    for (const s of SEMI) {
+        for (const num of ORDINE_FORZA_NUMERI) {
+            if (!viste.has(num + '_' + s)) {
+                rimasteFuori[s].push(num);
+            }
+        }
+    }
+
+    // 6. Conteggio della mia mano per seme
+    const miePerSeme = { F: [], Q: [], C: [], P: [] };
+    for (const c of mioMano) miePerSeme[c.suit].push(c);
+    for (const s of SEMI) {
+        miePerSeme[s].sort((a, b) => FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number]);
+    }
+
+    // Giocatori che devono ancora giocare nella presa corrente
+    const daGiocare = [];
+    if (tavolo.length > 0) {
+        const ultimoG = tavolo[tavolo.length - 1].g;
+        const mancanti = nG - tavolo.length;
+        for (let k = 1; k <= mancanti; k++) {
+            const p = (ultimoG + k) % nG;
+            if (p !== g) daGiocare.push(p);
+        }
+    }
+
+    const compagno = (nG === 4 && varianteGioco === 'tressette') ? (g + 2) % 4 : -1;
+    const avversari = [];
+    for (let p = 0; p < nG; p++) {
+        if (p !== g && p !== compagno) avversari.push(p);
+    }
+
+    return {
+        g,
+        nG,
+        compagno,
+        avversari,
+        viste,
+        vuoti,
+        semiAperti,
+        carteConosciute,
+        rimasteFuori,
+        miePerSeme,
+        daGiocare,
+        terziPresi,
+        assiPresi,
+        pezzePrese,
+        maniRimaste: mioMano.length
+    };
 }
 
-// Logica AI per Ciapanò (Traversone / Rovescino): OBIETTIVO = NON FARE PUNTI!
-function scegliCartaCiapano(g, legali) {
-    if (difficolta === 'facile') {
-        return legali[Math.floor(Math.random() * legali.length)];
+function aiSuperioriFuori(suit, number, info) {
+    const f = FORZA_TRESSETTE[number];
+    let cnt = 0;
+    const arr = info.rimasteFuori[suit];
+    for (let i = 0; i < arr.length; i++) {
+        if (FORZA_TRESSETTE[arr[i]] > f) cnt++;
+        else break;
+    }
+    return cnt;
+}
+
+// Verifica se tutti gli avversari che devono ancora giocare in questa presa sono sicuramente vuoti
+function aiAvversariDietroVuoti(suit, info) {
+    const avvDietro = info.daGiocare.filter(p => p !== info.compagno);
+    if (avvDietro.length === 0) return true;
+    return avvDietro.every(p => info.vuoti[p][suit]);
+}
+
+// Verifica se un giocatore specifico ha una carta superiore nota (dalle Accuse)
+function aiAvversarioDietroHaSuperioreNota(suit, number, info) {
+    const f = FORZA_TRESSETTE[number];
+    const avvDietro = info.daGiocare.filter(p => p !== info.compagno);
+    for (const p of avvDietro) {
+        for (const cid of info.carteConosciute[p]) {
+            const [nStr, s] = cid.split('_');
+            if (s === suit && FORZA_TRESSETTE[parseInt(nStr, 10)] > f) return true;
+        }
+    }
+    return false;
+}
+
+// Verifica se la presa attuale del compagno è sicura al 100%
+function aiPresaCompagnoSicura(cartaVincente, info) {
+    if (tavolo.length === info.nG - 1) return true; // Siamo gli ultimi a giocare
+    if (aiSuperioriFuori(cartaVincente.suit, cartaVincente.number, info) === 0) return true;
+    if (aiAvversariDietroVuoti(cartaVincente.suit, info)) return true;
+    // Se tutte le carte superiori non viste sono conosciute in mano al compagno (impossibile se già giocato)
+    return false;
+}
+
+// Valuta quanto è vulnerabile un Asso nella propria mano (più alto = più urgente scaricarlo al compagno)
+function aiVulnerabilitaAsso(carta, info) {
+    const s = carta.suit;
+    const sup = aiSuperioriFuori(s, 1, info); // quanti tra 3 e 2 sono fuori (0, 1, 2)
+    if (sup === 0) return -10; // Asso franco! Vince da solo, non scaricarlo se hai altri Assi vulnerabili
+    const mie = info.miePerSeme[s];
+    const haTre = mie.some(c => c.number === 3);
+    const haDue = mie.some(c => c.number === 2);
+    if (haTre && haDue) return -8; // Napoli / 3-2-1: super protetto
+    const len = mie.length;
+    let score = sup * 10; // 2 superiori fuori è più pericoloso di 1
+    if (len === 1) score += 25;      // Asso secco: altissimo rischio!
+    else if (len === 2) score += 12; // Asso secondo
+    else if (len === 3) score += 4;
+    if (haTre) score -= 8;
+    // Se gli avversari hanno già giocato/aperto quel seme, ancora più urgente salvarlo
+    if (info.avversari.some(a => info.semiAperti[a].some(x => x.suit === s))) score += 6;
+    return score;
+}
+
+// === SOLVER PIMC + ALPHA-BETA PER IL FINALE DI TRESSETTE (ULTIME 4 PRESE) ===
+function aiDeterminizzaMani(g, info) {
+    const nG = 4;
+    const altri = [0, 1, 2, 3].filter(p => p !== g);
+    const targetLen = altri.map(p => (mani[p] || []).length);
+
+    // Raccogli tutte le carte non viste
+    const pool = [];
+    for (const s of SEMI) {
+        for (const num of info.rimasteFuori[s]) {
+            pool.push({ suit: s, number: num, id: num + '_' + s });
+        }
+    }
+
+    // Prova fino a 12 tentativi di campionamento coerente con vuoti e carte note
+    for (let tent = 0; tent < 12; tent++) {
+        const assegnate = [[], [], [], []];
+        assegnate[g] = mani[g].map(c => ({ suit: c.suit, number: c.number, id: c.id }));
+        const usate = new Set();
+
+        // 1. Assegna carte conosciute (da Accuse)
+        let ok = true;
+        for (const p of altri) {
+            for (const cid of info.carteConosciute[p]) {
+                const card = pool.find(c => c.id === cid);
+                if (card && !usate.has(cid)) {
+                    if (assegnate[p].length >= (mani[p] || []).length) { ok = false; break; }
+                    assegnate[p].push(card);
+                    usate.add(cid);
+                }
+            }
+            if (!ok) break;
+        }
+        if (!ok) continue;
+
+        // 2. Carte rimanenti da distribuire, ordinando prima i semi più vincolati (più vuoti)
+        const restanti = pool.filter(c => !usate.has(c.id));
+        // Mescola restanti
+        for (let i = restanti.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [restanti[i], restanti[j]] = [restanti[j], restanti[i]];
+        }
+        // Ordina per numero di giocatori che possono riceverle (most constrained first)
+        restanti.sort((a, b) => {
+            let ca = 0, cb = 0;
+            for (let k = 0; k < 3; k++) {
+                const p = altri[k];
+                if (!info.vuoti[p][a.suit]) ca++;
+                if (!info.vuoti[p][b.suit]) cb++;
+            }
+            return ca - cb;
+        });
+
+        for (const card of restanti) {
+            // Trova candidati con spazio libero e non vuoti in quel seme
+            const cand = [];
+            for (let k = 0; k < 3; k++) {
+                const p = altri[k];
+                if (assegnate[p].length < targetLen[k] && !info.vuoti[p][card.suit]) {
+                    cand.push(p);
+                }
+            }
+            if (cand.length === 0) {
+                ok = false;
+                break;
+            }
+            // Scegli casualmente ponderato per slot residui
+            let totSlot = 0;
+            for (const p of cand) totSlot += ((mani[p] || []).length - assegnate[p].length);
+            let r = Math.random() * totSlot;
+            let scelto = cand[0];
+            for (const p of cand) {
+                r -= ((mani[p] || []).length - assegnate[p].length);
+                if (r <= 0) { scelto = p; break; }
+            }
+            assegnate[scelto].push(card);
+        }
+
+        if (ok) return assegnate;
+    }
+
+    // Fallback rilassato (ignora vuoti se qualche vincolo estremo non è risolvibile in 12 tentativi)
+    const fallback = [[], [], [], []];
+    fallback[g] = mani[g].map(c => ({ suit: c.suit, number: c.number, id: c.id }));
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    let idx = 0;
+    for (const p of altri) {
+        const len = (mani[p] || []).length;
+        for (let k = 0; k < len && idx < pool.length; k++) {
+            fallback[p].push(pool[idx++]);
+        }
+    }
+    return fallback;
+}
+
+function aiAlphaBetaTressette(hands, trick, turn, myTeam, assiTeam, pezzeTeam, alpha, beta) {
+    // Se la presa sul tavolo è completa (4 carte), risolvila
+    if (trick.length === 4) {
+        const ls = trick[0].carta.suit;
+        let best = 0;
+        let bestF = FORZA_TRESSETTE[trick[0].carta.number];
+        let aAdd = 0, pAdd = 0;
+        for (let k = 0; k < 4; k++) {
+            const c = trick[k].carta;
+            if (c.number === 1) aAdd++;
+            else if (TERZI_CARTA[c.number] === 1) pAdd++;
+            if (k > 0 && c.suit === ls) {
+                const f = FORZA_TRESSETTE[c.number];
+                if (f > bestF) { bestF = f; best = k; }
+            }
+        }
+        const winner = trick[best].g;
+        const wTeam = winner % 2;
+        const nAssi0 = assiTeam[0] + (wTeam === 0 ? aAdd : 0);
+        const nAssi1 = assiTeam[1] + (wTeam === 1 ? aAdd : 0);
+        const nPezze0 = pezzeTeam[0] + (wTeam === 0 ? pAdd : 0);
+        const nPezze1 = pezzeTeam[1] + (wTeam === 1 ? pAdd : 0);
+
+        // Fine smazzata! Calcola punteggio esatto inclusa l'ultima presa (+1 pt)
+        if (hands[0].length === 0) {
+            const pt0 = nAssi0 + Math.floor(nPezze0 / 3) + (wTeam === 0 ? 1 : 0);
+            const pt1 = nAssi1 + Math.floor(nPezze1 / 3) + (wTeam === 1 ? 1 : 0);
+            const t0 = nAssi0 * 3 + nPezze0 + (wTeam === 0 ? 3 : 0);
+            const t1 = nAssi1 * 3 + nPezze1 + (wTeam === 1 ? 3 : 0);
+            const diffPt = (myTeam === 0) ? (pt0 - pt1) : (pt1 - pt0);
+            const diffTerzi = (myTeam === 0) ? (t0 - t1) : (t1 - t0);
+            return diffPt * 100 + diffTerzi;
+        }
+
+        return aiAlphaBetaTressette(
+            hands, [], winner, myTeam,
+            [nAssi0, nAssi1], [nPezze0, nPezze1],
+            alpha, beta
+        );
+    }
+
+    const hand = hands[turn];
+    let moves;
+    if (trick.length === 0) {
+        moves = hand;
+    } else {
+        const ls = trick[0].carta.suit;
+        const follow = hand.filter(c => c.suit === ls);
+        moves = follow.length > 0 ? follow : hand;
+    }
+
+    const isMax = (turn % 2) === myTeam;
+    let bestVal = isMax ? -100000 : 100000;
+
+    // Move ordering leggero: carte con punti o più forti prima per massimizzare tagli alpha-beta
+    const ordered = moves.length > 1
+        ? moves.slice().sort((a, b) => FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number])
+        : moves;
+
+    for (let i = 0; i < ordered.length; i++) {
+        const card = ordered[i];
+        const origIdx = hand.indexOf(card);
+        hand.splice(origIdx, 1);
+        trick.push({ g: turn, carta: card });
+
+        const nextTurn = (turn + 1) % 4;
+        const val = aiAlphaBetaTressette(hands, trick, nextTurn, myTeam, assiTeam, pezzeTeam, alpha, beta);
+
+        trick.pop();
+        hand.splice(origIdx, 0, card);
+
+        if (isMax) {
+            if (val > bestVal) bestVal = val;
+            if (bestVal > alpha) alpha = bestVal;
+            if (beta <= alpha) break;
+        } else {
+            if (val < bestVal) bestVal = val;
+            if (bestVal < beta) beta = bestVal;
+            if (beta <= alpha) break;
+        }
+    }
+    return bestVal;
+}
+
+function aiRisolviFinalePIMC(g, legali, info) {
+    const myTeam = g % 2;
+    const assiBase = [
+        info.assiPresi[0] + info.assiPresi[2],
+        info.assiPresi[1] + info.assiPresi[3]
+    ];
+    const pezzeBase = [
+        info.pezzePrese[0] + info.pezzePrese[2],
+        info.pezzePrese[1] + info.pezzePrese[3]
+    ];
+
+    const numCampioni = (info.maniRimaste === 4) ? 16 : 24;
+    const somme = new Array(legali.length).fill(0);
+
+    for (let s = 0; s < numCampioni; s++) {
+        const simHands = aiDeterminizzaMani(g, info);
+        for (let m = 0; m < legali.length; m++) {
+            const card = legali[m];
+            const hCopy = simHands.map(h => h.slice());
+            const idx = hCopy[g].findIndex(c => c.id === card.id);
+            if (idx === -1) continue;
+            const played = hCopy[g].splice(idx, 1)[0];
+            const simTrick = tavolo.map(t => ({ g: t.g, carta: { suit: t.carta.suit, number: t.carta.number, id: t.carta.id } }));
+            simTrick.push({ g: g, carta: played });
+            const nextTurn = (g + 1) % 4;
+            const val = aiAlphaBetaTressette(hCopy, simTrick, nextTurn, myTeam, assiBase, pezzeBase, -100000, 100000);
+            somme[m] += val;
+        }
+    }
+
+    let bestIdx = 0;
+    for (let m = 1; m < legali.length; m++) {
+        if (somme[m] > somme[bestIdx]) bestIdx = m;
+    }
+    return legali[bestIdx];
+}
+
+// === MOTORE ESPERTO PER TRESSETTE CLASSICO (2v2) ===
+function scegliCartaTressette(g, legali) {
+    const info = aiAnalizzaStato(g);
+
+    // Nelle ultime 4 prese (4 o meno carte in mano) in 4 giocatori: solver esatto PIMC + Alpha-Beta!
+    if (modalitaGiocatori === 4 && info.maniRimaste <= 4) {
+        return aiRisolviFinalePIMC(g, legali, info);
     }
 
     const leadSuit = tavolo.length > 0 ? tavolo[0].carta.suit : null;
+    const sq = squadraDi(g);
 
-    // 1. Apertura della presa (primo di mano)
+    // =========================================================================
+    // 1. APERTURA DI MANO (Primo di mano) — Principi di Chitarrella
+    // =========================================================================
     if (!leadSuit) {
-        // Esce con una cartina bassa (4, 5, 6, 7) per costringere gli altri a giocare carte più alte!
+        let bestCard = legali[0];
+        let bestScore = -1e9;
+
+        // Individua i semi che il compagno ha aperto in precedenza (invito implicito)
+        const semiCompagno = new Set();
+        if (info.compagno >= 0) {
+            for (const ap of info.semiAperti[info.compagno]) {
+                semiCompagno.add(ap.suit);
+            }
+        }
+        // Semi aperti dagli avversari
+        const semiAvversari = new Set();
+        for (const avv of info.avversari) {
+            for (const ap of info.semiAperti[avv]) semiAvversari.add(ap.suit);
+        }
+
+        for (const c of legali) {
+            const s = c.suit;
+            const mie = info.miePerSeme[s];
+            const len = mie.length;
+            const sup = aiSuperioriFuori(s, c.number, info);
+            const rimasteFuoriSeme = info.rimasteFuori[s].length;
+            const compagnoVuoto = (info.compagno >= 0 && info.vuoti[info.compagno][s]);
+            const avvVuotiCnt = info.avversari.filter(a => info.vuoti[a][s]).length;
+            const ha3 = mie.some(x => x.number === 3);
+            const ha2 = mie.some(x => x.number === 2);
+            const ha1 = mie.some(x => x.number === 1);
+
+            let score = 0;
+
+            // A) Carte franche (imbattibili: 0 superiori fuori)
+            if (sup === 0) {
+                if (c.number === 1) {
+                    // Asso franco: incassare 1 punto garantito!
+                    score += 55;
+                    if (compagnoVuoto) score += 10; // Il compagno può scaricare punti!
+                } else if (c.number === 3) {
+                    if (ha2 && ha1) {
+                        // Napoli / 3-2-1: incassa il 3 per sfoltire gli avversari
+                        score += 52;
+                    } else if (ha2) {
+                        // 3 + 2: ottimo per incassare e mantenere il controllo
+                        score += 46;
+                    } else if (len >= 4) {
+                        // Regola del palo forte (3 quarto/quinto): sfoltisci!
+                        score += 42;
+                    } else if (len === 3 && !ha1) {
+                        score += 24;
+                    } else if (compagnoVuoto && rimasteFuoriSeme >= 2) {
+                        // Compagno vuoto: incassa il 3 così il compagno scarica un Asso/figura!
+                        score += 48;
+                    } else {
+                        // 3 corto (es. 3 secco o 3-x): meglio tenerlo per catturare Assi/2 avversari!
+                        score += 8;
+                    }
+                } else if (c.number === 2) {
+                    // 2 franco (il 3 è già uscito!)
+                    score += 44;
+                    if (compagnoVuoto) score += 12;
+                } else {
+                    // Figura o scartina franca (tutti i pezzi sopra già usciti)
+                    score += 38;
+                    if (compagnoVuoto) score += 10;
+                }
+            }
+
+            // B) Divieto di ribussare (mai uscire di 2 col 3 ancora fuori!)
+            if (c.number === 2 && sup > 0) {
+                score -= 48;
+                if (len === 1) score -= 25; // 2 secco ancora peggio
+            }
+
+            // C) Mai aprire di Asso non franco!
+            if (c.number === 1 && sup > 0) {
+                score -= 60;
+                if (len === 1) score -= 20;
+            }
+
+            // D) Palo secco (Chitarrella: mai aprire di palo secco, specie se scartina/figura)
+            if (len === 1 && sup > 0) {
+                score -= 28;
+            }
+
+            // E) Apertura sotto i pezzi / palo lungo con cartina bassa (4, 5, 6, 7)
+            if (c.number >= 4 && c.number <= 7) {
+                // Uscita pulita da un palo lungo
+                score += 18 + Math.min(len, 4) * 5;
+                // Preferisci la scartina più bassa per non sprecare il 7
+                score += (8 - c.number) * 0.8;
+
+                // Se ho 3 + Asso + cartine (senza 2): uscire basso invita il compagno a mettere il 2 o forzare gli avversari!
+                if (ha3 && ha1 && !ha2 && len >= 3) score += 14;
+                // Se ho 3 + cartine (len >= 3): buona apertura d'invito
+                else if (ha3 && len >= 3) score += 8;
+                // Evita di aprire un seme dove ho un Asso o 2 vulnerabile (len === 2, es. Asso-4 o 2-4)
+                if (len === 2 && (ha1 || ha2) && !ha3) score -= 22;
+                // Se ho Asso protetto (len >= 3 senza 3), aprire il seme rischia di far cadere l'Asso
+                if (ha1 && !ha3 && !ha2 && len <= 3) score -= 12;
+            }
+
+            // F) Figure (Fante, Cavallo, Re) non franche in apertura
+            if ([8, 9, 10].includes(c.number) && sup > 0) {
+                // Evita di regalare 1/3 di punto in apertura se hai scartine sicure
+                score -= 10;
+                score -= (c.number - 8) * 2; // meglio Fante che Re se costretto
+                if (len >= 3 && !ha1 && !ha2) score += 6;
+            }
+
+            // G) Gioco di coppia: ritornare nel seme aperto dal compagno!
+            if (semiCompagno.has(s) && !compagnoVuoto) {
+                if (c.number >= 4 && c.number <= 7) score += 20;
+                else if ([8, 9, 10].includes(c.number)) score += 14;
+                else if (sup === 0) score += 10;
+            }
+
+            // H) Penalità se gli avversari sono vuoti (non regalare piombi/scarti facili) o se il compagno è vuoto su carta non franca
+            if (avvVuotiCnt > 0 && sup > 0) score -= avvVuotiCnt * 14;
+            if (avvVuotiCnt === 2 && sup === 0 && c.number !== 1 && !compagnoVuoto) score -= 8;
+            if (compagnoVuoto && sup > 0) score -= 18;
+            if (semiAvversari.has(s) && sup > 0) score -= 8;
+
+            // Se non ci sono più carte di quel seme fuori, uscire con una carta lì non prende nulla di utile (solo 0 punti)
+            if (rimasteFuoriSeme === 0) {
+                score -= 24;
+            }
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestCard = c;
+            }
+        }
+        return bestCard;
+    }
+
+    const iv = idxVincente();
+    const vincitoreAttuale = tavolo[iv].g;
+    const cartaVincente = tavolo[iv].carta;
+    const compagnoStaVincendo = (modalitaGiocatori === 4 && squadraDi(vincitoreAttuale) === sq);
+    const pos = tavolo.length; // 1 = 2° di mano, 2 = 3° di mano, 3 = 4° di mano
+    const ptInGioco = terziTavolo();
+
+    // =========================================================================
+    // 2. RISPOSTA A SEME (Obbligo di palo)
+    // =========================================================================
+    const haSeme = (legali[0].suit === leadSuit);
+    if (haSeme) {
+        const migliori = legali.filter(c => FORZA_TRESSETTE[c.number] > FORZA_TRESSETTE[cartaVincente.number]);
         const scartine = legali.filter(c => c.number >= 4 && c.number <= 7);
+        const figure = legali.filter(c => [8, 9, 10].includes(c.number));
+
+        if (compagnoStaVincendo) {
+            const presaSicura = aiPresaCompagnoSicura(cartaVincente, info);
+
+            if (presaSicura) {
+                // Presa sicura del compagno: carica punti senza sprecare carte vincenti (3 o 2)!
+                const asso = legali.find(c => c.number === 1);
+                if (asso) return asso; // 1 punto intero salvato!
+
+                // Tra le figure (8, 9, 10), regala SEMPRE la più debole (Fante -> Cavallo -> Re)
+                if (figure.length > 0) {
+                    figure.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+                    return figure[0];
+                }
+
+                // Se ho un 2 e NON ho figure: scarica il 2 solo se non è franco o non ci sono più carte del seme fuori
+                const due = legali.find(c => c.number === 2);
+                if (due && (aiSuperioriFuori(leadSuit, 2, info) > 0 || info.rimasteFuori[leadSuit].length <= 1)) {
+                    return due;
+                }
+
+                // Altrimenti liscia la carta più bassa
+                legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+                return legali[0];
+            }
+
+            // Compagno sta vincendo MA siamo 3° di mano e il 4° avversario può ancora superare!
+            // Regola di Chitarrella: "Al compagno si dà la meglio" per proteggere la presa
+            if (migliori.length > 0) {
+                const cartaFranca = migliori.find(c => aiSuperioriFuori(leadSuit, c.number, info) === 0);
+                const compGiocoBasso = FORZA_TRESSETTE[cartaVincente.number] <= FORZA_TRESSETTE[10]; // Re o inferiore
+
+                // Se il compagno ha aperto basso (o ci sono già punti) e noi abbiamo la carta franca (3 o 2 franco): prendi e assicurati la presa!
+                if (cartaFranca && (compGiocoBasso || ptInGioco >= 2)) {
+                    return cartaFranca;
+                }
+
+                // Se il compagno ha giocato una scartina e noi abbiamo un 2 (con solo il 3 fuori) e c'è almeno 1 terzo in gioco
+                const due = migliori.find(c => c.number === 2);
+                if (due && FORZA_TRESSETTE[cartaVincente.number] <= FORZA_TRESSETTE[7] && !aiAvversarioDietroHaSuperioreNota(leadSuit, 2, info)) {
+                    if (ptInGioco >= 2) return due;
+                }
+            }
+
+            // Altrimenti liscia con la scartina più bassa (mai regalare Asso/2 su presa incerta)
+            if (scartine.length > 0) {
+                scartine.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+                return scartine[0];
+            }
+            if (figure.length > 0) {
+                figure.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+                return figure[0];
+            }
+            legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+            return legali[0];
+        }
+
+        // --- AVVERSARIO STA VINCENDO ---
+        if (migliori.length > 0) {
+            migliori.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+
+            // 4° di mano: informazione completa!
+            if (pos === modalitaGiocatori - 1) {
+                if (ptInGioco >= 1) {
+                    // Se possiamo prendere con l'Asso (e nessuno gioca dopo!), incassiamo l'Asso + i punti sul tavolo!
+                    const asso = migliori.find(c => c.number === 1);
+                    if (asso) return asso;
+                    // Altrimenti prendi con la minima vincente
+                    return migliori[0];
+                } else {
+                    // 0 terzi sul tavolo: prendi solo se costa poco (scartina/figura) o se è un Asso (incassi 1 punto gratis!)
+                    const asso = migliori.find(c => c.number === 1);
+                    if (asso) return asso;
+                    const economica = migliori.find(c => FORZA_TRESSETTE[c.number] <= FORZA_TRESSETTE[10]);
+                    if (economica) return economica;
+                    // Non sprecare un 3 o un 2 per 0 punti, liscia basso
+                }
+            }
+
+            // 2° di mano: "Secondo sta basso", tranne se l'avversario ha giocato un Asso/carico pesante da catturare!
+            if (pos === 1) {
+                const cartaFranca = migliori.find(c => aiSuperioriFuori(leadSuit, c.number, info) === 0);
+                if (cartaVincente.number === 1) {
+                    // L'avversario ha giocato l'Asso! Catturalo subito con il 2 o il 3!
+                    if (cartaFranca) return cartaFranca;
+                    return migliori[0];
+                }
+                if (cartaVincente.number === 2 && cartaFranca) {
+                    // L'avversario ha ribussato di 2: puniscilo con il 3!
+                    return cartaFranca;
+                }
+                if (cartaVincente.number === 10 && cartaFranca && info.maniRimaste <= 6) {
+                    return cartaFranca;
+                }
+                // Altrimenti in 2° di mano stai basso e lascia lavorare il compagno in 3°!
+            }
+
+            // 3° di mano (avversario 2° ha superato il compagno 1°):
+            if (pos === 2) {
+                const cartaFranca = migliori.find(c => aiSuperioriFuori(leadSuit, c.number, info) === 0);
+                const avv4Vuoto = aiAvversariDietroVuoti(leadSuit, info);
+
+                if (avv4Vuoto) {
+                    // Il 4° è vuoto! È come essere ultimi di mano!
+                    const asso = migliori.find(c => c.number === 1);
+                    if (asso) return asso;
+                    if (ptInGioco >= 1) return migliori[0];
+                }
+
+                // Se c'è un Asso o >= 2 terzi sul tavolo, o abbiamo la carta franca
+                if (ptInGioco >= 3) {
+                    // C'è un Asso (o 3 pezze) in palio: usa la carta franca per non farti superare, MAI rischiare l'Asso se hai 3/2!
+                    if (cartaFranca) return cartaFranca;
+                    const nonAsso = migliori.filter(c => c.number !== 1);
+                    if (nonAsso.length > 0) return nonAsso[0];
+                    // Solo Asso disponibile: giocalo solo se non sappiamo che il 4° ha 3/2
+                    if (!aiAvversarioDietroHaSuperioreNota(leadSuit, 1, info) && aiSuperioriFuori(leadSuit, 1, info) <= 1) {
+                        return migliori[0];
+                    }
+                } else if (ptInGioco >= 2) {
+                    if (cartaFranca) return cartaFranca;
+                    const sicura = migliori.find(c => c.number !== 1 && (c.number !== 2 || aiSuperioriFuori(leadSuit, 2, info) === 0));
+                    if (sicura) return sicura;
+                } else if (cartaFranca && ptInGioco >= 1 && cartaFranca.number !== 3) {
+                    return cartaFranca;
+                }
+            }
+        }
+
+        // Liscio / difesa: scarta la carta meno preziosa possibile (4..7, poi 8, 9, 10, poi 2, 3, Asso)
         if (scartine.length > 0) {
             scartine.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-            return scartine[0]; // la più bassa in assoluto (es. 4 o 5)
+            return scartine[0];
         }
-        // Se non ha cartine, gioca la figura più bassa possibile
-        legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+        if (figure.length > 0) {
+            figure.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+            return figure[0];
+        }
+        // Solo onori alti (3, 2, Asso): proteggi l'Asso (1 pt) rispetto a 2 e 3 (1/3 pt)!
+        const nonAsso = legali.filter(c => c.number !== 1);
+        if (nonAsso.length > 0) {
+            nonAsso.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+            return nonAsso[0];
+        }
         return legali[0];
+    }
+
+    // =========================================================================
+    // 3. SPROVVISTO (PIOMBO / SCARTO) — Scarto strategico
+    // =========================================================================
+    if (compagnoStaVincendo) {
+        const presaSicura = aiPresaCompagnoSicura(cartaVincente, info);
+        const supFuori = aiSuperioriFuori(cartaVincente.suit, cartaVincente.number, info);
+
+        if (presaSicura) {
+            // Presa 100% sicura del compagno: scarica prima gli Assi VULNERABILI!
+            const assi = legali.filter(c => c.number === 1);
+            if (assi.length > 0) {
+                assi.sort((a, b) => aiVulnerabilitaAsso(b, info) - aiVulnerabilitaAsso(a, info));
+                // Scarica l'Asso se è vulnerabile, oppure se non è franco (se è franco ma non abbiamo figure, comunque è 1 pt subito sicuro!)
+                if (aiVulnerabilitaAsso(assi[0], info) > 0) {
+                    return assi[0];
+                }
+            }
+
+            // Altrimenti scarica una figura debole (Fante -> Cavallo -> Re) che non lasci scoperto un Asso/2
+            const figure = legali.filter(c => [8, 9, 10].includes(c.number));
+            if (figure.length > 0) {
+                figure.sort((a, b) => {
+                    const penA = (info.miePerSeme[a.suit].length === 2 && info.miePerSeme[a.suit].some(x => x.number === 1 || x.number === 2)) ? 10 : 0;
+                    const penB = (info.miePerSeme[b.suit].length === 2 && info.miePerSeme[b.suit].some(x => x.number === 1 || x.number === 2)) ? 10 : 0;
+                    if (penA !== penB) return penA - penB;
+                    return FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]; // Fante prima di Cavallo e Re
+                });
+                return figure[0];
+            }
+
+            // Se avevamo un Asso franco e nessuna figura, scaricalo se è l'unica cosa con punti? No, un Asso franco vince una presa futura + l'eventuale punto dell'ultima!
+            // Controlla se abbiamo un 2 vulnerabile (secco con il 3 fuori)
+            const dueVuln = legali.filter(c => c.number === 2 && aiSuperioriFuori(c.suit, 2, info) > 0 && info.miePerSeme[c.suit].length === 1);
+            if (dueVuln.length > 0) return dueVuln[0];
+
+        } else if (supFuori === 1 && !aiAvversarioDietroHaSuperioreNota(cartaVincente.suit, cartaVincente.number, info)) {
+            // Presa quasi sicura (solo 1 carta superiore fuori): MAI l'Asso, valuta un Fante/Cavallo da seme morto
+            const figure = legali.filter(c => [8, 9].includes(c.number));
+            if (figure.length > 0 && info.maniRimaste <= 7) {
+                figure.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+                return figure[0];
+            }
+        }
+    }
+
+    // Scarto difensivo (presa avversaria o incerta): scegli la carta meno dannosa preservando la struttura della mano
+    const scartine = legali.filter(c => c.number >= 4 && c.number <= 7);
+    if (scartine.length > 0) {
+        let bestScarto = scartine[0];
+        let bestScore = -1e9;
+        for (const c of scartine) {
+            const s = c.suit;
+            const mie = info.miePerSeme[s];
+            const len = mie.length;
+            const haAssoVuln = mie.some(x => x.number === 1 && aiSuperioriFuori(s, 1, info) > 0);
+            const haDueVuln = mie.some(x => x.number === 2 && aiSuperioriFuori(s, 2, info) > 0);
+            const haTre = mie.some(x => x.number === 3);
+
+            let score = (8 - c.number) * 1.5; // preferisci scartare 4 rispetto a 7
+            // Non scoprire mai un Asso o un 2 vulnerabile!
+            if (len === 2 && (haAssoVuln || haDueVuln)) score -= 35;
+            else if (len === 3 && haAssoVuln) score -= 12;
+            // Creare un vuoto in un seme senza onori è ottimo (permette di piombare punti al compagno!)
+            if (len === 1 && !haTre) score += 16;
+            // Non accorciare inutilmente il proprio palo lungo col 3
+            if (haTre && len >= 3) score -= 10;
+            // Se il seme è già finito fuori, scartalo tranquillamente
+            if (info.rimasteFuori[s].length === 0) score += 10;
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestScarto = c;
+            }
+        }
+        return bestScarto;
+    }
+
+    // Costretto a scartare una carta con punti agli avversari: minimizza il danno!
+    // Ordine di sacrificio: Fante -> Cavallo -> Re -> 2 vulnerabile -> 2 franco -> 3 -> Asso
+    const ordineSacrificio = { 8: 1, 9: 2, 10: 3, 2: 4, 3: 5, 1: 6 };
+    legali.sort((a, b) => {
+        const pa = ordineSacrificio[a.number] || 10;
+        const pb = ordineSacrificio[b.number] || 10;
+        if (pa !== pb) return pa - pb;
+        return aiSuperioriFuori(b.suit, b.number, info) - aiSuperioriFuori(a.suit, a.number, info);
+    });
+    return legali[0];
+}
+
+// === MOTORE ESPERTO PER CIAPANÒ / TRAVERSONE (OBIETTIVO: MINIMIZZARE PENALITÀ) ===
+function scegliCartaCiapano(g, legali) {
+    const info = aiAnalizzaStato(g);
+    const leadSuit = tavolo.length > 0 ? tavolo[0].carta.suit : null;
+    const pos = tavolo.length;
+
+    // 1. Rilevamento modalità CAPPOTTO / ANTI-CAPPOTTO
+    let minacciaCappotto = -1;
+    let giocatoriConPunti = 0;
+    let mioTerzi = info.terziPresi[g];
+    for (let p = 0; p < info.nG; p++) {
+        if (info.terziPresi[p] > 0) giocatoriConPunti++;
+    }
+    if (giocatoriConPunti === 1) {
+        for (let p = 0; p < info.nG; p++) {
+            if (p !== g && info.terziPresi[p] >= 10) {
+                minacciaCappotto = p; // Un avversario ha preso tutto finora (>= 3+ punti): FERMALO!
+            }
+        }
+    }
+    // Se un avversario sta provando il Cappotto e ci sono punti sul tavolo, prendi almeno 1/3 di punto per romperlo!
+    if (minacciaCappotto !== -1 && leadSuit) {
+        const iv = idxVincente();
+        const ptTavolo = terziTavolo();
+        const haSeme = (legali[0].suit === leadSuit);
+        if (haSeme && tavolo[iv].g === minacciaCappotto && ptTavolo >= 1) {
+            const migliori = legali.filter(c => FORZA_TRESSETTE[c.number] > FORZA_TRESSETTE[tavolo[iv].carta.number] && !(assoBastoniSpeciale && c.suit === 'P' && c.number === 1));
+            if (migliori.length > 0 && !(assoBastoniSpeciale && tavolo.some(t => t.carta.suit === 'P' && t.carta.number === 1))) {
+                migliori.sort((a, b) => FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number]);
+                return migliori[0];
+            }
+        }
+    }
+
+    const assoBastoniFuori = assoBastoniSpeciale && !info.viste.has('1_P');
+    const hoAssoBastoni = assoBastoniSpeciale && legali.some(c => c.suit === 'P' && c.number === 1);
+
+    // =========================================================================
+    // 1. APERTURA DI MANO (Primo di mano)
+    // =========================================================================
+    if (!leadSuit) {
+        let bestCard = legali[0];
+        let bestScore = -1e9;
+
+        for (const c of legali) {
+            const s = c.suit;
+            const rimasteSeme = info.rimasteFuori[s].length;
+            const avvVuoti = info.avversari.filter(a => info.vuoti[a][s]).length;
+            const sup = aiSuperioriFuori(s, c.number, info);
+            const len = info.miePerSeme[s].length;
+
+            let score = 0;
+
+            // Mai aprire con l'Asso di Bastoni speciale!
+            if (assoBastoniSpeciale && s === 'P' && c.number === 1) {
+                score -= 200;
+            }
+            // Se l'Asso di Bastoni è ancora fuori (non in mano nostra):
+            if (assoBastoniFuori && s === 'P') {
+                if (FORZA_TRESSETTE[c.number] < FORZA_TRESSETTE[1]) {
+                    // Ottimo! Uscire sotto l'Asso di Bastoni lo fa uscire in sicurezza!
+                    score += 30;
+                } else {
+                    // Mai uscire di 3 o 2 di Bastoni finché l'Asso di Bastoni è fuori!
+                    score -= 90;
+                }
+            }
+
+            // Preferisci carte basse (tante carte superiori ancora fuori -> qualcun altro prenderà!)
+            score += sup * 6;
+            score -= FORZA_TRESSETTE[c.number] * 4;
+            if (c.number === 1) score -= 22; // Evita di aprire di Asso
+            if (TERZI_CARTA[c.number] === 0) score += 14; // Scartine ottime per uscire
+
+            // Evita semi dove gli avversari sono già vuoti (scaricherebbero Assi su di noi!)
+            score -= avvVuoti * 18;
+            if (rimasteSeme === 0) score -= 30; // Se nessuno ha quel seme, vinciamo di sicuro noi e prendiamo gli scarichi!
+
+            // Creare un vuoto in un seme corto (con carta bassa) è utile per scaricare in futuro
+            if (len === 1 && c.number >= 4 && c.number <= 7 && avvVuoti === 0) score += 8;
+
+            // Se ho l'Asso di Bastoni, non aprire di Bastoni se posso aprire un seme corto per crearmi uno scarico
+            if (hoAssoBastoni && s === 'P') score -= 25;
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestCard = c;
+            }
+        }
+        return bestCard;
     }
 
     const iv = idxVincente();
     const leadCard = tavolo[iv].carta;
     const haSeme = (legali[0].suit === leadSuit);
+    const assoBastoniSulTavolo = assoBastoniSpeciale && tavolo.some(t => t.carta.suit === 'P' && t.carta.number === 1);
 
-    // 2. Risposta a seme
+    // =========================================================================
+    // 2. RISPOSTA A SEME
+    // =========================================================================
     if (haSeme) {
-        // Cerca carte che STANNO SOTTO a quella attualmente vincente per non prendere!
         const sotto = legali.filter(c => FORZA_TRESSETTE[c.number] < FORZA_TRESSETTE[leadCard.number]);
+
         if (sotto.length > 0) {
-            // Tra le carte che non prendono, se c'è un Asso o figura alta, giocala per liberartene!
-            sotto.sort((a, b) => FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number]);
+            // Possiamo stare sotto e NON prendere! Liberiamoci della carta più pericolosa che sta sotto!
+            if (assoBastoniSpeciale && leadSuit === 'P') {
+                const ab = sotto.find(c => c.number === 1);
+                if (ab) return ab; // Scarica subito l'Asso di Bastoni sotto il 2 o il 3!
+            }
+            // Priorità: Asso (1 pt), poi la più alta che sta sotto (2, Re, Cavallo, Fante, 7...)
+            sotto.sort((a, b) => {
+                if (a.number === 1 && b.number !== 1) return -1;
+                if (b.number === 1 && a.number !== 1) return 1;
+                return FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number];
+            });
             return sotto[0];
         }
-        // Se è costretto a superare (tutte le sue carte prendono):
-        legali.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
-        return legali[0];
+
+        // Costretto a superare (tutte le carte legali vincono al momento):
+        if (pos === info.nG - 1) {
+            // 4° di mano: PRENDIAMO COMUNQUE NOI!
+            // Regola esperta: liberati della carta PIÙ ALTA/PERICOLOSA (3, 2, Re...) tranne l'Asso di Bastoni!
+            const sicure = legali.filter(c => !(assoBastoniSpeciale && c.suit === 'P' && c.number === 1));
+            const pool = sicure.length > 0 ? sicure : legali;
+            // Se non ci sono punti sul tavolo, liberarsi del 3 o del 2 qui è un affare d'oro;
+            // evita però di aggiungere il proprio Asso (1 pt pieno!) se puoi liberarti di un 3 o 2 (1/3 pt)!
+            pool.sort((a, b) => {
+                const aAsso = (a.number === 1) ? 1 : 0;
+                const bAsso = (b.number === 1) ? 1 : 0;
+                if (aAsso !== bAsso) return aAsso - bAsso; // 3 e 2 prima dell'Asso!
+                return FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number];
+            });
+            return pool[0];
+        }
+
+        // 2° o 3° di mano costretto a superare:
+        // Se l'Asso di Bastoni è sul tavolo (o può arrivare dietro), gioca la minima per sperare che qualcuno dietro superi!
+        // Evita comunque di giocare l'Asso di Bastoni per primo se hai alternative
+        const senzaAB = legali.filter(c => !(assoBastoniSpeciale && c.suit === 'P' && c.number === 1));
+        const pool = senzaAB.length > 0 ? senzaAB : legali;
+        if (assoBastoniSulTavolo || (assoBastoniFuori && leadSuit === 'P')) {
+            pool.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+            return pool[0];
+        }
+        // Altrimenti gioca la minima vincente (così chi gioca dopo potrebbe doverla superare)
+        pool.sort((a, b) => FORZA_TRESSETTE[a.number] - FORZA_TRESSETTE[b.number]);
+        return pool[0];
     }
 
-    // 3. Sprovvisto (Piomba in Ciapanò): MOMENTO D'ORO!
+    // =========================================================================
+    // 3. SPROVVISTO (PIOMBO IN CIAPANÒ): SCARICO MIRATO!
+    // =========================================================================
     if (assoBastoniSpeciale) {
-        const assoBastoni = legali.find(c => c.suit === 'P' && c.number === 1);
-        if (assoBastoni) return assoBastoni; // Scarica la bomba da 11 punti!
+        const ab = legali.find(c => c.suit === 'P' && c.number === 1);
+        if (ab) return ab; // Bomba da +11 scaricata immediatamente!
     }
-    const assi = legali.filter(c => c.number === 1);
-    if (assi.length > 0) return assi[0]; // Scarica un Asso (1 punto intero di penalità)
 
-    const tre = legali.filter(c => c.number === 3);
-    if (tre.length > 0) return tre[0]; // Scarica il 3 pericoloso
+    // Valuta il pericolo di ogni carta in mano: scarica la più pericolosa!
+    let bestScarico = legali[0];
+    let bestDanger = -1e9;
+    for (const c of legali) {
+        const s = c.suit;
+        const len = info.miePerSeme[s].length;
+        const basseSotto = info.miePerSeme[s].filter(x => FORZA_TRESSETTE[x.number] < FORZA_TRESSETTE[c.number]).length;
+        let danger = 0;
 
-    const due = legali.filter(c => c.number === 2);
-    if (due.length > 0) return due[0];
+        if (c.number === 1) danger += 100;           // Asso: 1 punto intero di penalità!
+        else if (c.number === 3) danger += 75;       // Tre: quasi impossibile non prenderci!
+        else if (c.number === 2) danger += 62;       // Due: altissimo rischio di presa
+        else if (c.number === 10) danger += 42;      // Re
+        else if (c.number === 9) danger += 34;       // Cavallo
+        else if (c.number === 8) danger += 28;       // Fante
+        else danger += FORZA_TRESSETTE[c.number] * 3; // Scartine alte (7, 6) prima delle basse (4, 5)
 
-    const figure = legali.filter(c => [10, 9, 8].includes(c.number));
-    if (figure.length > 0) return figure[0];
+        // Se la carta alta NON ha carte basse di protezione nel suo seme, è molto più pericolosa!
+        if (FORZA_TRESSETTE[c.number] >= FORZA_TRESSETTE[8]) {
+            if (basseSotto === 0) danger += 18;
+            else if (basseSotto === 1) danger += 8;
+        }
+        // Se l'Asso di Bastoni è ancora fuori, liberati di 3 o 2 di Bastoni con massima priorità!
+        if (assoBastoniFuori && s === 'P' && (c.number === 3 || c.number === 2)) {
+            danger += 45;
+        }
+        // Scartare l'ultima scartina di un seme crea un vuoto prezioso
+        if (c.number >= 4 && c.number <= 7 && len === 1) danger += 10;
 
-    // Altrimenti scarta una carta qualsiasi
-    return legali[0];
+        if (danger > bestDanger) {
+            bestDanger = danger;
+            bestScarico = c;
+        }
+    }
+    return bestScarico;
 }
 
 // === GESTIONE PARTITA E DISTRIBUZIONE ===
@@ -788,6 +1628,7 @@ function iniziaNuovaSmazzata() {
     pezzeSmazzata = [0, 0, 0, 0];
     accuseSmazzata = [[], []];
     tavolo = [];
+    storicoPrese = [];
     carteGiocateIds = {};
 
     if (modalitaGiocatori === 4) {
@@ -819,7 +1660,15 @@ function iniziaNuovaSmazzata() {
                     const sq = squadraDi(g);
                     puntiTorneo[sq] += a.punti;
                     totaleAccuseTorneo[sq] += a.punti;
-                    accuseSmazzata[sq].push({ g: g, tipo: a.tipo, dettaglio: a.dettaglio, nome: a.nome, punti: a.punti });
+                    accuseSmazzata[sq].push({
+                        g: g,
+                        tipo: a.tipo,
+                        seme: a.seme || null,
+                        dettaglio: a.dettaglio,
+                        nome: a.nome,
+                        punti: a.punti,
+                        carteIds: Array.isArray(a.carte) ? a.carte.map(c => c.id) : []
+                    });
                     codaAccuseDaMostrare.push({ g: g, tipo: a.tipo, dettaglio: a.dettaglio, nome: a.nome, punti: a.punti, carte: a.carte });
                 });
             }
@@ -936,6 +1785,13 @@ function risolviPresa() {
     }
 
     tavolo.forEach(t => cartePrese[vincitore].push(t.carta));
+    if (tavolo.length > 0) {
+        storicoPrese.push({
+            leadSuit: tavolo[0].carta.suit,
+            vincitore: vincitore,
+            giocata: tavolo.map(t => ({ g: t.g, suit: t.carta.suit, number: t.carta.number }))
+        });
+    }
 
     // Determina mazzetto di destinazione per animazione
     const destId = (modalitaGiocatori === 4 && squadraDi(vincitore) === 0) || vincitore === 0 ? 'mazzetto-tu' : 'mazzetto-loro';
@@ -2011,6 +2867,7 @@ function creaUndoSnapshot() {
     const snap = {
         mani: mani.map(m => m.slice()),
         tavolo: tavolo.slice(),
+        storicoPrese: storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, giocata: p.giocata.slice() })),
         turno: turno,
         primoDiMano: primoDiMano,
         puntiTorneo: puntiTorneo.slice(),
@@ -2050,6 +2907,7 @@ function annullaMossa() {
     const snap = undoStack.pop();
     mani = snap.mani.map(m => m.slice());
     tavolo = snap.tavolo.slice();
+    storicoPrese = snap.storicoPrese ? snap.storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, giocata: p.giocata.slice() })) : [];
     turno = snap.turno;
     primoDiMano = snap.primoDiMano;
     puntiTorneo = snap.puntiTorneo.slice();
@@ -2503,7 +3361,7 @@ function initTressette() {
     const elFil = document.getElementById('filigrana-compagno');
     if (elFil) {
         const isEn = (window.currentLang === 'en');
-        const txtBase = isEn ? 'First version of the game' : 'Prima versione del gioco';
+        const txtBase = isEn ? 'Second improved version of the game' : 'Seconda versione migliorata del gioco';
         const linkHtml = isEn
             ? '<a href="aboutme-en.html" target="_blank">write to me</a> for suggestions or to report errors'
             : '<a href="aboutme.html" target="_blank">scrivetemi</a> per suggerimenti o per segnalare errori';
