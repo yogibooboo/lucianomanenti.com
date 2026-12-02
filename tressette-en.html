@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Tressette and Traversone (Ciapanò) online against the computer in 2v2 partner mode or 4-player free-for-all. Neapolitan, Brescian or French cards with advanced AI at Expert level.">
 
-    <link rel="stylesheet" href="tressette.css?v=1.39" />
+    <link rel="stylesheet" href="tressette.css?v=1.40" />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,13 @@
                 <button id="btn-nuova-partita" title="Start a new game">NEW GAME</button>
             </div>
             <div id="titolo-gioco">Luciano's Tressette</div>
+
+            <!-- Signals bar (Busso / Striscio / Volo), visible only when leading a trick -->
+            <div id="barra-segnali" style="display: none;">
+                <button type="button" class="btn-segnale btn-segnale-busso" data-segnale="busso" onclick="selezionaSegnaleUI('busso')" title="Ask your partner for their highest card and to return this suit">✊ Busso (Knock)</button>
+                <button type="button" class="btn-segnale btn-segnale-striscio" data-segnale="striscio" onclick="selezionaSegnaleUI('striscio')" title="Signal you hold more low cards in this suit (no 3, 2, Ace)">〰️ Striscio (Slide)</button>
+                <button type="button" class="btn-segnale btn-segnale-volo" data-segnale="volo" onclick="selezionaSegnaleUI('volo')" title="Signal this is your last card of this suit">🕊️ Volo (Last)</button>
+            </div>
 
             <!-- Messaggio di stato -->
             <div id="messaggio-stato">Loading...</div>
@@ -160,11 +167,15 @@
 
                 <!-- Opzioni specifiche -->
                 <div class="opzione-gruppo" id="gruppo-opz-accuse">
-                    <div class="opzione-label">Declarations (Bongioco &amp; Napoli):</div>
-                    <div class="opzione-checkbox-wrap">
+                    <div class="opzione-label">Optional Tressette Rules:</div>
+                    <div class="opzione-checkbox-wrap opzione-checkbox-riga">
                         <label class="checkbox-label" for="chk-accuse">
                             <input type="checkbox" id="chk-accuse" onchange="toggleAccuse(this.checked)">
-                            <span id="lbl-accuse-testo">Declarations active (+3/+4 pt)</span>
+                            <span id="lbl-accuse-testo">Declarations (+3/+4 pt)</span>
+                        </label>
+                        <label class="checkbox-label" for="chk-segnali">
+                            <input type="checkbox" id="chk-segnali" onchange="toggleSegnali(this.checked)">
+                            <span id="lbl-segnali-testo">Signals (Busso / Striscio / Volo)</span>
                         </label>
                     </div>
                 </div>
@@ -236,7 +247,7 @@
     </div>
 
     <!-- Logica del Tressette e Traversone -->
-    <script src="tressette.js?v=1.33"></script>
+    <script src="tressette.js?v=1.34"></script>
 </body>
 
 </html>

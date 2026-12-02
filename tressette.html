@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca a Tressette e Traversone (Ciapanò) gratis online contro il computer a coppie 2 contro 2 o tutti contro tutti a 4. Carte napoletane, bresciane o francesi con intelligenza artificiale avanzata a livello Esperto.">
 
-    <link rel="stylesheet" href="tressette.css?v=1.39" />
+    <link rel="stylesheet" href="tressette.css?v=1.40" />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,13 @@
                 <button id="btn-nuova-partita" title="Inizia una nuova partita">NUOVA PARTITA</button>
             </div>
             <div id="titolo-gioco">Tressette Luciano</div>
+
+            <!-- Barra segnali (Busso, Striscio, Volo) visibile solo quando si è primi di mano -->
+            <div id="barra-segnali" style="display: none;">
+                <button type="button" class="btn-segnale btn-segnale-busso" data-segnale="busso" onclick="selezionaSegnaleUI('busso')" title="Chiedi al compagno la carta migliore e di tornare in questo seme">✊ Busso</button>
+                <button type="button" class="btn-segnale btn-segnale-striscio" data-segnale="striscio" onclick="selezionaSegnaleUI('striscio')" title="Avvisa che hai altre cartine basse di questo seme (senza 3, 2, Asso)">〰️ Striscio</button>
+                <button type="button" class="btn-segnale btn-segnale-volo" data-segnale="volo" onclick="selezionaSegnaleUI('volo')" title="Avvisa che questa è l'ultima carta che hai di questo seme">🕊️ Volo</button>
+            </div>
 
             <!-- Messaggio di stato -->
             <div id="messaggio-stato">Caricamento...</div>
@@ -160,11 +167,15 @@
 
                 <!-- Opzioni specifiche -->
                 <div class="opzione-gruppo" id="gruppo-opz-accuse">
-                    <div class="opzione-label">Accuse (Bongioco e Napoli):</div>
-                    <div class="opzione-checkbox-wrap">
+                    <div class="opzione-label">Regole opzionali Tressette:</div>
+                    <div class="opzione-checkbox-wrap opzione-checkbox-riga">
                         <label class="checkbox-label" for="chk-accuse">
                             <input type="checkbox" id="chk-accuse" onchange="toggleAccuse(this.checked)">
-                            <span id="lbl-accuse-testo">Accuse attive (+3/+4 pt)</span>
+                            <span id="lbl-accuse-testo">Accuse (+3/+4 pt)</span>
+                        </label>
+                        <label class="checkbox-label" for="chk-segnali">
+                            <input type="checkbox" id="chk-segnali" onchange="toggleSegnali(this.checked)">
+                            <span id="lbl-segnali-testo">Segnali (Busso, Striscio, Volo)</span>
                         </label>
                     </div>
                 </div>
@@ -236,7 +247,7 @@
     </div>
 
     <!-- Logica del Tressette e Traversone -->
-    <script src="tressette.js?v=1.33"></script>
+    <script src="tressette.js?v=1.34"></script>
 </body>
 
 </html>

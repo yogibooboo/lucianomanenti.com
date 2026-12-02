@@ -101,7 +101,8 @@ const TRESSETTE_LANG = (window.currentLang === 'en') ? {
     dichiariAccusa: function (accusa, pt) {
         return 'You declare ' + accusa + ' <span class="showcase-punti">(+' + pt + ' pt)</span>';
     },
-    cliccaPerContinuareAccusa: 'Click anywhere to continue'
+    cliccaPerContinuareAccusa: 'Click anywhere to continue',
+    segnali: { busso: '✊ BUSSO!', striscio: '〰️ STRISCIO', volo: '🕊️ VOLO!' }
 } : {
     titoloTressette: 'Tressette Luciano',
     titoloCiapano: 'Traversone Luciano <span class="titolo-sottotitolo">(Ciapanò)</span>',
@@ -194,7 +195,8 @@ const TRESSETTE_LANG = (window.currentLang === 'en') ? {
     dichiariAccusa: function (accusa, pt) {
         return 'Dichiari ' + accusa + ' <span class="showcase-punti">(+' + pt + ' pt)</span>';
     },
-    cliccaPerContinuareAccusa: 'Clicca ovunque per continuare'
+    cliccaPerContinuareAccusa: 'Clicca ovunque per continuare',
+    segnali: { busso: '✊ BUSSO!', striscio: '〰️ STRISCIO', volo: '🕊️ VOLO!' }
 };
 
 // === COSTANTI DI GIOCO ===
@@ -262,6 +264,8 @@ let difficolta = 'difficile';    // default Esperto
 let targetPunti = 21;            // 21, 31, o 11 (smazzata secca)
 let assoBastoniSpeciale = false;  // nel Ciapanò: Asso di Bastoni vale 11 pt extra
 let accuseAttive = false;        // nel Tressette: Bongioco e Napoli attivi
+let segnaliAttivi = false;       // nel Tressette: segnali Busso / Striscio / Volo
+let segnaleSelezionato = null;   // segnale armato dal giocatore umano ('busso' | 'striscio' | 'volo' | null)
 
 let mazzo = [];
 let mani = [[], [], [], []];
@@ -517,6 +521,48 @@ function mostraProssimaAccusa() {
     riproduciAudio('sounds/scala40/cardplace1.mp3');
 }
 
+// === SEGNALI DI COPPIA (BUSSO, STRISCIO, VOLO) ===
+function selezionaSegnaleUI(tipo) {
+    if (!segnaliAttivi || varianteGioco !== 'tressette' || modalitaGiocatori !== 4) return;
+    if (partitaFinita || animando || turno !== 0 || tavolo.length > 0 || inAttesaClickAccuse || inAttesaClickFinePresa) return;
+    segnaleSelezionato = (segnaleSelezionato === tipo) ? null : tipo;
+    aggiornaBarraSegnaliUI();
+}
+
+function aggiornaBarraSegnaliUI() {
+    const barra = document.getElementById('barra-segnali');
+    if (!barra) return;
+    const visibile = (
+        segnaliAttivi &&
+        varianteGioco === 'tressette' &&
+        modalitaGiocatori === 4 &&
+        turno === 0 &&
+        tavolo.length === 0 &&
+        !animando &&
+        !partitaFinita &&
+        !inAttesaClickAccuse &&
+        !inAttesaClickFinePresa
+    );
+    barra.style.display = visibile ? 'flex' : 'none';
+    if (!visibile) {
+        segnaleSelezionato = null;
+    }
+    barra.querySelectorAll('.btn-segnale').forEach(btn => {
+        btn.classList.toggle('attivo', btn.getAttribute('data-segnale') === segnaleSelezionato);
+    });
+}
+
+function mostraSegnaleBubble(g, tipo, conAudio) {
+    if (!tipo || !conAudio) return;
+    if (tipo === 'busso') riproduciAudio('sounds/teck.wav');
+    else if (tipo === 'striscio') riproduciAudio('sounds/scala40/cardslide1.mp3');
+    else if (tipo === 'volo') riproduciAudio('sounds/scala40/cardslide5.mp3');
+}
+
+function nascondiTuttiSegnaliUI() {
+    // Il badge del segnale viene renderizzato direttamente sullo slot della carta in renderTutto()
+}
+
 // === INTELLIGENZA ARTIFICIALE ESPERTA (CHITARRELLA + MEMORIA + PIMC FINALE) ===
 const ORDINE_FORZA_NUMERI = [3, 2, 1, 10, 9, 8, 7, 6, 5, 4];
 
@@ -556,6 +602,8 @@ function aiAnalizzaStato(g) {
     const viste = new Set();
     const vuoti = Array.from({ length: nG }, () => ({ F: false, Q: false, C: false, P: false }));
     const semiAperti = Array.from({ length: nG }, () => []);
+    const bussati = Array.from({ length: nG }, () => new Set());
+    const strisciati = Array.from({ length: nG }, () => new Set());
     const carteConosciute = Array.from({ length: nG }, () => new Set());
     const terziPresi = Array(nG).fill(0);
     const assiPresi = Array(nG).fill(0);
@@ -569,7 +617,10 @@ function aiAnalizzaStato(g) {
         const ls = presa.leadSuit;
         if (presa.giocata.length > 0) {
             const opener = presa.giocata[0];
-            semiAperti[opener.g].push({ suit: ls, number: opener.number });
+            semiAperti[opener.g].push({ suit: ls, number: opener.number, segnale: presa.segnale || null });
+            if (presa.segnale === 'volo') vuoti[opener.g][ls] = true;
+            else if (presa.segnale === 'busso') bussati[opener.g].add(ls);
+            else if (presa.segnale === 'striscio') strisciati[opener.g].add(ls);
         }
         for (const item of presa.giocata) {
             const id = item.number + '_' + item.suit;
@@ -590,9 +641,14 @@ function aiAnalizzaStato(g) {
     }
 
     // 3. Tavolo corrente
+    let segnaleTavolo = null;
     if (tavolo.length > 0) {
         const ls = tavolo[0].carta.suit;
-        semiAperti[tavolo[0].g].push({ suit: ls, number: tavolo[0].carta.number });
+        segnaleTavolo = tavolo[0].segnale || null;
+        semiAperti[tavolo[0].g].push({ suit: ls, number: tavolo[0].carta.number, segnale: segnaleTavolo });
+        if (segnaleTavolo === 'volo') vuoti[tavolo[0].g][ls] = true;
+        else if (segnaleTavolo === 'busso') bussati[tavolo[0].g].add(ls);
+        else if (segnaleTavolo === 'striscio') strisciati[tavolo[0].g].add(ls);
         for (const item of tavolo) {
             viste.add(item.carta.id);
             if (item.carta.suit !== ls) {
@@ -659,6 +715,9 @@ function aiAnalizzaStato(g) {
         viste,
         vuoti,
         semiAperti,
+        bussati,
+        strisciati,
+        segnaleTavolo,
         carteConosciute,
         rimasteFuori,
         miePerSeme,
@@ -725,9 +784,53 @@ function aiVulnerabilitaAsso(carta, info) {
     else if (len === 2) score += 12; // Asso secondo
     else if (len === 3) score += 4;
     if (haTre) score -= 8;
-    // Se gli avversari hanno già giocato/aperto quel seme, ancora più urgente salvarlo
+    // Se gli avversari hanno già giocato/aperto quel seme (o bussato!), ancora più urgente salvarlo
     if (info.avversari.some(a => info.semiAperti[a].some(x => x.suit === s))) score += 6;
+    if (info.avversari.some(a => info.bussati[a].has(s))) score += 10;
     return score;
+}
+
+// Sceglie se l'AI deve accompagnare la propria carta d'apertura con un segnale (Busso / Striscio / Volo)
+function aiScegliSegnale(g, carta) {
+    if (!segnaliAttivi || varianteGioco !== 'tressette' || modalitaGiocatori !== 4) return null;
+    if (tavolo.length > 0 || !carta) return null;
+    const info = aiAnalizzaStato(g);
+    if (info.maniRimaste <= 1) return null; // Ultima carta: nessun segnale utile
+
+    const s = carta.suit;
+    const mie = info.miePerSeme[s];
+    const len = mie.length;
+    const rimasteFuoriSeme = info.rimasteFuori[s].length;
+    const compagnoVuoto = (info.compagno >= 0 && info.vuoti[info.compagno][s]);
+
+    // 1. VOLO: è l'ultima carta che ho di questo seme (e ne restano almeno 2 fuori)
+    if (len === 1) {
+        if (rimasteFuoriSeme >= 2) return 'volo';
+        return null;
+    }
+
+    const ha3 = mie.some(x => x.number === 3);
+    const ha2 = mie.some(x => x.number === 2);
+    const ha1 = mie.some(x => x.number === 1);
+
+    // 2. BUSSO: chiedo al compagno la migliore e di tornare in questo seme
+    if (!compagnoVuoto && rimasteFuoriSeme >= 2) {
+        const dueFranco = ha2 && aiSuperioriFuori(s, 2, info) === 0;
+        // 3+Asso (cerco il 2 o forzo), 3+2 (cerco l'Asso/pulisco), 3 lungo, o 2 franco + Asso
+        if ((ha3 && ha1 && !ha2) ||
+            (ha3 && ha2 && rimasteFuoriSeme >= 3) ||
+            (ha3 && len >= 3 && (carta.number === 3 || carta.number <= 7)) ||
+            (dueFranco && ha1 && len >= 2)) {
+            return 'busso';
+        }
+    }
+
+    // 3. STRISCIO: ho altre carte di questo seme, ma nessun onore maggiore (né 3, né 2, né Asso)
+    if (len >= 2 && !ha3 && !ha2 && !ha1 && carta.number >= 4 && carta.number <= 7 && rimasteFuoriSeme >= 2) {
+        return 'striscio';
+    }
+
+    return null;
 }
 
 // === SOLVER PIMC + ALPHA-BETA PER IL FINALE DI TRESSETTE (ULTIME 4 PRESE) ===
@@ -1073,12 +1176,23 @@ function scegliCartaTressette(g, legali) {
                 if (len >= 3 && !ha1 && !ha2) score += 6;
             }
 
-            // G) Gioco di coppia: ritornare nel seme aperto dal compagno!
-            if (semiCompagno.has(s) && !compagnoVuoto) {
+            // G) Gioco di coppia: ritornare nel seme aperto o BUSSATO dal compagno!
+            const compBussato = (info.compagno >= 0 && info.bussati[info.compagno].has(s));
+            const compStrisciato = (info.compagno >= 0 && info.strisciati[info.compagno].has(s));
+            const avvBussato = info.avversari.some(a => info.bussati[a].has(s));
+            if (compBussato && !compagnoVuoto) {
+                // Il compagno ha BUSSATO in questo seme: priorità assoluta a ritornarci!
+                if (c.number >= 4 && c.number <= 7) score += 36;
+                else if ([8, 9, 10].includes(c.number)) score += 26;
+                else if (sup === 0) score += 22;
+                else score += 14;
+            } else if (semiCompagno.has(s) && !compagnoVuoto && !compStrisciato) {
                 if (c.number >= 4 && c.number <= 7) score += 20;
                 else if ([8, 9, 10].includes(c.number)) score += 14;
                 else if (sup === 0) score += 10;
             }
+            if (compStrisciato && sup > 0) score -= 12;
+            if (avvBussato && sup > 0) score -= 18;
 
             // H) Penalità se gli avversari sono vuoti (non regalare piombi/scarti facili) o se il compagno è vuoto su carta non franca
             if (avvVuotiCnt > 0 && sup > 0) score -= avvVuotiCnt * 14;
@@ -1141,7 +1255,17 @@ function scegliCartaTressette(g, legali) {
             }
 
             // Compagno sta vincendo MA siamo 3° di mano e il 4° avversario può ancora superare!
-            // Regola di Chitarrella: "Al compagno si dà la meglio" per proteggere la presa
+            // Regola di Chitarrella: "Al compagno che bussa dai sempre la migliore"
+            const compagnoHaBussatoOra = (info.segnaleTavolo === 'busso' && tavolo[0].g === info.compagno);
+            if (compagnoHaBussatoOra && migliori.length > 0) {
+                // Il compagno ha bussato! Dagli la tua carta più forte (3, 2, Asso se non esposto a superiore nota)
+                const ordMigl = migliori.slice().sort((a, b) => FORZA_TRESSETTE[b.number] - FORZA_TRESSETTE[a.number]);
+                const top = ordMigl[0];
+                if (top.number !== 1 || !aiAvversarioDietroHaSuperioreNota(leadSuit, 1, info)) {
+                    return top;
+                }
+                if (ordMigl.length > 1) return ordMigl[1];
+            }
             if (migliori.length > 0) {
                 const cartaFranca = migliori.find(c => aiSuperioriFuori(leadSuit, c.number, info) === 0);
                 const compGiocoBasso = FORZA_TRESSETTE[cartaVincente.number] <= FORZA_TRESSETTE[10]; // Re o inferiore
@@ -1215,12 +1339,21 @@ function scegliCartaTressette(g, legali) {
             if (pos === 2) {
                 const cartaFranca = migliori.find(c => aiSuperioriFuori(leadSuit, c.number, info) === 0);
                 const avv4Vuoto = aiAvversariDietroVuoti(leadSuit, info);
+                const compagnoHaBussatoOra = (info.segnaleTavolo === 'busso' && tavolo[0].g === info.compagno);
 
                 if (avv4Vuoto) {
                     // Il 4° è vuoto! È come essere ultimi di mano!
                     const asso = migliori.find(c => c.number === 1);
                     if (asso) return asso;
                     if (ptInGioco >= 1) return migliori[0];
+                }
+
+                // Se il compagno ha BUSSATO ora: ubbidisci giocando la migliore vincente (es. 3, 2, o Asso se non suicida)
+                if (compagnoHaBussatoOra) {
+                    if (cartaFranca) return cartaFranca;
+                    const nonAsso = migliori.filter(c => c.number !== 1);
+                    if (nonAsso.length > 0) return nonAsso[nonAsso.length - 1];
+                    if (!aiAvversarioDietroHaSuperioreNota(leadSuit, 1, info)) return migliori[0];
                 }
 
                 // Se c'è un Asso o >= 2 terzi sul tavolo, o abbiamo la carta franca
@@ -1630,6 +1763,9 @@ function iniziaNuovaSmazzata() {
     tavolo = [];
     storicoPrese = [];
     carteGiocateIds = {};
+    segnaleSelezionato = null;
+    nascondiTuttiSegnaliUI();
+    aggiornaBarraSegnaliUI();
 
     if (modalitaGiocatori === 4) {
         // 10 carte a ciascuno dei 4 giocatori (tutte le 40 carte)
@@ -1706,6 +1842,7 @@ function prossimaMossa() {
         impostaMessaggioStato(TRESSETTE_LANG.tuoTurno);
         aggiornaEvidenzaTurno();
         aggiornaStatoUndoUI();
+        aggiornaBarraSegnaliUI();
         renderTutto();
         return;
     }
@@ -1714,27 +1851,37 @@ function prossimaMossa() {
     animando = true;
     aggiornaEvidenzaTurno();
     aggiornaStatoUndoUI();
+    aggiornaBarraSegnaliUI();
     const tempoAttesa = 600 + Math.random() * 400;
     if (timerMossaAI) clearTimeout(timerMossaAI);
     timerMossaAI = setTimeout(() => {
         timerMossaAI = null;
         if (partitaFinita) return;
         const carta = scegliCartaAI(turno);
-        giocaCarta(turno, carta);
+        const segnaleAI = (tavolo.length === 0) ? aiScegliSegnale(turno, carta) : null;
+        giocaCarta(turno, carta, segnaleAI);
     }, tempoAttesa);
 }
 
-function giocaCarta(g, carta) {
+function giocaCarta(g, carta, segnale) {
     const idx = mani[g].indexOf(carta);
     if (idx === -1) return;
 
     if (g === 0) creaUndoSnapshot();
 
+    const segValido = (tavolo.length === 0 && segnaliAttivi && varianteGioco === 'tressette' && modalitaGiocatori === 4 && segnale) ? segnale : null;
+    if (g === 0) segnaleSelezionato = null;
+
     mani[g].splice(idx, 1);
-    tavolo.push({ g: g, carta: carta });
+    tavolo.push({ g: g, carta: carta, segnale: segValido });
     carteGiocateIds[carta.id] = true;
 
-    riproduciAudio('sounds/scala40/cardplace1.mp3');
+    if (segValido) {
+        mostraSegnaleBubble(g, segValido, true);
+    } else {
+        riproduciAudio('sounds/scala40/cardplace1.mp3');
+    }
+    aggiornaBarraSegnaliUI();
 
     // Se la presa non è completa, passa il turno al giocatore successivo
     if (tavolo.length < modalitaGiocatori) {
@@ -1757,7 +1904,8 @@ function clickCartaGiocatore(carta) {
         riproduciAudio('sounds/teck.wav');
         return;
     }
-    giocaCarta(0, carta);
+    const seg = (tavolo.length === 0) ? segnaleSelezionato : null;
+    giocaCarta(0, carta, seg);
 }
 
 // Risoluzione della presa a tavolo completo
@@ -1789,6 +1937,7 @@ function risolviPresa() {
         storicoPrese.push({
             leadSuit: tavolo[0].carta.suit,
             vincitore: vincitore,
+            segnale: tavolo[0].segnale || null,
             giocata: tavolo.map(t => ({ g: t.g, suit: t.carta.suit, number: t.carta.number }))
         });
     }
@@ -1822,6 +1971,7 @@ function risolviPresa() {
 
         animaPresaVerso(destId, () => {
             tavolo = [];
+            nascondiTuttiSegnaliUI();
 
             // In 2 giocatori: pesca dal mazzo tallone se presente
             if (modalitaGiocatori === 2 && mazzo.length > 0) {
@@ -2197,7 +2347,8 @@ function continuaProssimaSmazzata() {
             difficolta: difficolta,
             nomiGiocatori: nomiGiocatori,
             assoBastoniSpeciale: assoBastoniSpeciale,
-            accuseAttive: accuseAttive
+            accuseAttive: accuseAttive,
+            segnaliAttivi: segnaliAttivi
         }));
     } catch (e) {
         console.warn('Errore salvataggio sessione smazzata:', e);
@@ -2425,7 +2576,15 @@ function renderTutto() {
         const el = elementoCarta(t.carta, false, false);
         if (k === 0) el.classList.add('carta-apertura');
         const slot = document.getElementById(slotDi[t.g]);
-        if (slot) slot.appendChild(el);
+        if (slot) {
+            slot.appendChild(el);
+            if (k === 0 && t.segnale) {
+                const badge = document.createElement('span');
+                badge.className = 'segnale-bubble visibile tipo-' + t.segnale;
+                badge.textContent = (TRESSETTE_LANG.segnali && TRESSETTE_LANG.segnali[t.segnale]) || t.segnale.toUpperCase();
+                slot.appendChild(badge);
+            }
+        }
     });
 
     // 4. Mazzo e mazzetti
@@ -2867,7 +3026,7 @@ function creaUndoSnapshot() {
     const snap = {
         mani: mani.map(m => m.slice()),
         tavolo: tavolo.slice(),
-        storicoPrese: storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, giocata: p.giocata.slice() })),
+        storicoPrese: storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, segnale: p.segnale || null, giocata: p.giocata.slice() })),
         turno: turno,
         primoDiMano: primoDiMano,
         puntiTorneo: puntiTorneo.slice(),
@@ -2907,8 +3066,14 @@ function annullaMossa() {
     const snap = undoStack.pop();
     mani = snap.mani.map(m => m.slice());
     tavolo = snap.tavolo.slice();
-    storicoPrese = snap.storicoPrese ? snap.storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, giocata: p.giocata.slice() })) : [];
+    storicoPrese = snap.storicoPrese ? snap.storicoPrese.map(p => ({ leadSuit: p.leadSuit, vincitore: p.vincitore, segnale: p.segnale || null, giocata: p.giocata.slice() })) : [];
     turno = snap.turno;
+    segnaleSelezionato = null;
+    if (tavolo.length > 0 && tavolo[0].segnale) {
+        mostraSegnaleBubble(tavolo[0].g, tavolo[0].segnale, false);
+    } else {
+        nascondiTuttiSegnaliUI();
+    }
     primoDiMano = snap.primoDiMano;
     puntiTorneo = snap.puntiTorneo.slice();
     cartePrese = snap.cartePrese.map(p => p.slice());
@@ -2925,6 +3090,7 @@ function annullaMossa() {
     aggiornaEvidenzaTurno();
     renderTutto();
     aggiornaStatoUndoUI();
+    aggiornaBarraSegnaliUI();
 }
 
 function aggiornaStatoUndoUI() {
@@ -3234,6 +3400,17 @@ function toggleAccuse(val) {
     if (btn) btn.classList.toggle('attiva', accuseAttive);
 }
 
+function toggleSegnali(val) {
+    if (typeof val === 'boolean') {
+        segnaliAttivi = val;
+    } else {
+        segnaliAttivi = !segnaliAttivi;
+    }
+    try { localStorage.setItem('tressette-segnali', segnaliAttivi ? 'true' : 'false'); } catch (e) {}
+    const chk = document.getElementById('chk-segnali');
+    if (chk) chk.checked = segnaliAttivi;
+}
+
 function caricaOpzioniSalvate() {
     try {
         const vSalvata = localStorage.getItem('tressette-variante');
@@ -3264,6 +3441,11 @@ function caricaOpzioniSalvate() {
         const btnAcc = document.getElementById('btn-accuse');
         if (btnAcc) btnAcc.classList.toggle('attiva', accuseAttive);
 
+        const segSalvati = localStorage.getItem('tressette-segnali');
+        segnaliAttivi = (segSalvati === 'true');
+        const chkSeg = document.getElementById('chk-segnali');
+        if (chkSeg) chkSeg.checked = segnaliAttivi;
+
         const bastoniSalvati = localStorage.getItem('tressette-asso-bastoni');
         if (bastoniSalvati !== null) {
             assoBastoniSpeciale = (bastoniSalvati === 'true');
@@ -3284,6 +3466,7 @@ function confermaEAvviaPartita() {
         localStorage.setItem('tressette-variante', varianteGioco);
         localStorage.setItem('tressette-target', targetPunti);
         localStorage.setItem('tressette-accuse', accuseAttive ? 'true' : 'false');
+        localStorage.setItem('tressette-segnali', segnaliAttivi ? 'true' : 'false');
         localStorage.setItem('tressette-asso-bastoni', assoBastoniSpeciale ? 'true' : 'false');
     } catch (e) {}
     chiudiModali();
@@ -3387,6 +3570,7 @@ function initTressette() {
             if (s.nomiGiocatori && s.nomiGiocatori.length) nomiGiocatori = s.nomiGiocatori;
             assoBastoniSpeciale = !!s.assoBastoniSpeciale;
             accuseAttive = !!s.accuseAttive;
+            segnaliAttivi = !!s.segnaliAttivi;
             window._modalita4 = (modalitaGiocatori === 4);
 
             aggiornaTitoloGioco();
