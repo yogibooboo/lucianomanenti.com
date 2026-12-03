@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 750">
+  <!-- il Black Friday di Luciano: lo sconto del 100% su giochi che sono
+       gia' gratis. Le scritte sono testo con textLength, cosi' restano
+       nella loro riga qualunque carattere usi il browser -->
+  <rect width="1024" height="750" fill="#141414"/>
+  <g fill="#262626">
+    <circle cx="90" cy="640" r="70"/><circle cx="960" cy="90" r="55"/><circle cx="930" cy="690" r="30"/>
+  </g>
+
+  <!-- il cartellino del prezzo -->
+  <g transform="rotate(-8 790 520)">
+    <path d="M640 430 L700 380 H950 V660 H700 L640 610 Z" fill="#ffd700" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="690" cy="520" r="18" fill="#141414"/>
+    <text x="848" y="560" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="120" fill="#cc0c39" textLength="196" lengthAdjust="spacingAndGlyphs">-100%</text>
+  </g>
+
+  <text x="70" y="175" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="150" fill="#ffffff" textLength="880" lengthAdjust="spacingAndGlyphs">BLACK FRIDAY</text>
+  <text x="70" y="320" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="130" fill="#ffd700" textLength="520" lengthAdjust="spacingAndGlyphs">LUCIANO</text>
+  <rect x="70" y="360" width="520" height="12" rx="6" fill="#cc0c39"/>
+  <text x="70" y="490" font-family="Arial, sans-serif" font-weight="700" font-size="72" fill="#ffffff" textLength="460" lengthAdjust="spacingAndGlyphs">SCONTI 100%</text>
+  <text x="70" y="590" font-family="Arial, sans-serif" font-weight="700" font-size="72" fill="#ffffff" textLength="520" lengthAdjust="spacingAndGlyphs">SU TUTTI I GIOCHI</text>
+</svg>

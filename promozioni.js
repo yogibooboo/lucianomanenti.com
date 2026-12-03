@@ -154,6 +154,11 @@
             it: { nome: 'Dama', testo: 'La dama italiana contro il computer, su tre livelli: la presa è obbligatoria.' },
             en: { nome: 'Checkers', testo: 'Italian checkers against the computer, on three levels: capturing is compulsory.' }
         },
+        'dama-cinese': {
+            immagini: 1, inLingua: { en: [1] }, regole: 'regole-dama-cinese',
+            it: { nome: 'Dama cinese', testo: 'Dieci pedine da portare dall\'altra parte della stella, saltando sopra quelle di tutti. In due, tre, quattro o sei giocatori.' },
+            en: { nome: 'Chinese Checkers', testo: 'Ten pieces to bring to the far side of the star, jumping over everyone else\'s. For two, three, four or six players.' }
+        },
         scacchi: {
             immagini: 1, inLingua: { en: [1] }, regole: 'regole-scacchi',
             it: { nome: 'Scacchi', testo: 'Una partita a scacchi contro il computer, su tre livelli, con i suggerimenti se li vuoi.' },
@@ -199,6 +204,11 @@
             it: { nome: 'Mattoncini', testo: 'I pezzi cadono, tu li giri e li incastri: una riga piena sparisce, e si va sempre più veloci.' },
             en: { nome: 'Bricks', testo: 'The pieces fall, you turn them and fit them in: a full row disappears, and it keeps getting faster.' }
         },
+        rimbalzo: {
+            immagini: 1, inLingua: { en: [1] }, regole: 'regole-rimbalzo',
+            it: { nome: 'Rimbalzo', testo: 'Ho voluto sfidare l\'intelligenza artificiale a inventare un gioco nuovo ispirandosi agli altri giochi del sito. Ha creato Rimbalzo, un gioco di strategia su griglia 7×7, inventato e sviluppato da Gemini. Sono curioso di sapere se vi piace.' },
+            en: { nome: 'Rebound', testo: 'I wanted to challenge artificial intelligence to invent a new game, taking inspiration from the other games on this site. It created Rebound, a strategy game on a 7×7 grid, invented and developed by Gemini. I am curious to know if you like it.' }
+        },
         intervalli: {
             immagini: 1, inLingua: { en: [1] }, strumento: true, pagina: 'musica/intervalli/index', regole: 'musica/intervalli/guida-intervalli',
             it: { nome: 'Intervalli', testo: 'Allena l\'orecchio: ascolta due note e riconosci l\'intervallo, su cinque livelli.' },
@@ -229,7 +239,8 @@
     //                  quel gioco.
     //   tipo 'testo'   un messaggio libero: titolo e testo per lingua, e
     //                  facoltativi "immagine" (un file della cartella, o un
-    //                  elenco di file che ruotano), "pulsante" (l'etichetta,
+    //                  elenco di file che ruotano; dentro it/en se l'immagine
+    //                  ha una scritta e serve una per lingua), "pulsante" (l'etichetta,
     //                  dentro it/en) e "link" (dove porta). Un link a una
     //                  pagina del sito ('/aboutme.html') va scritto in
     //                  italiano: in inglese diventa da solo '/aboutme-en.html',
@@ -262,6 +273,7 @@
         { id: 'calcolo',          tipo: 'gioco', gioco: 'calcolo',          peso: 4, dove: ['colonne', 'fine'] },
         { id: 'quadrati',         tipo: 'gioco', gioco: 'quadrati',         peso: 2, dove: ['colonne', 'fine'] },
         { id: 'dama',             tipo: 'gioco', gioco: 'dama',             peso: 2, dove: ['colonne', 'fine'] },
+        { id: 'dama-cinese',      tipo: 'gioco', gioco: 'dama-cinese',      peso: 8, dove: ['colonne', 'fine'] },
         { id: 'scacchi',          tipo: 'gioco', gioco: 'scacchi',          peso: 2, dove: ['colonne', 'fine'] },
         { id: 'mulino',           tipo: 'gioco', gioco: 'mulino',           peso: 3, dove: ['colonne', 'fine'] },
         { id: 'battaglia-navale', tipo: 'gioco', gioco: 'battaglia-navale', peso: 4, dove: ['colonne', 'fine'] },
@@ -271,6 +283,7 @@
         { id: 'minato',           tipo: 'gioco', gioco: 'minato',           peso: 2, dove: ['colonne', 'fine'] },
         { id: 'codice-segreto',   tipo: 'gioco', gioco: 'codice-segreto',   peso: 1, dove: ['colonne', 'fine'] },
         { id: 'mattoncini',       tipo: 'gioco', gioco: 'mattoncini',       peso: 4, dove: ['colonne', 'fine'] },
+        { id: 'rimbalzo',         tipo: 'gioco', gioco: 'rimbalzo',         peso: 4, dove: ['colonne', 'fine'] },
         { id: 'intervalli',       tipo: 'gioco', gioco: 'intervalli',       peso: 3, dove: ['colonne', 'fine'] },
         { id: 'accordi',          tipo: 'gioco', gioco: 'accordi',          peso: 3, dove: ['colonne', 'fine'] },
         { id: 'scale',            tipo: 'gioco', gioco: 'scale',            peso: 3, dove: ['colonne', 'fine'] },
@@ -344,6 +357,35 @@
                 titolo: 'Call me Luciano',
                 testo: 'Please, if you write to me, no need to be formal: just call me Luciano...',
                 pulsante: 'WRITE TO ME'
+            }
+        },
+        {
+            id: 'black-friday', tipo: 'testo', peso: 12, dove: ['colonne', 'fine'], dal: '2026-11-27', al: '2026-12-13',
+            it: {
+                immagine: 'black-friday.svg',
+                titolo: 'Black Friday Luciano',
+                testo: 'Approfittane, lo sconto termina domani!'
+            },
+            en: {
+                immagine: 'black-friday-en.svg',
+                titolo: 'Luciano\'s Black Friday',
+                testo: 'Hurry up, the discount ends tomorrow!'
+            }
+        },
+        {
+            id: 'auguri', tipo: 'testo', peso: 30, dove: ['colonne', 'fine'], dal: '2026-11-27', al: '2027-01-06',
+            link: '/auguri.html',
+            it: {
+                immagine: 'auguri1.jpg',
+                titolo: 'Fai gli auguri ai tuoi amici',
+                testo: 'Prepara un biglietto di Natale col tuo nome e il tuo messaggio, e mandalo a chi vuoi: gli farai conoscere il mio sito con tanti giochi che forse non conosceva. Mi pare un bel regalo! E più siamo a giocare, più sono motivato a curare i giochi e a farne di nuovi.',
+                pulsante: 'PREPARALO'
+            },
+            en: {
+                immagine: 'auguri1-en.jpg',
+                titolo: 'Send your friends a Christmas card',
+                testo: 'Make a Christmas card with your name and your own message, and send it to anyone you like: you will introduce them to my site, with lots of games they may not have known about. I think that makes a nice gift! And the more of us play here, the more motivated I am to look after the games and make new ones.',
+                pulsante: 'MAKE IT'
             }
         },
         {
@@ -479,8 +521,10 @@
             for (i = 0; i < numeri.length; i++) {
                 lista.push(CARTELLA + m.gioco + numeri[i] + (inLingua.indexOf(numeri[i]) >= 0 ? suffisso() : '') + '.jpg');
             }
-        } else if (m.immagine) {
-            var nomi = (typeof m.immagine === 'string') ? [m.immagine] : m.immagine;
+        } else if (m.immagine || perLingua(m).immagine) {
+            // L'immagine puo' stare anche dentro it/en, quando ha una scritta.
+            var im = perLingua(m).immagine || m.immagine;
+            var nomi = (typeof im === 'string') ? [im] : im;
             for (i = 0; i < nomi.length; i++) lista.push(CARTELLA + nomi[i]);
         }
         return lista;
@@ -535,7 +579,9 @@
     function collegamento(classe, href, m, dove, azione) {
         var a = crea('a', classe);
         a.href = href;
-        if (/^\/aboutme(-[a-z]+)?\.html$/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        // aboutme e il biglietto di auguri si aprono in una scheda nuova: la
+        // partita in corso resta dov'e'.
+        if (/^\/(aboutme|auguri)(-[a-z]+)?\.html$/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
         a.addEventListener('click', function () { conta('promo_clic', m, dove, azione); });
         return a;
     }

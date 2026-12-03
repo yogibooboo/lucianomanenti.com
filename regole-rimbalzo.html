@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole di Rimbalzo - Come si gioca e strategie - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-rimbalzo.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-rimbalzo.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-rimbalzo-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-rimbalzo.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole e guida di Rimbalzo, il gioco di strategia su griglia 7x7: salto obbligato con pedina condivisa, scavalcamento, modalità 1 contro computer, Solitario e Sfida del Giorno.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="rimbalzo.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-rimbalzo.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-rimbalzo-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole di Rimbalzo</h1>
+
+		<div style="background: #fdfaf3; border: 1px solid #e6c670; border-left: 5px solid #e0a800; padding: 14px 18px; margin: 18px 0; border-radius: 0 8px 8px 0; line-height: 1.6; color: #2c3e50;">
+			<p style="margin: 0;"><em>Questo gioco è stato inventato e sviluppato totalmente dall'intelligenza artificiale di Gemini. Sono curioso di sapere se vi piace...</em></p>
+		</div>
+
+		<p><strong>Rimbalzo</strong> è un gioco di strategia astratta per due giocatori (tu contro il computer), con
+			inclusa una modalità <strong>Solitario</strong> e una <strong>Sfida del Giorno</strong>. Si gioca su una
+			griglia <strong>7×7</strong> piena di numeri da <strong>1 a 3</strong>, disposti in modo simmetrico rispetto
+			al centro così che nessuno parta avvantaggiato.</p>
+
+		<h2>Lo scopo del gioco</h2>
+		<p>In <strong>1 vs Computer</strong> lo scopo è <strong>incastrare l'avversario</strong>: vince chi riesce a
+			portare la pedina su una casella da cui l'avversario non ha più alcuna mossa legale.</p>
+		<p>In <strong>Solitario</strong> lo scopo è visitare quante più caselle possibile prima di restare bloccati.
+			Il punteggio perfetto è <strong>49 / 49</strong> (tutta la scacchiera).</p>
+
+		<h2>Come si muove la pedina</h2>
+		<ul>
+			<li><strong>Una sola pedina condivisa:</strong> la pedina dorata parte sempre dalla casella centrale, che
+				viene subito chiusa.</li>
+			<li><strong>Il salto obbligato:</strong> il numero scritto sulla casella in cui si trova la pedina indica di
+				<strong>quante caselle esatte</strong> devi spostarti in linea retta (su, giù, sinistra o destra — mai in
+				diagonale).</li>
+			<li><strong>Scavalcare è permesso:</strong> durante un salto da 2 o da 3 puoi passare sopra caselle già
+				occupate; l'unica condizione è che la <strong>casella di arrivo</strong> sia ancora libera e dentro la
+				griglia.</li>
+			<li><strong>Chiusura e passaggio del passo:</strong> la casella su cui atterri si colora del tuo colore
+				(<strong>blu</strong> per te, <strong>rosso</strong> per il computer) e diventa chiusa per il resto della
+				partita. Il numero su cui sei atterrato diventa il <strong>salto obbligato per il turno successivo</strong>.</li>
+		</ul>
+
+		<h2>Le modalità di gioco</h2>
+		<table>
+			<tr><th>Modalità</th><th>Come funziona</th></tr>
+			<tr><td><strong>1 vs PC</strong></td><td>Partita secca contro il computer su un tabellone simmetrico sempre nuovo. Vince chi incastra l'avversario.</td></tr>
+			<tr><td><strong>Solitario</strong></td><td>Giochi da solo cercando di coprire più caselle possibile (fino a 49/49). Il pulsante <em>Annulla</em> è sempre disponibile.</td></tr>
+			<tr><td><strong>Del Giorno</strong></td><td>Ogni giorno viene generato lo stesso tabellone 7×7 per tutti, da affrontare contro il computer.</td></tr>
+		</table>
+
+		<h2>Livelli del computer</h2>
+		<ul>
+			<li><strong>Facile:</strong> gioca in modo istintivo; coglie spesso gli incastri immediati ma non calcola le
+				sequenze lunghe. Su questo livello puoi usare anche il pulsante <em>Annulla</em>.</li>
+			<li><strong>Medio:</strong> legge diverse mosse in anticipo e cerca di ridurre le tue vie di fuga.</li>
+			<li><strong>Difficile:</strong> calcola in profondità l'albero delle mosse e nel finale trova quasi sempre la
+				sequenza vincente se esiste.</li>
+		</ul>
+
+		<h2>Anteprima delle mosse successive</h2>
+		<p>Con la casella <strong>Anteprima mosse successive</strong> attiva (nel pannello di destra), passando il mouse
+			su una casella raggiungibile vedrai una linea tratteggiata verso la destinazione e dei <strong>piccoli
+			pallini</strong> sulle caselle che resterebbero disponibili al turno successivo. In 1 vs PC, se una casella
+			si illumina di <strong>verde</strong> senza alcun pallino rosso, significa che quella mossa incastra subito
+			il computer e ti fa vincere.</p>
+
+		<h2>Consigli strategici</h2>
+		<ul>
+			<li><strong>Guarda il numero di arrivo, non solo la posizione:</strong> spesso conviene scegliere una casella
+				con un numero che rimanda l'avversario verso zone già chiuse.</li>
+			<li><strong>Tieni d'occhio i bordi e gli angoli:</strong> vicino ai bordi le direzioni possibili scendono da 4
+				a 3 o 2; è lì che nascono la maggior parte degli incastri.</li>
+			<li><strong>Conta la parità nei corridoi chiusi:</strong> quando restano poche caselle collegate fra loro in
+				una catena obbligata, chi entra per primo può calcolare esattamente chi farà l'ultima mossa.</li>
+		</ul>
+
+		<h2>Comandi e pulsanti</h2>
+		<ul>
+			<li><strong>Clic su una casella illuminata:</strong> sposta la pedina su quella casella.</li>
+			<li><strong>&#x21B6; ANNULLA:</strong> torna indietro di una mossa in Solitario (o di un turno intero contro
+				il computer Facile).</li>
+			<li><strong>NUOVA PARTITA:</strong> inizia una nuova partita mantenendo modalità e livello scelti.</li>
+			<li><strong>&#x1F50A; / &#x1F507; (Audio):</strong> attiva o disattiva gli effetti sonori del gioco. La scelta
+				viene salvata e vale per tutti i giochi del sito.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="rimbalzo.html" onclick="goBack(); return false;" class="play-btn">Chiudi</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		© 2026 Luciano Manenti
+	</p>
+
+	<script>
+		// Dove va questa pagina quando si preme "indietro": il gioco di cui parla.
+		var PAGINA_GIOCO = 'rimbalzo.html';
+
+		function goBack() {
+			// Cronologia lunga: siamo arrivati da fuori, tipicamente da Google.
+			// Portiamolo al gioco, che da qui altrimenti non raggiungerebbe.
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			// Scheda nuova aperta dal gioco con target="_blank": si chiude.
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

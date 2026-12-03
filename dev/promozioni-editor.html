@@ -136,7 +136,7 @@ dialog .pul{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
 <dialog id="dlgCartella">
   <h3>La cartella del sito</h3>
-  <p>Per scrivere <b>promozioni.js</b> e copiare le immagini in <b>promozioni/</b> il browser
+  <p id="carNota">Per scrivere <b>promozioni.js</b> e copiare le immagini in <b>promozioni/</b> il browser
   vuole sapere dov'è il sito sul disco. Indica la cartella <b>lucianomanenti.com</b>, quella che
   contiene promozioni.js, e concedi la modifica. Si fa una volta: poi se la ricorda.</p>
   <div class="pul"><button id="carNo">Annulla</button><button id="carSi" class="acc">Scegli la cartella…</button></div>
@@ -239,7 +239,12 @@ function fileDelGioco(k, g) {
     });
     return f;
 }
-function fileDelMessaggio(m) { return elencoDi(m.immagine).concat(m.immaginiSpente || []); }
+function fileDelMessaggio(m) {
+    // Anche le immagini per lingua (dentro it/en, quando hanno una scritta).
+    var f = elencoDi(m.immagine).concat(m.immaginiSpente || []);
+    LINGUE.forEach(function (l) { if (m[l] && pieno(m[l].immagine)) f = f.concat(elencoDi(m[l].immagine)); });
+    return f;
+}
 function fileUsati(S) {
     var f = [];
     Object.keys(S.giochi).forEach(function (k) { f = f.concat(fileDelGioco(k, S.giochi[k])); });
@@ -309,6 +314,9 @@ function scriviMessaggi(M) {
         var blocchi = [];
         LINGUE.forEach(function (l) {
             var x = m[l] || {}, campi = [];
+            // L'immagine per lingua non ha un campo nell'editor: si scrive a mano
+            // in promozioni.js, e qui si conserva com'e'.
+            if (pieno(x.immagine)) campi.push('                immagine: ' + (Array.isArray(x.immagine) ? elencoJs(x.immagine) : q(x.immagine)));
             ['titolo', 'testo', 'pulsante'].forEach(function (c) {
                 if (pieno(x[c])) campi.push('                ' + c + ': ' + q(x[c]));
             });
@@ -468,7 +476,8 @@ function primaImmagine(m) {
         var g = S.giochi[m.gioco];
         return g && g.immagini.length ? m.gioco + g.immagini[0] + '.jpg' : '';
     }
-    return m.immagine[0] || '';
+    // Senza immagine comune, quella italiana (black friday, auguri).
+    return m.immagine[0] || elencoDi(m.it && m.it.immagine)[0] || '';
 }
 function attivo(m) {
     var g = oggi();
@@ -936,21 +945,57 @@ function manicoDB(modo, h) {
         };
     });
 }
+// Qui solo la domanda muta. La richiesta vera la fa il pulsante della
+// finestrella: partita da Salva dopo la lettura di IndexedDB, Chrome non
+// mostrava niente e la promessa non tornava piu'.
 async function permesso(h) {
-    var o = { mode: 'readwrite' };
-    try {
-        if (await h.queryPermission(o) === 'granted') return true;
-        return (await h.requestPermission(o)) === 'granted';
-    } catch (e) { return false; }
+    // 'si', 'no', oppure 'tempo' quando Chrome non risponde.
+    try { return (await entro(h.queryPermission({ mode: 'readwrite' }), 3000)) === 'granted' ? 'si' : 'no'; }
+    catch (e) { return e.message === 'tempo' ? 'tempo' : 'no'; }
 }
-// Il selettore vuole un clic "fresco": lo fa partire il pulsante della
-// finestrella, non questa funzione.
-function chiediCartella() {
+// Una promessa che non torna entro "ms" vale come un errore "tempo": un
+// passaggio di Chrome appeso non deve bloccare il Salva per sempre.
+function entro(promessa, ms) {
+    return new Promise(function (ok, ko) {
+        var t = setTimeout(function () { ko(new Error('tempo')); }, ms);
+        promessa.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); ko(e); });
+    });
+}
+function dimenticaCartella() {
+    manico = null;
+    manicoDB('scrivi', null);
+}
+// Il selettore e la richiesta di permesso vogliono un clic "fresco": li fa
+// partire il pulsante della finestrella, non questa funzione. "noto" e' la
+// cartella gia' scelta un'altra volta, a cui manca solo il permesso.
+function chiediCartella(noto) {
+    var NOTA = $('carNota').dataset.nota || ($('carNota').dataset.nota = $('carNota').innerHTML);
+    $('carNota').innerHTML = noto
+        ? 'Chrome vuole che gli confermi di nuovo il permesso di modificare la cartella <b>' + noto.name +
+          '</b>. Premi «Consenti…» e poi, nella richiesta di Chrome, «Modifica file» o «Consenti».'
+        : NOTA;
+    $('carSi').textContent = noto ? 'Consenti…' : 'Scegli la cartella…';
     return new Promise(function (ris) {
-        var d = $('dlgCartella');
-        $('carNo').onclick = function () { d.close(); ris(null); };
+        var d = $('dlgCartella'), scelta = false;
+        // Chiusa con Esc o in qualunque altro modo che non sia "Scegli":
+        // vale Annulla. Se la promessa restasse appesa, "salvando" non
+        // tornerebbe mai falso e Salva non farebbe piu' niente.
+        d.onclose = function () { if (!scelta) ris(null); };
+        $('carNo').onclick = function () { d.close(); };
         $('carSi').onclick = async function () {
+            scelta = true;
             d.close();
+            if (noto) {
+                var si = false;
+                try { si = (await noto.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) {}
+                if (!si) {
+                    // Negato: la si dimentica, al prossimo Salva si sceglie da capo.
+                    dimenticaCartella();
+                    alert('Permesso non concesso. Al prossimo Salva ti chiedo di scegliere la cartella da capo.');
+                }
+                ris(si ? noto : null);
+                return;
+            }
             try { ris(await window.showDirectoryPicker({ id: 'sito', mode: 'readwrite' })); }
             catch (e) {
                 if (e && e.name !== 'AbortError') alert('Non riuscito: ' + e.message);
@@ -965,16 +1010,33 @@ async function cartellaSito() {
         alert('Questo browser non sa scrivere sul disco: serve Chrome o Edge, e la pagina aperta da localhost.');
         return null;
     }
-    var h = manico || await manicoDB('leggi');
-    if (h && !(await permesso(h))) h = null;
-    if (!h) h = await chiediCartella();
+    stato('salvo: cerco la cartella del sito…', 'sporco');
+    var h = manico;
+    if (!h) { try { h = await entro(manicoDB('leggi'), 3000); } catch (e) { h = null; } }
+    if (h) stato('salvo: controllo il permesso per "' + h.name + '"…', 'sporco');
+    var p = h ? await permesso(h) : '';
+    if (p === 'tempo') {
+        // Su quella cartella Chrome e' appeso: la si sceglie da capo.
+        dimenticaCartella();
+        h = null;
+    }
+    if (h && p === 'no') {
+        stato('salvo: aspetto che tu confermi il permesso per "' + h.name + '"…', 'sporco');
+        h = await chiediCartella(h);
+    } else if (!h) {
+        stato('salvo: aspetto che tu scelga la cartella…', 'sporco');
+        h = await chiediCartella(null);
+    }
     if (!h) return null;
+    stato('salvo: controllo che "' + h.name + '" sia la cartella del sito…', 'sporco');
     try {
-        await h.getFileHandle('promozioni.js');
-        await h.getDirectoryHandle('promozioni');
+        await entro(h.getFileHandle('promozioni.js'), 5000);
+        await entro(h.getDirectoryHandle('promozioni'), 5000);
     } catch (e) {
-        alert('In "' + h.name + '" non ci sono promozioni.js e la cartella promozioni: non è la cartella del sito.');
-        manico = null;
+        dimenticaCartella();
+        alert(e.message === 'tempo'
+            ? 'Chrome non risponde sulla cartella "' + h.name + '". La dimentico: al prossimo Salva sceglila di nuovo.'
+            : 'In "' + h.name + '" non ci sono promozioni.js e la cartella promozioni: non è la cartella del sito.');
         return null;
     }
     manico = h;
@@ -1016,19 +1078,26 @@ async function salva() {
     salvando = true;
     try {
         var sito = await cartellaSito();
-        if (!sito) return;
+        // Le uscite a meta' strada lo dicono: altrimenti resta scritto
+        // "modifiche non salvate" e sembra che il pulsante non funzioni.
+        if (!sito) { stato('NON salvato: nessuna cartella del sito con il permesso di scrivere', 'male'); return; }
+        stato('salvo: rileggo promozioni.js dal disco…', 'sporco');
         var f = await sito.getFileHandle('promozioni.js');
         var adesso = await (await f.getFile()).text();
         // I dati si innestano nel file com'e' ADESSO sul disco: se nel
         // frattempo e' cambiato il meccanismo, resta quello nuovo.
         if (datiGrezzi(adesso) !== datiGrezzi(testo0) &&
             !confirm('promozioni.js è cambiato sul disco da quando l\'hai aperto qui: i suoi messaggi non sono ' +
-                'più quelli di partenza.\n\nSalvando, quelli sul disco vengono sostituiti da quelli che vedi qui. Continuo?')) return;
+                'più quelli di partenza.\n\nSalvando, quelli sul disco vengono sostituiti da quelli che vedi qui. Continuo?')) {
+            stato('NON salvato: promozioni.js è cambiato sul disco. "Rileggi" per ripartire dal file com\'è adesso', 'male');
+            return;
+        }
         var nuovo = componi(adesso, S);
         // La riprova: quello che si sta per scrivere si rilegge uguale?
         if (JSON.stringify(leggi(nuovo).messaggi) !== JSON.stringify(leggi(componi(nuovo, leggi(nuovo))).messaggi)) {
             throw new Error('il file composto non si rilegge uguale, non scrivo niente');
         }
+        stato('salvo: scrivo promozioni.js in "' + sito.name + '"…', 'sporco');
         await scriviFile(sito, 'promozioni.js', nuovo);
         testo0 = nuovo;
         sporco = false;

@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Battleship Solitaire free online: the numbers along the edges tell you how many ship squares are in each row and column. You play on your own, with no opponent: the fleet is found by reasoning, not by firing shots.">
 
-    <link rel="stylesheet" href="navale.css?v=2.1" />
+    <link rel="stylesheet" href="navale.css?v=2.2" />
 
     <script>
         window.gameConfig = { gaPrefix: 'NAVALE_' };
@@ -113,6 +113,13 @@
                      mostra site.js solo con PUBBLICITA acceso; a pubblicita'
                      spenta sparisce invece di restare un riquadro vuoto. -->
                 <div id="banner-rotante" class="solo-ad" hidden></div>
+
+                <!-- Rimando alla battaglia navale classica. A pubblicita' accesa il
+                     posto lo prende il riquadro qui sopra e questo sparisce (navale.css). -->
+                <div id="richiamo-classica">
+                    <p>If you want to play classic Battleship against the computer, click here:</p>
+                    <a href="battaglia-navale-en.html" id="btn-battaglia-classica">BATTLESHIP</a>
+                </div>
 
                 <div id="pannello-hint">
                     <div class="hint-titolo">&#128161; Hint</div>

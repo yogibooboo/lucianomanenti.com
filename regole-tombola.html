@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, audio, navigazione, pie' di pagina -->
+	<script src="site.js" defer></script>
+
+	<meta name="robots" content="noindex, nofollow">
+	<title>Regole della Tombola di Natale - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-tombola.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole della Tombola di Natale su lucianomanenti.com: come fare il Banco, come scegliere le cartelle con il Codice Partita, Smorfia Napoletana e verifica delle vincite.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="tombola.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole della Tombola di Natale</h1>
+
+		<p>La <strong>Tombola</strong> &egrave; il classico gioco delle feste natalizie italiane: si gioca con i
+			<strong>90 numeri</strong> da 1 a 90, un <strong>Banco</strong> che estrae i numeri sul tabellone e i
+			<strong>Giocatori</strong> che segnano i numeri sulle proprie cartelle.</p>
+
+		<h2>Come giocare con parenti e amici</h2>
+		<p>All'apertura del gioco ognuno sceglie il proprio ruolo sul proprio telefono, tablet o computer:</p>
+		<ul>
+			<li><strong>Fai il Banco</strong>: un solo dispositivo gestisce il tabellone 1–90 (diviso nei 6 riquadri
+				classici da 15 numeri), estrae i numeri uno alla volta (o li segna a mano attivando <em>Sacchetto
+					vero</em> se usate il sacchetto di legno), pu&ograve; attivare la <strong>Smorfia
+					Napoletana</strong> e la lettura a <strong>Voce</strong>, e spunta i premi man mano che vengono
+				vinti.</li>
+			<li><strong>Giocatore</strong>: ciascun partecipante sceglie da 1 a 6 cartelle e segna i numeri a mano
+				toccandoli col dito, scegliendo la pedina preferita (fagioli, ceci, bucce di mandarino, stelline o
+				segno rosso).</li>
+		</ul>
+
+		<h2>Il Codice Partita (niente cartelle doppie!)</h2>
+		<p>Quando il Banco avvia una partita viene creato automaticamente un <strong>Codice Partita</strong> di 4 cifre
+			(per esempio <code>4827</code>). Quel codice genera lo stesso identico mazzo di <strong>96 cartelle tutte
+				diverse</strong> (16 serie complete da 6 cartelle ciascuna) su tutti i dispositivi, senza bisogno di
+			registrazione n&eacute; server:</p>
+		<ol>
+			<li>Il Banco apre <strong>Assegna cartelle</strong> e distribuisce i numeri progressivi ai giocatori
+				(es. <code>1, 2, 3</code> a Maria, <code>4, 5, 6</code> a Marco), dettandoli a voce oppure inviando
+				il link pronto su WhatsApp.</li>
+			<li>Ogni giocatore inserisce il <strong>Codice Partita</strong> e i propri numeri di cartella (oppure apre
+				direttamente il link ricevuto).</li>
+			<li>Se qualcuno dichiara una vincita (es. <em>&laquo;Cinquina sulla cartella 5!&raquo;</em>), il Banco
+				preme <strong>Verifica cartella</strong>, digita <code>5</code> e controlla all'istante quali numeri di
+				quella cartella sono effettivamente gi&agrave; usciti.</li>
+		</ol>
+
+		<h2>I premi classici</h2>
+		<ul>
+			<li><strong>Ambo</strong>: 2 numeri sulla stessa riga.</li>
+			<li><strong>Terno</strong>: 3 numeri sulla stessa riga.</li>
+			<li><strong>Quaterna</strong>: 4 numeri sulla stessa riga.</li>
+			<li><strong>Cinquina</strong>: tutti e 5 i numeri di una riga.</li>
+			<li><strong>Tombola</strong>: tutti e 15 i numeri della cartella.</li>
+		</ul>
+		<p>I premi si vincono in ordine crescente: una volta assegnato l'Ambo si gioca per il Terno, poi Quaterna,
+			Cinquina e infine Tombola. Anche il Banco partecipa con i 6 riquadri del tabellone.</p>
+
+		<h2>Salvataggio automatico</h2>
+		<p>Sia il tabellone del Banco sia i fagioli segnati dai Giocatori vengono <strong>salvati automaticamente</strong>
+			sul dispositivo: se lo schermo si spegne o chiudi per sbaglio la pagina, al ritorno ritrovi la partita
+			esattamente dov'era.</p>
+
+		<p style="text-align: center;"><a href="tombola.html" onclick="goBack(); return false;"
+				class="play-btn">Chiudi</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'tombola.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

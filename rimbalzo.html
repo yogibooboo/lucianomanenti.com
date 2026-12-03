@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, riquadro di consenso -->
+    <script src="site.js"></script>
+
+    <title>Rimbalzo Online Gratis - Gioco di Strategia - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/rimbalzo.html">
+    <link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/rimbalzo.html">
+    <link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/rimbalzo-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/rimbalzo.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Gioca gratis online a Rimbalzo, un gioco di strategia su griglia 7x7: sposta la pedina condivisa di tante caselle quanto il numero su cui si trova e incastra l'avversario. Tre livelli del computer, Solitario e Sfida del Giorno.">
+
+    <link rel="stylesheet" href="rimbalzo.css?v=1.0" />
+
+    <script>
+        window.gameConfig = { gaPrefix: 'RIMBALZO_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <div id="campogioco">
+
+            <!-- Selettore delle lingue e audio: in alto a sinistra -->
+            <div id="lang-switcher">
+                <a href="rimbalzo.html" class="btn-lang active" id="btn-lang-it" title="Italiano">IT</a>
+                <a href="rimbalzo-en.html" class="btn-lang" id="btn-lang-en" title="English">EN</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio"></div>
+            </div>
+
+            <!-- Pulsante regole in alto -->
+            <a class="pulsante2" id="btn-regole" href="regole-rimbalzo.html" target="_blank">REGOLE</a>
+
+            <!-- Titolo -->
+            <div id="titolo-gioco">RIMBALZO</div>
+
+            <!-- Messaggio di stato sopra la griglia -->
+            <div id="messaggio-stato">Scegli una modalit&agrave; per iniziare</div>
+
+            <!-- Area Griglia 7x7 -->
+            <div id="area-griglia">
+                <div id="cornice-griglia">
+                    <svg id="svg-overlay" viewBox="0 0 516 516" aria-hidden="true">
+                        <defs>
+                            <marker id="arrow-last" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(255, 215, 0, 0.78)" />
+                            </marker>
+                            <marker id="arrow-preview" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(255, 255, 255, 0.85)" />
+                            </marker>
+                        </defs>
+                        <line id="linea-ultimo-salto" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255, 215, 0, 0.65)" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#arrow-last)" visibility="hidden" />
+                        <line id="linea-anteprima" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255, 255, 255, 0.8)" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#arrow-preview)" visibility="hidden" />
+                    </svg>
+
+                    <div id="griglia-rimbalzo"></div>
+
+                    <div id="pedina" aria-hidden="true">
+                        <span id="pedina-passo">2</span>
+                    </div>
+                </div>
+                <div id="nota-ai">
+                    <span class="nota-ai-testo">Questo gioco &egrave; stato inventato e sviluppato totalmente dall'intelligenza artificiale di Gemini. Sono curioso di sapere se vi piace...</span>
+                    <a href="aboutme.html" target="_blank" id="btn-scrivetemi" class="pulsante-link">Scrivetemi</a>
+                </div>
+            </div>
+
+            <!-- Pannello Record -->
+            <div id="pannello-record">
+                <div class="record-header">
+                    <span id="record-titolo">BILANCIO &mdash; MEDIO</span>
+                    <button id="btn-reset-record" class="btn-reset-record" title="Azzera i risultati di questo livello">&#10226;</button>
+                </div>
+                <div class="record-righe" id="record-1v1">
+                    <div class="info-blocco">
+                        <div class="info-label">Vinte</div>
+                        <div class="record-valore" id="rec-vinte">0</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Giocate</div>
+                        <div class="record-valore" id="rec-giocate">0</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Serie</div>
+                        <div class="record-valore" id="rec-serie">0</div>
+                    </div>
+                </div>
+                <div class="record-righe" id="record-solitario" style="display: none;">
+                    <div class="info-blocco">
+                        <div class="info-label">Record</div>
+                        <div class="record-valore" id="rec-sol-max">0 / 49</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Partite</div>
+                        <div class="record-valore" id="rec-sol-partite">0</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Perfette</div>
+                        <div class="record-valore" id="rec-sol-perfette">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pannello Controlli -->
+            <div id="pannello-controlli">
+                <div id="info-partita">
+                    <div class="info-blocco">
+                        <div class="info-label">Salto attuale</div>
+                        <div class="info-valore passo-evidenza" id="val-passo">&ndash;</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Mosse</div>
+                        <div class="info-valore" id="val-mosse">0</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Caselle</div>
+                        <div class="info-valore" id="val-caselle">1 / 49</div>
+                    </div>
+                    <div class="info-blocco">
+                        <div class="info-label">Turno</div>
+                        <div class="info-valore" id="val-turno">Tu</div>
+                    </div>
+                </div>
+
+                <div class="sezione-controllo">
+                    <div class="sezione-label">Modalit&agrave;</div>
+                    <div class="riga-bottoni">
+                        <button id="btn-mod-pc" class="btn-scelta attiva">1 vs PC</button>
+                        <button id="btn-mod-sol" class="btn-scelta">Solitario</button>
+                        <button id="btn-mod-giorno" class="btn-scelta">Del Giorno</button>
+                    </div>
+                </div>
+
+                <div class="sezione-controllo" id="box-difficolta">
+                    <div class="sezione-label">Livello Computer</div>
+                    <div class="riga-bottoni">
+                        <button id="btn-diff-facile" class="btn-scelta">Facile</button>
+                        <button id="btn-diff-medio" class="btn-scelta attiva">Medio</button>
+                        <button id="btn-diff-difficile" class="btn-scelta">Difficile</button>
+                    </div>
+                </div>
+
+                <div class="sezione-opzioni">
+                    <label class="toggle-opt" title="Passando col mouse su una casella, mostra le possibili risposte al turno successivo">
+                        <input type="checkbox" id="chk-anteprima" checked>
+                        <span>Anteprima mosse successive</span>
+                    </label>
+                </div>
+
+                <div id="legenda">
+                    Muovi la pedina in linea retta di <b>esattamente tante caselle quanto il numero</b> su cui si trova (puoi scavalcare caselle gi&agrave; prese).<br>
+                    La casella dove atterri si chiude e il suo numero decide il <b>passo successivo</b>.<br>
+                    <span id="legenda-scopo"><b>Vince chi incastra l'avversario</b> lasciandolo senza uscite.</span>
+                </div>
+
+                <div class="azioni-partita">
+                    <button id="btn-annulla" class="pulsante2 btn-azione-sec" disabled>&#x21B6; ANNULLA</button>
+                    <button id="btn-nuova" class="pulsante2 btn-azione-pri">NUOVA PARTITA</button>
+                </div>
+            </div>
+
+            <!-- Link legali in basso a sinistra -->
+            <div class="legal-links-text">
+                <a href="privacy.html" target="_blank" id="label-privacy">Privacy Policy</a>
+                <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)"
+                    id="label-gestisci-cookie">Gestisci Cookie</a>
+            </div>
+
+            <!-- Link agli altri giochi in basso a destra -->
+            <div class="link-giochi">
+                <a href="scala40.html" class="pulsante-link link-c1">Scala 40</a>
+                <a href="burraco.html" class="pulsante-link link-c2">Burraco</a>
+                <a href="scopa.html" class="pulsante-link link-c3">Scopa</a>
+                <a href="machiavelli.html" class="pulsante-link link-c4">Machiavelli</a>
+                <a href="briscola.html" class="pulsante-link link-c5">Briscola</a>
+                <a href="spider.html" class="pulsante-link link-c6">Spider</a>
+                <a href="woowoo.html" class="pulsante-link link-c7">WooWoo</a>
+                <a href="mahjong.html" class="pulsante-link link-c1">Mahjong</a>
+                <a href="calcolo.html" class="pulsante-link link-c2">Calcolo Enigmatico</a>
+                <a href="scacchi.html" class="pulsante-link link-c3">Scacchi</a>
+                <a href="domino.html" class="pulsante-link link-c4">Domino</a>
+                <a href="battaglia-navale.html" class="pulsante-link link-c5">Battaglia Navale</a>
+                <a href="index.html" class="pulsante-link pulsante-home">TUTTI I GIOCHI</a>
+            </div>
+
+            <!-- Velo scuro dietro le finestre -->
+            <div id="schermo"></div>
+
+            <!-- Finestra Nuova Partita (con vie di fuga canoniche) -->
+            <div class="modal" id="modal-nuova">
+                <h2>Nuova partita</h2>
+                <div class="modal-content">
+                    <div class="mod-gruppo">
+                        <div class="mod-label">Modalit&agrave; di gioco</div>
+                        <div class="riga-bottoni">
+                            <button type="button" id="mod-btn-pc" class="btn-scelta attiva">1 vs PC</button>
+                            <button type="button" id="mod-btn-sol" class="btn-scelta">Solitario</button>
+                            <button type="button" id="mod-btn-giorno" class="btn-scelta">Del Giorno</button>
+                        </div>
+                    </div>
+                    <div class="mod-gruppo" id="mod-box-diff">
+                        <div class="mod-label">Livello del computer</div>
+                        <div class="riga-bottoni">
+                            <button type="button" id="mod-diff-facile" class="btn-scelta">Facile</button>
+                            <button type="button" id="mod-diff-medio" class="btn-scelta attiva">Medio</button>
+                            <button type="button" id="mod-diff-difficile" class="btn-scelta">Difficile</button>
+                        </div>
+                    </div>
+                    <p class="mod-nota" id="mod-nota-descr">
+                        Salta in linea retta di tante caselle quanto il numero sotto la pedina. Chi lascia l'avversario senza uscite vince!
+                    </p>
+                </div>
+                <button class="btn-modal preferito" id="btn-inizia">INIZIA</button>
+
+                <!-- Vie di fuga: la finestra copre il campo -->
+                <div class="lang-switch-modale">
+                    <a href="rimbalzo.html" class="active" id="btn-lang-it-modale" title="Italiano">IT</a>
+                    <a href="rimbalzo-en.html" id="btn-lang-en-modale" title="English">EN</a>
+                </div>
+                <a href="regole-rimbalzo.html" target="_blank" id="btn-regole-modale"
+                    class="btn-angolo-modale sinistra">REGOLE</a>
+                <a href="index.html" id="btn-home-modale" class="btn-angolo-modale destra home">TUTTI I GIOCHI</a>
+            </div>
+
+            <!-- Finestra Fine Partita (posizionata nella metà bassa per il riquadro promozioni/fine partita) -->
+            <div class="modal" id="modal-fine">
+                <h2 id="fine-titolo">HAI VINTO!</h2>
+                <div class="modal-content">
+                    <p id="fine-sottotitolo" class="fine-sotto"></p>
+                    <div id="fine-stats" class="fine-stats"></div>
+                </div>
+                <button class="btn-modal preferito" id="btn-fine-nuova">NUOVA PARTITA</button>
+                <button class="btn-modal secondario" id="btn-fine-rivedi">GUARDA TAVOLO</button>
+            </div>
+
+        </div><!-- /campogioco -->
+    </div>
+
+    <!-- Suoni (gestiti globalmente da site.js tramite HTMLAudioElement.prototype.play) -->
+    <audio id="snd-tu" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
+    <audio id="snd-pc" src="sounds/scala40/cardplace3.mp3" preload="auto"></audio>
+    <audio id="snd-vinto" src="sounds/scala40/tada.mp3" preload="auto"></audio>
+    <audio id="snd-perso" src="sounds/scala40/haiperso.mp3" preload="auto"></audio>
+
+    <script src="rimbalzo.js?v=1.0"></script>
+    <script>
+        window.initAudioToggle('#btn-audio');
+    </script>
+
+</body>
+
+</html>

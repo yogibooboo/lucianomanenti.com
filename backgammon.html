@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, riquadro di consenso -->
+    <script src="site.js"></script>
+
+    <title>Backgammon Online Gratis - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/backgammon.html">
+    <link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/backgammon.html">
+    <link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/backgammon-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/backgammon.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Gioca a Backgammon online gratis contro il computer. Regole ufficiali complete con barra, catture, doppi, gammon e backgammon, tre livelli di difficoltà e partite singole o a punti.">
+
+    <link rel="stylesheet" href="backgammon.css?v=1.0" />
+
+    <script>
+        window.gameConfig = { gaPrefix: 'BACKGAMMON_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <div id="campogioco">
+
+            <!-- Selettore delle lingue e audio: in alto a sinistra -->
+            <div id="lang-switcher">
+                <a href="backgammon.html" class="btn-lang active" id="btn-lang-it" title="Italiano">IT</a>
+                <a href="backgammon-en.html" class="btn-lang" id="btn-lang-en" title="English">EN</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio"></div>
+            </div>
+
+            <div id="titolo">BACKGAMMON <span id="titolo-firma">LUCIANO</span></div>
+
+            <div id="messaggio"></div>
+
+            <!-- ── Tavola del Backgammon ─────────────────────────────── -->
+            <div id="tavola">
+                <div id="tavola-interna">
+                    <!-- Meta' sinistra: punte 13-18 in alto, 12-7 in basso -->
+                    <div class="quadrante-colonna" id="meta-sinistra">
+                        <div class="numeri-riga" id="numeri-alto-sx"></div>
+                        <div class="meta-punte alto" id="punte-alto-sx"></div>
+                        <div class="fascia-centrale" id="fascia-sx">
+                            <div class="dadi-zona" id="dadi-cpu"></div>
+                        </div>
+                        <div class="meta-punte basso" id="punte-basso-sx"></div>
+                        <div class="numeri-riga" id="numeri-basso-sx"></div>
+                    </div>
+
+                    <!-- Barra centrale -->
+                    <div id="barra">
+                        <div class="barra-meta" id="barra-nero" data-barra="-1">
+                            <span class="barra-etichetta">BAR</span>
+                        </div>
+                        <div class="barra-cerniera"></div>
+                        <div class="barra-meta" id="barra-bianco" data-barra="1">
+                            <span class="barra-etichetta">BAR</span>
+                        </div>
+                    </div>
+
+                    <!-- Meta' destra: punte 19-24 in alto, 6-1 in basso -->
+                    <div class="quadrante-colonna" id="meta-destra">
+                        <div class="numeri-riga" id="numeri-alto-dx"></div>
+                        <div class="meta-punte alto" id="punte-alto-dx"></div>
+                        <div class="fascia-centrale" id="fascia-dx">
+                            <div class="dadi-zona" id="dadi-giocatore"></div>
+                        </div>
+                        <div class="meta-punte basso" id="punte-basso-dx"></div>
+                        <div class="numeri-riga" id="numeri-basso-dx"></div>
+                    </div>
+
+                    <!-- Vaschetta di uscita (Bear-off) -->
+                    <div id="vaschetta-uscita">
+                        <div class="uscita-meta" id="uscita-nero" data-uscita="-1">
+                            <div class="uscita-titolo">CPU</div>
+                            <div class="uscita-pile" id="pile-nero"></div>
+                            <div class="uscita-conteggio" id="conteggio-nero">0/15</div>
+                        </div>
+                        <div class="uscita-divisore"></div>
+                        <div class="uscita-meta" id="uscita-bianco" data-uscita="1">
+                            <div class="uscita-titolo">TU</div>
+                            <div class="uscita-pile" id="pile-bianco"></div>
+                            <div class="uscita-conteggio" id="conteggio-bianco">0/15</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Pannello laterale destro ──────────────────────────── -->
+            <div id="pannello-destro">
+                <div class="pannello-box" id="box-info">
+                    <div class="pannello-titolo" id="etichetta-formato">Partita singola</div>
+                    <div class="pannello-riga">
+                        <span>Livello</span>
+                        <span class="valore" id="valore-difficolta">Medio</span>
+                    </div>
+                    <div class="punteggio-divider"></div>
+                    <div class="pannello-riga">
+                        <span class="legenda-pedina"><i class="pallino bianco"></i> Tu</span>
+                        <span class="valore" id="punti-tu">0</span>
+                    </div>
+                    <div class="pannello-riga">
+                        <span class="legenda-pedina"><i class="pallino nero"></i> CPU</span>
+                        <span class="valore" id="punti-cpu">0</span>
+                    </div>
+                    <div class="punteggio-divider"></div>
+                    <div class="pannello-sottotitolo">Conteggio Pip</div>
+                    <div class="pannello-riga">
+                        <span>Tu / CPU</span>
+                        <span class="valore" id="valore-pip">167 / 167</span>
+                    </div>
+                </div>
+
+                <div class="pannello-box" id="box-azioni">
+                    <button class="pulsante2 btn-tira" id="btn-tira" disabled>TIRA I DADI</button>
+                    <div class="azioni-coppia">
+                        <button class="pulsante2 btn-piccolo" id="btn-annulla"
+                            title="Annulla ultima mossa del turno (Z)" disabled>&#8630; Annulla</button>
+                        <button class="pulsante2 btn-piccolo" id="btn-hint" title="Suggerimento (H)" disabled>&#128161;
+                            Aiuto</button>
+                    </div>
+                </div>
+
+                <div class="pannello-box" id="box-sessione">
+                    <div class="pannello-sottotitolo">Sessione</div>
+                    <div class="pannello-riga">
+                        <span>Vinte / Perse</span>
+                        <span class="valore" id="valore-sessione">0 / 0</span>
+                    </div>
+                </div>
+
+                <button class="pulsante2" id="btn-nuova">NUOVA PARTITA</button>
+                <a class="pulsante2" id="btn-regole" href="regole-backgammon.html" target="_blank">REGOLE</a>
+            </div>
+
+            <!-- Link agli altri giochi: l'ultimo e' sempre TUTTI I GIOCHI -->
+            <div class="link-giochi">
+                <a href="dama.html" class="pulsante-link">Dama</a>
+                <a href="scacchi.html" class="pulsante-link">Scacchi</a>
+                <a href="mulino.html" class="pulsante-link">Mulino</a>
+                <a href="domino.html" class="pulsante-link">Domino</a>
+                <a href="scala40.html" class="pulsante-link">Scala 40</a>
+                <a href="burraco.html" class="pulsante-link">Burraco</a>
+                <a href="index.html" class="pulsante-link pulsante-home">TUTTI I GIOCHI</a>
+            </div>
+
+            <a href="aboutme.html" target="_blank" id="btn-scrivetemi" class="pulsante-link">Scrivetemi</a>
+
+            <div class="legal-links-text">
+                <a href="privacy.html" target="_blank" id="label-privacy">Privacy Policy</a>
+                <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)"
+                    id="label-gestisci-cookie">Gestisci Cookie</a>
+            </div>
+
+            <!-- ── Riquadri ────────────────────────────────────────────── -->
+
+            <div id="schermo"></div>
+
+            <div class="modal" id="modal-conferma">
+                <h2>Partita in corso</h2>
+                <div class="modal-content centrato">
+                    <p>Vuoi abbandonare questa partita e iniziarne una nuova?</p>
+                </div>
+                <button class="btn-modal preferito" id="btn-conferma-si">S&Igrave;, NUOVA PARTITA</button>
+                <button class="btn-modal secondario" id="btn-conferma-no">CONTINUA A GIOCARE</button>
+            </div>
+
+            <div class="modal" id="modal-nuova">
+                <h2>Nuova partita</h2>
+
+                <div class="modal-content">
+                    <p><strong>Difficolt&agrave; del computer</strong></p>
+                    <p>
+                        <label><input type="radio" name="difficolta" value="facile"> Facile</label>
+                        <label><input type="radio" name="difficolta" value="medio" checked> Medio</label>
+                        <label><input type="radio" name="difficolta" value="difficile"> Difficile</label>
+                    </p>
+                    <hr class="modal-sep">
+                    <p><strong>Formato della partita</strong></p>
+                    <p>
+                        <label><input type="radio" name="formato" value="1" checked> Partita singola (1 punto)</label>
+                        <label><input type="radio" name="formato" value="3"> Partita a 3 punti</label>
+                        <label><input type="radio" name="formato" value="5"> Partita a 5 punti</label>
+                    </p>
+                </div>
+
+                <button class="btn-modal preferito" id="btn-inizia">INIZIA</button>
+
+                <!-- Vie di fuga: la finestra copre il campo -->
+                <div class="lang-switch-modale">
+                    <a href="backgammon.html" class="active" id="btn-lang-it-modale" title="Italiano">IT</a>
+                    <a href="backgammon-en.html" id="btn-lang-en-modale" title="English">EN</a>
+                </div>
+                <a href="regole-backgammon.html" target="_blank" id="btn-regole-modale"
+                    class="btn-angolo-modale sinistra">REGOLE</a>
+                <a href="index.html" id="btn-home-modale" class="btn-angolo-modale destra home">TUTTI I GIOCHI</a>
+            </div>
+
+            <div class="modal" id="modal-manche">
+                <h2 id="manche-titolo">Manche conclusa</h2>
+                <div class="modal-content centrato">
+                    <p id="manche-testo"></p>
+                    <p id="manche-punteggio" class="punteggio-evidenza"></p>
+                </div>
+                <button class="btn-modal preferito" id="btn-prossima-manche">PROSSIMA MANCHE</button>
+            </div>
+
+            <div class="modal" id="modal-fine">
+                <h2 id="fine-titolo">Hai vinto!</h2>
+
+                <div class="modal-content centrato">
+                    <p id="fine-testo"></p>
+                </div>
+
+                <button class="btn-modal preferito" id="btn-rigioca">UN'ALTRA</button>
+                <button class="btn-modal secondario" id="btn-cambia">CAMBIA OPZIONI</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Suoni ─────────────────────────────────────────────────────── -->
+    <audio id="snd-mossa" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
+    <audio id="snd-cattura" src="sounds/scala40/knock.mp3" preload="auto"></audio>
+    <audio id="snd-uscita" src="sounds/scala40/ding.mp3" preload="auto"></audio>
+    <audio id="snd-vinta" src="sounds/scala40/tada.mp3" preload="auto"></audio>
+    <audio id="snd-persa" src="sounds/scala40/haiperso.mp3" preload="auto"></audio>
+
+    <script src="backgammon.js?v=1.2"></script>
+    <script>
+        window.initAudioToggle('#btn-audio');
+    </script>
+
+</body>
+
+</html>

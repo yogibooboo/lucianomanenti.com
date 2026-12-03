@@ -1,0 +1,839 @@
+/* ============================================================
+   CIRULLA GENOVESE - Stylesheet
+   Campo di gioco 1024x750
+
+   Prima parte: blocco comune del punto 11.2 della forma canonica.
+   Seconda parte: tavolo, carte (sprite condivisi con Scopa), pannelli,
+   notifiche e modali della Cirulla.
+   ============================================================ */
+
+/* ============================================================
+   PARTE COMUNE -- punto 11.2 della forma canonica
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #1a5f2a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.sidebar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    flex-shrink: 0;
+}
+#sidebar-left  { left: 0; }
+#sidebar-right { right: 0; }
+
+#campogioco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1024px;
+    height: 750px;
+    background: linear-gradient(135deg, #1a5f2a 0%, #0f4a1c 50%, #145524 100%);
+    background-image: url(images/scala40/tappetoverde.png);
+    transform-origin: center center;
+    border-radius: 10px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+#schermo {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 750px;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 30000;
+}
+
+.pulsante2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #4a7c59 0%, #2d5a3d 100%);
+    border: 2px solid #6b9b7a;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    user-select: none;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+.pulsante2:hover  { background: linear-gradient(180deg, #5a8c69 0%, #3d6a4d 100%); transform: scale(1.05); }
+.pulsante2:active { transform: scale(0.95); }
+
+.link-giochi a { text-decoration: none; }
+.pulsante-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #888;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.pulsante-link:hover { transform: scale(1.1); }
+
+.pulsante-home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    color: #fff;
+    letter-spacing: 0;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+.pulsante-home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+
+#btn-scrivetemi { background-color: #3a3a5a; }
+
+#lang-switcher {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    z-index: 2000;
+}
+
+.btn-lang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-lang.active { background: #ffd700; color: #1a1a2e; border-color: #b8860b; }
+.btn-lang:hover:not(.active) { background: rgba(255, 255, 255, 0.3); }
+
+.btn-audio-game {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.65' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/></svg>");
+    background-size: 18px;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+}
+.btn-audio-game:hover { background-color: rgba(255, 255, 255, 0.25); }
+.btn-audio-game.muted {
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' fill-opacity='0.45' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' fill-opacity='0.2' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.2' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/><line x1='3' y1='21' x2='21' y2='3' stroke='%23ee1111' stroke-width='2.5' stroke-linecap='round'/></svg>");
+}
+
+.legal-links-text {
+    position: absolute;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+}
+.legal-links-text a { color: inherit; text-decoration: none; }
+.legal-links-text a:hover { color: rgba(255, 255, 255, 0.7); }
+
+.modal {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 350px;
+    max-width: 480px;
+    padding: 20px 28px;
+    background: linear-gradient(135deg, #1a3a2a, #0f2a1c);
+    border: 1px solid #4a7a5a;
+    border-radius: 10px;
+    color: #fff;
+    text-align: left;
+    z-index: 31000;
+}
+.modal h2 {
+    margin-bottom: 14px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    text-align: center;
+    color: #ffd700;
+}
+.modal-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #ccc;
+    margin-bottom: 16px;
+}
+.modal-content p { margin-bottom: 6px; }
+.modal-content label { display: block; cursor: pointer; padding: 2px 0; }
+.modal-content input[type="radio"] { margin-right: 5px; }
+.modal-content.centrato { text-align: center; }
+
+.modal-sep {
+    border: 0;
+    border-top: 1px solid rgba(107, 155, 122, 0.6);
+    margin: 12px 0;
+}
+
+.btn-modal {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #3a7a4a, #2a5a3a);
+    border: 1px solid #6b9b7a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+}
+.btn-modal:hover { background: linear-gradient(180deg, #4a8a5a, #3a6a4a); }
+.btn-modal.preferito { background: #ffd700; border-color: #ffd700; color: #2c3e50; }
+.btn-modal.preferito:hover { background: #ffe44d; border-color: #ffe44d; }
+.btn-modal.secondario {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: #555;
+    font-size: 13px;
+    padding: 7px;
+    margin-top: 4px;
+}
+.btn-modal.secondario:hover { background: rgba(0, 0, 0, 0.5); }
+
+#modal-nuova { padding-bottom: 48px; }
+
+.btn-angolo-modale {
+    position: absolute;
+    bottom: 12px;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #6b9b7a;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-angolo-modale:hover { background: rgba(0, 60, 20, 0.7); border-color: rgba(255, 255, 255, 0.5); }
+.btn-angolo-modale.sinistra { left: 14px; }
+.btn-angolo-modale.destra   { right: 14px; }
+.btn-angolo-modale.home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+.btn-angolo-modale.home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+
+/* ============================================================
+   PARTE DEL GIOCO -- CIRULLA
+   ============================================================ */
+
+#titolo {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    z-index: 20;
+}
+
+#comandi-top {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 2000;
+}
+
+.btn-top {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-radius: 6px;
+}
+
+#messaggio-stato {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(0, 35, 10, 0.65);
+    padding: 5px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    z-index: 100;
+    white-space: nowrap;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* === PANNELLO TORNEO (IN ALTO A SINISTRA) === */
+
+#pannello-torneo {
+    position: absolute;
+    top: 52px;
+    left: 10px;
+    width: 174px;
+    padding: 8px 10px;
+    background: rgba(0, 40, 12, 0.68);
+    border: 1px solid #6b9b7a;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 200;
+}
+
+#punteggi {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 1px 1px 2px #000;
+}
+.punteggio-separator { color: #fff; }
+#punti-noi  { color: #7fff7f; }
+#punti-loro { color: #ff8a8a; }
+
+#torneo-info {
+    font-size: 11px;
+    color: #ddd;
+    text-align: center;
+    margin-top: 2px;
+}
+
+#dettaglio-progressivo {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#dettaglio-progressivo table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: #eee;
+    text-align: center;
+}
+
+#dettaglio-progressivo th {
+    padding: 2px 3px;
+    font-size: 10px;
+    color: #aaa;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+#dettaglio-progressivo th.col-tu { color: #7fff7f; }
+#dettaglio-progressivo th.col-pc { color: #ff8a8a; }
+
+#dettaglio-progressivo td {
+    padding: 2px 3px;
+    font-weight: bold;
+}
+#dettaglio-progressivo .col-voce {
+    text-align: left;
+    font-weight: normal;
+    color: #ccc;
+}
+
+.seq-quadri {
+    padding: 3px 2px !important;
+    text-align: left !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+.seq-label {
+    display: inline-block;
+    width: 46px;
+    font-weight: normal;
+    font-size: 10px;
+    color: #ccc;
+}
+.seq-c {
+    font-size: 11px;
+    font-weight: bold;
+    color: #555;
+}
+.seq-c.tu { color: #7fff7f; }
+.seq-c.pc { color: #ff8a8a; }
+.seq-dot {
+    color: #555;
+    margin: 0 1px;
+}
+
+/* === AREE GIOCATORI === */
+
+.area-giocatore {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 540px;
+    display: flex;
+    align-items: center;
+    background: rgba(0, 40, 10, 0.45);
+    border: 2px solid rgba(100, 160, 110, 0.35);
+    border-radius: 10px;
+    padding: 10px 14px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.area-giocatore.attivo {
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.55);
+}
+
+#area-computer  { top: 86px;    height: 146px; }
+#area-giocatore { bottom: 68px; height: 158px; }
+
+.avatar-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 84px;
+    gap: 4px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid #ffd700;
+    background-color: #2c3e50;
+    object-fit: cover;
+}
+
+.nome-giocatore {
+    font-size: 13px;
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #000;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.dealer-badge {
+    display: none;
+    font-size: 9px;
+    font-weight: bold;
+    color: #fff;
+    background: #c06020;
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    padding: 1px 5px;
+    text-transform: uppercase;
+}
+
+.carte-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+}
+
+/* === TAVOLO DI GIOCO (CENTRO) === */
+
+#tavolo {
+    position: absolute;
+    top: 244px;
+    bottom: 240px;
+    left: 200px;
+    right: 145px;
+    background: rgba(0, 30, 5, 0.25);
+    border: 2px dashed rgba(100, 160, 110, 0.25);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+}
+
+/* === MAZZO E PRESE === */
+
+#mazzo-blocco {
+    position: absolute;
+    left: 48px;
+    top: 345px;
+    width: 89px;
+    height: 120px;
+    z-index: 100;
+}
+
+.mazzo-back,
+.mazzo-back-shadow {
+    position: absolute;
+    width: 89px;
+    height: 120px;
+    background-image: url(images/scala40/conjollyplus.png?v=2);
+    background-size: 1541px 480px;
+    background-position: -1420px -120px;
+    border-radius: 6px;
+}
+.mazzo-back        { box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.4); }
+.mazzo-back-shadow { left: -3px; top: -3px; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+
+.mazzo-count {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.presa-blocco {
+    position: absolute;
+    right: 26px;
+    width: 89px;
+    height: 120px;
+    border: 2px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#presa-computer  { top: 102px; }
+#presa-giocatore { bottom: 96px; }
+
+.presa-count {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffd700;
+    font-size: 11px;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 2px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+/* === CARTE (SPRITE CONDIVISI CON SCOPA) === */
+
+.carta {
+    position: relative;
+    width: 89px;
+    height: 120px;
+    background-image: url(images/scala40/conjollyplus.png?v=2);
+    background-size: 1541px 480px;
+    border-radius: 6px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    flex-shrink: 0;
+}
+
+#campogioco.napoletane .carta,
+#campogioco.napoletane .mazzo-back,
+#campogioco.napoletane .mazzo-back-shadow {
+    background-image: url(images/scala40/carte_napoletane.png?v=4);
+    background-size: 1509px 480px;
+}
+
+.carta.coperta-blu { background-position: -1420px -120px; }
+
+#campogioco.turno-giocatore #carte-giocatore .carta { cursor: pointer; }
+#campogioco.turno-giocatore #carte-giocatore .carta:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 0 0 2px #90ee90, 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+#carte-giocatore .carta.selezionata {
+    transform: translateY(-18px) scale(1.06);
+    box-shadow: 0 0 20px #ffd700, inset 0 0 0 3px #ffd700;
+    z-index: 200;
+}
+
+#tavolo .carta { cursor: pointer; }
+#tavolo .carta.selezionata {
+    transform: translateY(-8px) scale(1.07);
+    box-shadow: 0 0 20px #ffd700, inset 0 0 0 3px #ffd700;
+    z-index: 200;
+}
+#tavolo .carta.disabilitata {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.carta.evidenziata-presa {
+    box-shadow: 0 0 24px #ffd700, 0 0 10px #ff4400, inset 0 0 0 3px #ffd700 !important;
+    transform: scale(1.08) !important;
+    z-index: 300;
+}
+
+/* Badge sulla Matta (7 di Cuori / Coppe) */
+.badge-matta {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #c9302c;
+    color: #ffd700;
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+/* === BARRA AZIONI (PRENDI / DICHIARA BUONA) === */
+
+#barra-azioni {
+    position: absolute;
+    left: 50%;
+    bottom: 232px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 500;
+}
+
+.pulsante-azione {
+    display: none;
+    padding: 8px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #1a1a2e;
+    background: linear-gradient(180deg, #ffd700 0%, #d4a017 100%);
+    border: 2px solid #fff0a0;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    font-family: inherit;
+    transition: transform 0.15s, filter 0.15s;
+}
+.pulsante-azione:hover  { filter: brightness(1.08); transform: scale(1.05); }
+.pulsante-azione:active { transform: scale(0.95); }
+
+.pulsante-buona {
+    background: linear-gradient(180deg, #ff8c2a 0%, #c93a0f 100%);
+    color: #fff;
+    border: 3px solid #ffd700;
+    padding: 13px 32px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    border-radius: 12px;
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.5);
+    animation: pulsa-buona 1.3s ease-in-out infinite;
+}
+
+@keyframes pulsa-buona {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 18px rgba(255, 215, 0, 0.65), 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    50% {
+        transform: scale(1.07);
+        box-shadow: 0 0 32px rgba(255, 215, 0, 0.95), 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+}
+
+/* === NOTIFICHE AL CENTRO === */
+
+.notifica-cirulla {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px 26px;
+    background: rgba(10, 35, 18, 0.92);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    color: #ffd700;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-align: center;
+    text-shadow: 2px 2px 4px #000;
+    box-shadow: 0 0 28px rgba(255, 215, 0, 0.45);
+    z-index: 25000;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* === SCELTE VALORE MATTA === */
+
+#matta-scelte {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.btn-matta-val {
+    padding: 8px 4px;
+    background: linear-gradient(180deg, #3a7a4a, #2a5a3a);
+    border: 1px solid #6b9b7a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+}
+.btn-matta-val:hover { background: #ffd700; color: #1a1a2e; border-color: #ffd700; }
+
+/* === TABELLA PUNTEGGIO SMAZZATA === */
+
+.tabella-punti {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: #eee;
+}
+.tabella-punti th,
+.tabella-punti td {
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(107, 155, 122, 0.35);
+    text-align: center;
+}
+.tabella-punti th:first-child,
+.tabella-punti td:first-child { text-align: left; }
+.tabella-punti th { color: #ffd700; }
+.tabella-punti tr.riga-totale td {
+    font-weight: bold;
+    color: #ffd700;
+    border-top: 2px solid #6b9b7a;
+}
+
+/* === FOOTER E LINK === */
+
+#btn-regole {
+    position: absolute;
+    bottom: 28px;
+    left: 20px;
+    width: 96px;
+    height: 30px;
+    font-size: 12px;
+    z-index: 20;
+}
+
+.link-giochi {
+    position: absolute;
+    bottom: 28px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    z-index: 10;
+    pointer-events: none;
+}
+.link-giochi a { pointer-events: auto; }
+
+.link-giochi .pulsante-link,
+#btn-scrivetemi {
+    width: 104px;
+    height: 30px;
+    font-size: 11px;
+}
+.link-giochi .pulsante-link { background-color: rgba(0, 0, 0, 0.45); }
+.link-giochi .pulsante-home { background-color: transparent; }
+
+#btn-scrivetemi {
+    position: absolute;
+    bottom: 28px;
+    right: 20px;
+    z-index: 20;
+}
+
+.legal-links-text {
+    bottom: 6px;
+    left: 20px;
+}
+
+/* Finestra di fine partita posizionata nella meta' bassa per lasciare spazio
+   al riquadro di promozioni.js sopra (11.3 del canonico). */
+#modal-fine {
+    top: 375px;
+    transform: translateX(-50%);
+    width: 400px;
+    min-width: 0;
+}

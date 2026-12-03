@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Rebound Rules - How to play and strategy - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-rimbalzo-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-rimbalzo.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-rimbalzo-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-rimbalzo.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Rules and guide for Rebound, the 7x7 abstract strategy game: forced jumps with a shared token, leaping over occupied squares, 1 vs Computer, Solitaire and Daily Challenge.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="rimbalzo-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-rimbalzo.html" id="btn-it">Italiano</a>
+			<a href="regole-rimbalzo-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Rebound Rules</h1>
+
+		<div style="background: #fdfaf3; border: 1px solid #e6c670; border-left: 5px solid #e0a800; padding: 14px 18px; margin: 18px 0; border-radius: 0 8px 8px 0; line-height: 1.6; color: #2c3e50;">
+			<p style="margin: 0;"><em>This game was entirely invented and developed by Gemini's artificial intelligence. I'm curious to know if you like it...</em></p>
+		</div>
+
+		<p><strong>Rebound</strong> is an abstract strategy game for two players (you against the computer), complete
+			with a <strong>Solitaire</strong> mode and a <strong>Daily Challenge</strong>. It is played on a
+			<strong>7×7</strong> grid filled with numbers from <strong>1 to 3</strong>, laid out symmetrically around the
+			center so neither player has a starting advantage.</p>
+
+		<h2>Objective</h2>
+		<p>In <strong>1 vs Computer</strong>, the goal is to <strong>trap your opponent</strong>: you win as soon as you
+			move the token onto a square from which your opponent has no legal moves left.</p>
+		<p>In <strong>Solitaire</strong>, the goal is to visit as many squares as possible before getting stuck. A
+			perfect score is <strong>49 / 49</strong> (every square on the board).</p>
+
+		<h2>How the token moves</h2>
+		<ul>
+			<li><strong>One shared token:</strong> the golden token always starts on the center square, which is
+				immediately closed.</li>
+			<li><strong>Forced jump distance:</strong> the number under the token tells you <strong>exactly how many
+				squares</strong> you must jump in a straight line (up, down, left, or right — never diagonally).</li>
+			<li><strong>Jumping over squares is allowed:</strong> on a jump of 2 or 3 you may leap over squares that are
+				already claimed; the only requirement is that the <strong>landing square</strong> is still open and
+				inside the grid.</li>
+			<li><strong>Closing and setting the next jump:</strong> the square you land on turns your color
+				(<strong>blue</strong> for you, <strong>red</strong> for the computer) and cannot be landed on again. Its
+				number becomes the <strong>forced jump distance for the next turn</strong>.</li>
+		</ul>
+
+		<h2>Game modes</h2>
+		<table>
+			<tr><th>Mode</th><th>How it works</th></tr>
+			<tr><td><strong>1 vs PC</strong></td><td>A head-to-head match against the computer on a freshly generated symmetric board. First player to trap the other wins.</td></tr>
+			<tr><td><strong>Solitaire</strong></td><td>Play solo and try to cover as many squares as possible (up to 49/49). The <em>Undo</em> button is always available.</td></tr>
+			<tr><td><strong>Daily</strong></td><td>Every day generates the same 7×7 board for everyone to play against the computer.</td></tr>
+		</table>
+
+		<h2>Computer levels</h2>
+		<ul>
+			<li><strong>Easy:</strong> plays instinctively; it often spots immediate traps but does not calculate deep
+				sequences. On this level you can also use <em>Undo</em>.</li>
+			<li><strong>Medium:</strong> looks several moves ahead and tries to restrict your exits.</li>
+			<li><strong>Hard:</strong> searches deeply through the move tree and plays an almost flawless endgame.</li>
+		</ul>
+
+		<h2>Next-turn preview</h2>
+		<p>With <strong>Preview next-turn replies</strong> checked (in the right panel), hovering over any reachable
+			square draws a dashed line to it and places <strong>small dots</strong> on the squares that would remain
+			available on the following turn. In 1 vs PC, if a square lights up <strong>green</strong> with no red dots,
+			that move immediately traps the computer and wins the game.</p>
+
+		<h2>Strategy tips</h2>
+		<ul>
+			<li><strong>Watch the landing number, not just the square:</strong> you are not only choosing where to go,
+				you are choosing how far your opponent must jump next.</li>
+			<li><strong>Use the edges and corners:</strong> near the border, available directions drop from 4 to 3 or 2 —
+				most winning traps happen there.</li>
+			<li><strong>Count forced chains:</strong> when only a narrow chain of open squares remains, counting who makes
+				the final jump lets you steer the game into a guaranteed win.</li>
+		</ul>
+
+		<h2>Controls and buttons</h2>
+		<ul>
+			<li><strong>Click a highlighted square:</strong> jump the token to that square.</li>
+			<li><strong>&#x21B6; UNDO:</strong> take back one move in Solitaire (or one full turn against Easy).</li>
+			<li><strong>NEW GAME:</strong> start a fresh match keeping your chosen mode and level.</li>
+			<li><strong>&#x1F50A; / &#x1F507; (Audio):</strong> toggles game sound effects on or off. Your preference is
+				saved and applied across all games on the site.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="rimbalzo-en.html" onclick="goBack(); return false;" class="play-btn">Close</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		© 2026 Luciano Manenti
+	</p>
+
+	<script>
+		// Dove va questa pagina quando si preme "indietro": il gioco di cui parla.
+		var PAGINA_GIOCO = 'rimbalzo-en.html';
+
+		function goBack() {
+			// Cronologia lunga: siamo arrivati da fuori, tipicamente da Google.
+			// Portiamolo al gioco, che da qui altrimenti non raggiungerebbe.
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			// Scheda nuova aperta dal gioco con target="_blank": si chiude.
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

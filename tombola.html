@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, pie' di pagina -->
+    <script src="site.js"></script>
+
+    <title>Tombola di Natale Online Gratis - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/tombola.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Gioca gratis alla Tombola di Natale con parenti e amici: scegli se fare il Banco (tabellone 1-90 con Smorfia e voce) oppure Giocatore con cartelle numerate e fagioli manuali.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="tombola.css?v=1.0">
+
+    <script>
+        window.gameConfig = { gaPrefix: 'TOMBOLA_' };
+    </script>
+</head>
+
+<body>
+
+    <!-- Barra superiore fissa e leggera -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="topbar-link" title="Tutti i giochi">&#x2190; Giochi</a>
+            <div class="topbar-title">Tombola di Natale</div>
+            <div class="topbar-right">
+                <a href="regole-tombola.html" target="_blank" class="topbar-link">Regole</a>
+                <button type="button" id="btn-audio" class="btn-audio-tombola" aria-label="Audio" title="Attiva/disattiva audio"></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+
+        <!-- ==================== 1. SCHERMATA INIZIALE ==================== -->
+        <section id="vista-home" class="vista-card">
+            <div class="hero">
+                <div class="hero-ornamento" aria-hidden="true">&#10052; &#9733; &#10052;</div>
+                <h1>Tombola di Natale</h1>
+                <p class="hero-sub">
+                    Gioca attorno al tavolo o in videochiamata con parenti e amici:
+                    un dispositivo fa il <strong>Banco</strong>, gli altri prendono le <strong>Cartelle</strong>
+                    e segnano i numeri a mano.
+                </p>
+            </div>
+
+            <div id="box-riprendi" class="box-riprendi" style="display:none;">
+                <div class="box-riprendi-titolo">Partita in corso salvata su questo dispositivo:</div>
+                <div class="box-riprendi-azioni">
+                    <button type="button" id="btn-riprendi-banco" class="btn btn-oro" style="display:none;"></button>
+                    <button type="button" id="btn-riprendi-giocatore" class="btn btn-oro" style="display:none;"></button>
+                </div>
+            </div>
+
+            <div class="scelta-ruoli">
+                <button type="button" id="btn-scegli-banco" class="ruolo-card ruolo-banco">
+                    <div class="ruolo-icona" aria-hidden="true">90</div>
+                    <h2>Fai il Banco</h2>
+                    <p>Gestisci il tabellone 1–90, estrai i numeri con la Smorfia, assegna le cartelle e verifica le vincite.</p>
+                    <span class="ruolo-cta">Apri il Tabellone &#x2192;</span>
+                </button>
+
+                <button type="button" id="btn-scegli-giocatore" class="ruolo-card ruolo-giocatore">
+                    <div class="ruolo-icona" aria-hidden="true">&#9638;</div>
+                    <h2>Giocatore</h2>
+                    <p>Inserisci il codice partita del Banco (o gioca libero), scegli da 1 a 6 cartelle e metti i fagioli a mano.</p>
+                    <span class="ruolo-cta">Scegli le Cartelle &#x2192;</span>
+                </button>
+            </div>
+
+            <div class="info-come-funziona">
+                <h3>Come funziona il Codice Partita?</h3>
+                <p>
+                    Il Banco crea un <strong>codice di 4 cifre</strong> (es. <code>4827</code>) e distribuisce i numeri
+                    di cartella ai giocatori (es. <em>1–3</em> a Maria, <em>4–6</em> a Marco).
+                    Nessuno avr&agrave; mai cartelle uguali e il Banco pu&ograve; verificare subito qualsiasi vincita,
+                    senza registrazione n&eacute; server!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== 2. MODALITA' BANCO ==================== -->
+        <section id="vista-banco" style="display:none;">
+
+            <div class="barra-stato">
+                <div class="codice-badge">
+                    <span class="codice-label">Codice Partita</span>
+                    <strong id="banco-codice" class="codice-valore">----</strong>
+                </div>
+                <div class="barra-azioni">
+                    <button type="button" id="btn-assegna" class="btn btn-oro btn-sm">Assegna cartelle</button>
+                    <button type="button" id="btn-verifica" class="btn btn-chiaro btn-sm">Verifica cartella</button>
+                    <button type="button" id="btn-nuova-banco" class="btn btn-rosso-out btn-sm">Nuova partita</button>
+                    <button type="button" id="btn-home-banco" class="btn btn-ghost btn-sm">Cambia ruolo</button>
+                </div>
+            </div>
+
+            <div class="banco-layout">
+                <!-- Pannello Estrazione -->
+                <div class="pannello-estrazione">
+                    <div class="bussolotto-wrap">
+                        <div class="bussolotto" id="bussolotto-num">—</div>
+                        <div class="bussolotto-meta">
+                            <div class="contatore-pill" id="banco-contatore">0 / 90</div>
+                            <div id="bussolotto-smorfia" class="smorfia-testo">Premi "Estrai numero" per iniziare</div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-estrai" class="btn btn-rosso btn-grande">ESTRAI NUMERO</button>
+                    <div id="hint-manuale" class="hint-manuale" style="display:none;">
+                        Modalit&agrave; <strong>Sacchetto vero</strong> attiva: tocca direttamente i numeri sul tabellone man mano che li peschi.
+                    </div>
+
+                    <div class="ultimi-wrap">
+                        <span class="ultimi-label">Precedenti:</span>
+                        <div id="ultimi-estratti" class="ultimi-lista"></div>
+                    </div>
+
+                    <div class="opzioni-banco">
+                        <label class="toggle-opt"><input type="checkbox" id="chk-smorfia" checked> Smorfia</label>
+                        <label class="toggle-opt"><input type="checkbox" id="chk-voce"> Voce</label>
+                        <label class="toggle-opt"><input type="checkbox" id="chk-manuale"> Sacchetto vero</label>
+                    </div>
+
+                    <div class="premi-wrap">
+                        <div class="premi-label">Premi (clicca per segnare i vinti):</div>
+                        <div class="premi-lista">
+                            <button type="button" id="premio-ambo" class="premio-pill">Ambo</button>
+                            <button type="button" id="premio-terno" class="premio-pill">Terno</button>
+                            <button type="button" id="premio-quaterna" class="premio-pill">Quaterna</button>
+                            <button type="button" id="premio-cinquina" class="premio-pill">Cinquina</button>
+                            <button type="button" id="premio-tombola" class="premio-pill">Tombola</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabellone 1..90 (6 riquadri da 15 numeri) -->
+                <div class="pannello-tabellone">
+                    <div id="tabellone-grid" class="tabellone-grid" aria-label="Tabellone Tombola da 1 a 90"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== 3. SETUP GIOCATORE ==================== -->
+        <section id="vista-setup-giocatore" class="vista-card" style="display:none;">
+            <div class="setup-header">
+                <h2>Prepara le tue cartelle</h2>
+                <p>Inserisci il codice dettato dal Banco e i numeri delle tue cartelle, oppure lascia vuoto per giocare liberamente.</p>
+            </div>
+
+            <div class="setup-form">
+                <div class="campo">
+                    <label for="input-codice-partita">Codice Partita (dal Banco, opzionale)</label>
+                    <input type="text" id="input-codice-partita" inputmode="text" maxlength="10" placeholder="es. 4827 (lascia vuoto se giochi libero)" autocomplete="off">
+                </div>
+
+                <div class="campo">
+                    <label for="input-numeri-cartelle">Numeri delle tue cartelle (es. <code>1, 2, 3</code> oppure <code>4-6</code>)</label>
+                    <input type="text" id="input-numeri-cartelle" inputmode="text" maxlength="30" placeholder="Lascia vuoto per prenderle a caso" autocomplete="off">
+                    <small class="campo-hint">Massimo 6 cartelle (da 1 a 96). Se il Banco ti ha assegnato dei numeri, scrivili qui.</small>
+                </div>
+
+                <div class="campo">
+                    <label for="input-quante-cartelle">Se lasci vuoto sopra, quante cartelle vuoi?</label>
+                    <select id="input-quante-cartelle">
+                        <option value="1">1 cartella</option>
+                        <option value="2" selected>2 cartelle</option>
+                        <option value="3">3 cartelle</option>
+                        <option value="4">4 cartelle</option>
+                        <option value="5">5 cartelle</option>
+                        <option value="6">6 cartelle (serie completa 1–90)</option>
+                    </select>
+                </div>
+
+                <div class="setup-azioni">
+                    <button type="button" id="btn-inizia-giocatore" class="btn btn-rosso btn-grande">MOSTRA LE MIE CARTELLE</button>
+                    <button type="button" id="btn-indietro-setup" class="btn btn-ghost">Indietro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. MODALITA' GIOCATORE ==================== -->
+        <section id="vista-giocatore" style="display:none;">
+
+            <div class="barra-stato barra-giocatore">
+                <div class="codice-badge">
+                    <span class="codice-label">Partita <strong id="giocatore-codice">----</strong></span>
+                    <span class="cartelle-elenco" id="giocatore-elenco-cartelle"></span>
+                </div>
+
+                <div class="barra-azioni">
+                    <label class="pedina-picker">
+                        <span>Pedina:</span>
+                        <select id="select-pedina">
+                            <option value="fagiolo">Fagiolo</option>
+                            <option value="cece">Cece</option>
+                            <option value="mandarino">Mandarino</option>
+                            <option value="stella">Stella</option>
+                            <option value="rosso">Segno rosso</option>
+                        </select>
+                    </label>
+                    <button type="button" id="btn-pulisci-segni" class="btn btn-chiaro btn-sm">Pulisci segni</button>
+                    <button type="button" id="btn-cambia-cartelle" class="btn btn-oro btn-sm">Cambia cartelle</button>
+                    <button type="button" id="btn-home-giocatore" class="btn btn-ghost btn-sm">Cambia ruolo</button>
+                </div>
+            </div>
+
+            <p class="giocatore-hint">Tocca un numero per mettere o togliere il segnaposto. I tuoi segni vengono salvati automaticamente.</p>
+
+            <div id="contenitore-cartelle" class="contenitore-cartelle"></div>
+
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALE: ASSEGNA CARTELLE (BANCO) ==================== -->
+    <div id="modale-assegna" class="modale-overlay" role="dialog" aria-modal="true" aria-labelledby="titolo-assegna">
+        <div class="modale-box">
+            <div class="modale-header">
+                <h3 id="titolo-assegna">Assegna cartelle — Partita <span id="assegna-codice-lbl"></span></h3>
+                <button type="button" class="modale-chiudi" data-chiudi-modale="modale-assegna" aria-label="Chiudi">&times;</button>
+            </div>
+            <div class="modale-body">
+                <p class="modale-desc">
+                    Scegli quante cartelle dare al prossimo giocatore: puoi dettare il <strong>Codice</strong> e i <strong>numeri</strong>,
+                    oppure inviare direttamente il link pronto su WhatsApp.
+                </p>
+
+                <div class="assegna-controlli">
+                    <label for="assegna-quante">Quante cartelle:</label>
+                    <select id="assegna-quante">
+                        <option value="1">1 cartella</option>
+                        <option value="2" selected>2 cartelle</option>
+                        <option value="3">3 cartelle</option>
+                        <option value="4">4 cartelle</option>
+                        <option value="5">5 cartelle</option>
+                        <option value="6">6 cartelle (serie intera)</option>
+                    </select>
+                </div>
+
+                <div class="assegna-box-numeri">
+                    <span>Prossime cartelle libere:</span>
+                    <strong id="assegna-range">#1 – #2</strong>
+                </div>
+
+                <div class="assegna-link-wrap">
+                    <input type="text" id="assegna-link" readonly aria-label="Link per il giocatore">
+                </div>
+
+                <div class="assegna-bottoni">
+                    <a id="btn-assegna-wa" href="#" target="_blank" rel="noopener" class="btn btn-verde">Invia su WhatsApp</a>
+                    <button type="button" id="btn-assegna-copia" class="btn btn-oro">Copia link</button>
+                    <button type="button" id="btn-assegna-prossimo" class="btn btn-chiaro">Dettate a voce (avanti &#x2192;)</button>
+                </div>
+
+                <div class="assegna-footer">
+                    <button type="button" id="btn-assegna-reset" class="btn-link">Riparti dalla cartella #1</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE: VERIFICA CARTELLA (BANCO) ==================== -->
+    <div id="modale-verifica" class="modale-overlay" role="dialog" aria-modal="true" aria-labelledby="titolo-verifica">
+        <div class="modale-box modale-larga">
+            <div class="modale-header">
+                <h3 id="titolo-verifica">Verifica cartella — Partita <span id="verifica-codice-lbl"></span></h3>
+                <button type="button" class="modale-chiudi" data-chiudi-modale="modale-verifica" aria-label="Chiudi">&times;</button>
+            </div>
+            <div class="modale-body">
+                <div class="verifica-barra">
+                    <input type="number" id="verifica-input" min="1" max="96" placeholder="Numero cartella (es. 5)">
+                    <button type="button" id="btn-verifica-go" class="btn btn-rosso">Controlla</button>
+                </div>
+                <div id="verifica-risultato"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifiche -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Pie' di pagina comune del sito -->
+    <footer class="site-footer">
+        <div class="nav-links" data-comune></div>
+        <p class="copyright">&copy; 2026 Luciano Manenti</p>
+    </footer>
+
+    <script src="tombola.js?v=1.0"></script>
+</body>
+
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Christmas greeting card - lucianomanenti.com</title>
+	<meta name="robots" content="noindex, follow">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description" content="Make a Christmas card with your name and your own message, and send it to your friends.">
+
+	<style>
+		/* Una pagina con uno scopo solo: il suo stile sta qui, non in testo.css. */
+		body {
+			font-family: sans-serif;
+			margin: 0;
+			padding: 20px 16px 40px;
+			color: #333;
+			background: #f4efe6;
+		}
+		.pagina {
+			max-width: 1180px;
+			margin: 0 auto;
+		}
+		.top-bar {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 16px;
+		}
+		.lang-switch a {
+			margin-left: 6px;
+			padding: 5px 12px;
+			border-radius: 5px;
+			text-decoration: none;
+			font-size: 14px;
+			color: #2c3e50;
+			background: white;
+		}
+		.lang-switch a.active { background: #2c3e50; color: white; }
+		.back-btn {
+			display: inline-block;
+			padding: 6px 16px;
+			background: #e74c3c;
+			color: white;
+			text-decoration: none;
+			border-radius: 5px;
+			font-weight: bold;
+			font-size: 14px;
+		}
+		h1 {
+			color: #8e1b1b;
+			font-family: Georgia, 'Times New Roman', serif;
+			font-size: 30px;
+			margin: 0 0 6px;
+		}
+		.sotto {
+			margin: 0 0 20px;
+			color: #555;
+		}
+		.lavoro {
+			display: flex;
+			gap: 24px;
+			align-items: flex-start;
+		}
+		.modulo {
+			flex: 0 0 300px;
+			background: white;
+			padding: 20px;
+			border-radius: 8px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+		}
+		.modulo label {
+			display: block;
+			font-weight: bold;
+			margin: 14px 0 4px;
+			color: #2c3e50;
+		}
+		.modulo label:first-child { margin-top: 0; }
+		.modulo input, .modulo textarea {
+			width: 100%;
+			box-sizing: border-box;
+			padding: 8px 10px;
+			font-size: 16px;
+			border: 1px solid #ccc;
+			border-radius: 5px;
+			font-family: inherit;
+		}
+		.modulo textarea { height: 110px; resize: vertical; }
+		.sfondi { display: flex; gap: 18px; }
+		.modulo .sfondi label { display: inline; font-weight: normal; margin: 0; cursor: pointer; }
+		.modulo .sfondi input { width: auto; }
+		.conta { font-size: 12px; color: #888; text-align: right; }
+		.nota {
+			font-size: 13px;
+			color: #666;
+			margin: 6px 0 0;
+			line-height: 1.5;
+		}
+		.pulsanti {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			margin-top: 20px;
+		}
+		.pulsanti button {
+			padding: 12px;
+			font-size: 17px;
+			font-weight: bold;
+			border: none;
+			border-radius: 8px;
+			cursor: pointer;
+			color: white;
+			background: #27ae60;
+		}
+		.pulsanti button.secondo { background: #2c3e50; }
+		.pulsanti button:hover { filter: brightness(1.1); }
+		.pulsanti button:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+		.modulo input.manca { border-color: #c0392b; background: #fdf0ee; }
+		#esito {
+			min-height: 1.5em;
+			margin: 10px 0 0;
+			font-size: 14px;
+			color: #1e7e46;
+			font-weight: bold;
+		}
+		#esito.male { color: #c0392b; }
+		.anteprima { flex: 1 1 auto; min-width: 0; }
+		#biglietto {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 8px;
+			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+		}
+		.nav-links { margin-top: 30px; text-align: center; }
+		.copyright { text-align: center; font-size: 13px; color: #888; }
+
+		@media (max-width: 760px) {
+			.lavoro { flex-direction: column-reverse; }
+			.modulo { flex: none; width: 100%; box-sizing: border-box; }
+		}
+	</style>
+</head>
+
+<body>
+	<div class="pagina">
+		<div class="top-bar">
+			<a href="index-en.html" class="back-btn">&#x2190; Back to the games</a>
+			<div class="lang-switch">
+				<a href="auguri.html">Italiano</a>
+				<a href="auguri-en.html" class="active">English</a>
+			</div>
+		</div>
+
+		<h1>A Christmas card for your friends</h1>
+		<p class="sotto">Write your name, the name of the person you are sending it to and, if you like, your own
+			message. Then download the image or copy it, and send it however you like: by email, on WhatsApp, anywhere.</p>
+
+		<div class="lavoro">
+			<div class="modulo">
+				<label for="mitt">Your name (required)</label>
+				<input id="mitt" maxlength="30" autocomplete="given-name" placeholder="for example Emma" value="Emma">
+
+				<label for="dest">Who it is for</label>
+				<input id="dest" maxlength="30" autocomplete="off" placeholder="for example James" value="James">
+
+				<label for="msg">Your message (change it as you like)</label>
+				<textarea id="msg" maxlength="220" placeholder="Write whatever you like">Wishing you a Merry Christmas and a Happy New Year!</textarea>
+				<div class="conta"><span id="conta">0</span>/220</div>
+				<p class="nota">On the card your message is signed with your name, so the person who gets it knows
+					you wrote it. What you write stays in your browser: it never reaches me.</p>
+
+				<label>Background</label>
+				<div class="sfondi">
+					<label><input type="radio" name="sfondo" value="chiaro" checked> Light</label>
+					<label><input type="radio" name="sfondo" value="scuro"> Dark</label>
+				</div>
+
+				<div class="pulsanti">
+					<button id="bScarica">Download the image</button>
+					<button id="bCopia" class="secondo">Copy the image</button>
+				</div>
+				<p id="esito"></p>
+			</div>
+
+			<div class="anteprima">
+				<canvas id="biglietto" width="1232" height="864" aria-label="The Christmas card"></canvas>
+			</div>
+		</div>
+
+		<div class="nav-links" data-comune></div>
+		<p class="copyright">© 2026 Luciano Manenti</p>
+	</div>
+
+	<script>
+		// ═══ IL BIGLIETTO ══════════════════════════════════════════════════
+		// Sotto c'e' un'illustrazione (images/auguri/), sopra si scrivono i
+		// testi: cosi' l'immagine che si scarica o si copia e' esattamente
+		// quella che si vede. L'illustrazione lascia libere due zone apposta:
+		// il lato destro per gli auguri e la fascia scura in basso a destra
+		// per l'invito, che e' l'unica parte scritta da me.
+
+		var W = 1232, H = 864;
+		var SERIF = "Georgia, 'Times New Roman', serif";
+		var cv = document.getElementById('biglietto');
+		var ctx = cv.getContext('2d');
+
+		function $(id) { return document.getElementById(id); }
+
+		// I due sfondi, coi colori dei testi che ci stanno sopra.
+		var TEMI = {
+			chiaro: {
+				file: 'images/auguri/natale-chiaro.jpg',
+				per: '#7a0d12', auguri: '#8b0f14', da: '#7a0d12',
+				alone: 'rgba(255,248,230,0.95)',
+				riquadro: 'rgba(255,250,240,0.82)', bordo: 'rgba(139,15,20,0.45)',
+				firma: '#8b0f14', testo: '#3a1d0e'
+			},
+			scuro: {
+				file: 'images/auguri/natale-scuro.jpg',
+				per: '#ffd34d', auguri: '#fff6e0', da: '#ffd34d',
+				alone: 'rgba(0,0,0,0.6)',
+				riquadro: 'rgba(0,0,0,0.28)', bordo: 'rgba(255,211,77,0.55)',
+				firma: '#ffd34d', testo: '#fff6e0'
+			}
+		};
+		var immagini = {};
+		function tema() {
+			var r = document.querySelector('input[name="sfondo"]:checked');
+			return r ? r.value : 'chiaro';
+		}
+
+		function rettangolo(x, y, w, h, r) {
+			ctx.beginPath();
+			ctx.moveTo(x + r, y);
+			ctx.lineTo(x + w - r, y);
+			ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+			ctx.lineTo(x + w, y + h - r);
+			ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+			ctx.lineTo(x + r, y + h);
+			ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+			ctx.lineTo(x, y + r);
+			ctx.quadraticCurveTo(x, y, x + r, y);
+			ctx.closePath();
+		}
+
+		// ── i testi ───────────────────────────────────────────────────────
+
+		// Va a capo per stare in "larghezza"; spezza anche le parole troppo
+		// lunghe, che altrimenti uscirebbero dal biglietto.
+		function righe(testo, larghezza) {
+			var fuori = [];
+			testo.split(/\n/).forEach(function (par) {
+				var parole = par.split(/\s+/).filter(Boolean), riga = '';
+				if (!parole.length) { fuori.push(''); return; }
+				parole.forEach(function (p) {
+					while (ctx.measureText(p).width > larghezza) {
+						var n = p.length;
+						while (n > 1 && ctx.measureText(p.slice(0, n)).width > larghezza) n--;
+						if (riga) { fuori.push(riga); riga = ''; }
+						fuori.push(p.slice(0, n));
+						p = p.slice(n);
+					}
+					var prova = riga ? riga + ' ' + p : p;
+					if (ctx.measureText(prova).width > larghezza && riga) { fuori.push(riga); riga = p; }
+					else riga = prova;
+				});
+				if (riga) fuori.push(riga);
+			});
+			return fuori;
+		}
+
+		// Una riga sola che deve stare in "larghezza": rimpicciolisce il font.
+		function rigaSola(testo, x, y, larghezza, corpo, stile, famiglia) {
+			do { ctx.font = stile + ' ' + corpo + 'px ' + (famiglia || SERIF); corpo -= 2; }
+			while (ctx.measureText(testo).width > larghezza && corpo > 14);
+			ctx.fillText(testo, x, y);
+		}
+
+		// Una scritta con l'alone, che si legga anche sulle luci dello sfondo.
+		function conAlone(t, disegno) {
+			ctx.save();
+			ctx.shadowColor = t.alone;
+			ctx.shadowBlur = 14;
+			disegno();
+			ctx.shadowBlur = 6;
+			disegno();
+			ctx.restore();
+		}
+
+		function auguri(t, mitt, dest, msg) {
+			var X0 = 660, X1 = 1196, CX = (X0 + X1) / 2, LARGO = X1 - X0;
+			var ALTO = 30, BASSO = 712;
+			// I pezzi, dall'alto: si misurano prima, poi si centrano.
+			var pezzi = [];
+			if (dest) pezzi.push({ h: 70, tipo: 'per' });
+			pezzi.push({ h: 120, tipo: 'auguri' });
+			var box = null;
+			if (msg) {
+				var corpo = 34, linee, passo;
+				for (; corpo >= 18; corpo -= 2) {
+					ctx.font = 'italic ' + corpo + 'px ' + SERIF;
+					linee = righe(msg, LARGO - 60);
+					passo = Math.round(corpo * 1.3);
+					if (linee.length * passo <= 310) break;
+				}
+				box = { corpo: corpo, linee: linee, passo: passo };
+				pezzi.push({ h: 20 + linee.length * passo + 34, tipo: 'messaggio' });
+			}
+			if (mitt) pezzi.push({ h: 70, tipo: 'da' });
+			var tot = pezzi.reduce(function (s, p) { return s + p.h; }, 0) + (pezzi.length - 1) * 16;
+			var y = ALTO + Math.max(0, (BASSO - ALTO - tot) / 2);
+
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			pezzi.forEach(function (p) {
+				var ym = y + p.h / 2;
+				if (p.tipo === 'per') {
+					ctx.fillStyle = t.per;
+					conAlone(t, function () { rigaSola('For ' + dest, CX, ym, LARGO, 56, 'italic'); });
+				} else if (p.tipo === 'auguri') {
+					ctx.fillStyle = t.auguri;
+					conAlone(t, function () { rigaSola('Merry Christmas!', CX, ym, LARGO, 108, 'bold'); });
+				} else if (p.tipo === 'messaggio') {
+					ctx.fillStyle = t.riquadro;
+					rettangolo(X0, y, LARGO, p.h, 14); ctx.fill();
+					ctx.strokeStyle = t.bordo; ctx.lineWidth = 2; ctx.stroke();
+					var yy = y + 18;
+					ctx.fillStyle = t.testo;
+					ctx.font = 'italic ' + box.corpo + 'px ' + SERIF;
+					box.linee.forEach(function (l, i) {
+						ctx.fillText(l, CX, yy + 8 + box.passo * i + box.passo / 2);
+					});
+				} else if (p.tipo === 'da') {
+					ctx.fillStyle = t.da;
+					conAlone(t, function () { rigaSola('from ' + mitt, CX, ym, LARGO, 52, 'italic'); });
+				}
+				y += p.h + 16;
+			});
+		}
+
+		// L'invito, scritto da me, nella fascia scura che l'illustrazione
+		// lascia in basso a destra: per forma e posto non si confonde col
+		// messaggio di chi manda il biglietto.
+		function invito(mitt) {
+			var X0 = 700, X1 = 1212, CX = (X0 + X1) / 2;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillStyle = '#fff';
+			rigaSola((mitt ? 'A gift from ' + mitt + ':' : 'A gift for you:') + ' Luciano\'s games.',
+				CX, 752, X1 - X0, 22, 'bold', 'sans-serif');
+			ctx.fillStyle = '#f0ead8';
+			rigaSola('Burraco, Rummy, Solitaire, Chess, Mahjong and many more,',
+				CX, 778, X1 - X0, 18, '', 'sans-serif');
+			rigaSola('free to play in your browser, with nothing to install,',
+				CX, 799, X1 - X0, 18, '', 'sans-serif');
+			rigaSola('no sign-up and no ads.',
+				CX, 820, X1 - X0, 18, '', 'sans-serif');
+			// "Li trovi su:" in chiaro, l'indirizzo in oro, centrati insieme.
+			var su = 'Find them at: ', sito = 'lucianomanenti.com';
+			ctx.font = '20px sans-serif';
+			var l1 = ctx.measureText(su).width;
+			ctx.font = 'bold 24px sans-serif';
+			var l2 = ctx.measureText(sito).width;
+			var x = CX - (l1 + l2) / 2;
+			ctx.textAlign = 'left';
+			ctx.fillStyle = '#f0ead8';
+			ctx.font = '20px sans-serif';
+			ctx.fillText(su, x, 846);
+			ctx.fillStyle = '#ffd34d';
+			ctx.font = 'bold 24px sans-serif';
+			ctx.fillText(sito, x + l1, 846);
+			ctx.textAlign = 'center';
+		}
+
+		function pulito(id) {
+			return $(id).value.replace(/\s+$/g, '').replace(/^\s+/, '');
+		}
+
+		function disegna() {
+			var mitt = pulito('mitt'), dest = pulito('dest');
+			var msg = $('msg').value.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+			$('conta').textContent = $('msg').value.length;
+			var nome = tema(), t = TEMI[nome], im = immagini[nome];
+			if (im && im.complete && im.naturalWidth) {
+				ctx.drawImage(im, 0, 0, W, H);
+			} else {
+				// Lo sfondo non e' ancora arrivato: si ridisegna quando arriva.
+				ctx.fillStyle = nome === 'chiaro' ? '#c9a46a' : '#3a1414';
+				ctx.fillRect(0, 0, W, H);
+			}
+			auguri(t, mitt, dest, msg);
+			invito(mitt);
+			// Il nome di chi manda e' obbligatorio: senza, il messaggio
+			// sembrerebbe scritto da me.
+			$('bScarica').disabled = $('bCopia').disabled = !mitt;
+			$('mitt').classList.toggle('manca', !mitt);
+			if (!mitt) esito('Write your name: whoever gets the card should know it comes from you.', true);
+		}
+
+		Object.keys(TEMI).forEach(function (k) {
+			var im = new Image();
+			im.onload = disegna;
+			im.src = TEMI[k].file;
+			immagini[k] = im;
+		});
+
+		// ── scaricare e copiare ───────────────────────────────────────────
+
+		function esito(testo, male) {
+			var e = $('esito');
+			e.textContent = testo;
+			e.className = male ? 'male' : '';
+		}
+
+		// Si scarica in JPEG (un decimo del PNG); si copia in PNG perche' gli
+		// appunti dei browser accettano solo quello.
+		function immagine(tipo) {
+			return new Promise(function (ok, ko) {
+				cv.toBlob(function (b) { b ? ok(b) : ko(new Error('immagine non creata')); },
+					tipo || 'image/png', 0.9);
+			});
+		}
+
+		// Evento GA a biglietto scaricato o copiato. Niente nomi ne' testo:
+		// solo lo sfondo e se il messaggio e' stato cambiato. gtag() la
+		// definisce sempre site.js; in dev_mode non parte niente.
+		function evento(nome) {
+			try {
+				var sfondo = document.querySelector('input[name="sfondo"]:checked');
+				window.gtag('event', nome, {
+					background: sfondo ? sfondo.value : '',
+					custom_message: $('msg').value !== $('msg').defaultValue
+				});
+			} catch (e) { }
+		}
+
+		$('bScarica').onclick = function () {
+			immagine('image/jpeg').then(function (b) {
+				var a = document.createElement('a');
+				var dest = pulito('dest').replace(/[^\wÀ-ɏ-]+/g, '-').replace(/^-+|-+$/g, '');
+				a.href = URL.createObjectURL(b);
+				a.download = 'christmas-card' + (dest ? '-for-' + dest : '') + '.jpg';
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+				evento('card_download');
+				esito('Downloaded: you will find it in your Downloads folder.');
+			}).catch(function (e) { esito('Did not work: ' + e.message, true); });
+		};
+
+		$('bCopia').onclick = function () {
+			if (!navigator.clipboard || !window.ClipboardItem) {
+				esito('This browser cannot copy images: use "Download the image".', true);
+				return;
+			}
+			// La promessa dentro ClipboardItem, non il blob gia' pronto: Safari
+			// vuole che la copia parta subito, dentro il clic.
+			navigator.clipboard.write([new ClipboardItem({ 'image/png': immagine() })]).then(function () {
+				evento('card_copy');
+				esito('Copied! Paste it with Ctrl+V into your email or chat.');
+			}).catch(function () {
+				esito('Could not copy it: use "Download the image".', true);
+			});
+		};
+
+		['mitt', 'dest', 'msg'].forEach(function (id) {
+			$(id).addEventListener('input', function () { esito(''); disegna(); });
+		});
+		document.querySelectorAll('input[name="sfondo"]').forEach(function (r) {
+			r.addEventListener('change', function () { esito(''); disegna(); });
+		});
+		disegna();
+	</script>
+</body>
+
+</html>

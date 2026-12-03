@@ -428,7 +428,7 @@ body {
 /* Pulsante Info moderno e rettangolare */
 .info-btn {
 	position: absolute;
-	bottom: 26px;
+	bottom: 42px;
 	left: 48px;
 	z-index: 1000;
 	display: flex;
@@ -506,7 +506,7 @@ body {
 /* Menu Musica con pulsanti caldi color legno/ambra.
    Posizionato a top: 527px, subito dopo la 7a riga di Altri Giochi. Dove sopra
    c'e' un pulsante largo in piu' (vedi .game-btn.larga) la colonna arriva una
-   riga piu' in basso, e allora al contenitore si aggiunge la classe giu. */
+   riga piu' in basso: con le due righe in piu' di oggi (nove in tutto) al contenitore si aggiunge la classe giu. */
 .music-menu-container {
 	position: absolute;
 	top: 527px;
@@ -519,7 +519,7 @@ body {
 }
 
 .music-menu-container.giu {
-	top: 572px;
+	top: 617px;
 }
 
 .music-menu-container .menu-title-music {
@@ -562,7 +562,7 @@ body {
 	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* Pulsante Offerte Amazon, in basso a destra.
+/* Pulsante Offerte Amazon, in basso a sinistra, di fianco a Info.
    Volutamente piccolo e defilato: non e' un contenuto del sito, serve solo a
    tenere un link Amazon raggiungibile in home per eventuali verifiche del
    programma di affiliazione. A pubblicita' accesa deve restare VISIBILE:
@@ -575,8 +575,8 @@ body {
 
 .amazon-btn {
 	position: absolute;
-	bottom: 8px;
-	right: 12px;
+	bottom: 30px;
+	left: 184px;
 	z-index: 1000;
 	display: flex;
 	align-items: center;
