@@ -25,8 +25,18 @@
         newGameConfirm: isEn ? 'Do you want to start a new game?' : 'Vuoi iniziare una nuova partita?',
         unsolvableWarning: isEn ? '⚠️ Warning: the board is no longer solvable! Use Undo or Shuffle.' : '⚠️ Attenzione: il gioco non è più risolvibile! Usa Annulla o Rimescola.',
         flowerBadge: isEn ? 'FLOWER' : 'FIORE',
-        seasonBadge: isEn ? 'SEASON' : 'STAGIONE'
+        seasonBadge: isEn ? 'SEASON' : 'STAGIONE',
+        treasureBadge: isEn ? 'GEM' : 'GEMMA'
     };
+
+    // Tema grafico delle tessere ('classic' | 'medieval')
+    let activeTheme = 'classic';
+    try {
+        const savedTheme = localStorage.getItem('mahjong_tile_theme');
+        if (savedTheme === 'medieval' || savedTheme === 'classic') {
+            activeTheme = savedTheme;
+        }
+    } catch (e) { }
 
     // === DEFINIZIONE TESSERE & SEMI (144 Tessere in totale) ===
     // 3 Semi Numerici (1-9 x 4 cad.) = 108
@@ -141,6 +151,9 @@
     const CHINESE_SEASONS = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
 
     function generateTileSVG(tile) {
+        if (activeTheme === 'medieval') {
+            return generateMedievalTileSVG(tile);
+        }
         const { type, value } = tile;
         let innerContent = '';
         let cornerLabel = '';
@@ -324,6 +337,443 @@
         }
         return '';
     }
+
+    // === GENERATORE GRAFICO SVG: TEMA MEDIEVALE (Araldica, Vetrate, Armi, Gotico) ===
+    function generateMedievalTileSVG(tile) {
+        const { type, value } = tile;
+        let innerContent = '';
+
+        if (type === 'pin') {
+            // 9 Scudi Araldici Unici (ognuno con colore e stemma completamente diverso)
+            innerContent = renderMedievalShieldSVG(value);
+        } else if (type === 'sou') {
+            // 9 Vetrate Gotiche Colorate
+            innerContent = renderMedievalWindowSVG(value);
+        } else if (type === 'man') {
+            // 9 Armi Medievali Distinte
+            innerContent = renderMedievalWeaponSVG(value);
+        } else if (type === 'wind') {
+            // 4 Lettere Gotiche (E, S, W, N)
+            const letter = value.charAt(0).toUpperCase();
+            innerContent = `
+                <text x="22" y="39" font-family="'Old English Text MT', 'UnifrakturMaguntia', 'Palatino Linotype', Georgia, serif"
+                      font-size="36" font-weight="900" fill="#8e1116" stroke="#3b0507" stroke-width="0.7"
+                      text-anchor="middle">${letter}</text>
+                <path d="M 10 44 Q 22 47 34 44" stroke="#b8860b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                <circle cx="22" cy="46.5" r="1.3" fill="#b8860b"/>
+            `;
+        } else if (type === 'dragon') {
+            // 3 Figure degli Scacchi Medievali (Cavallo Nero, Torre Blu, Alfiere Viola)
+            if (value === 'red') {
+                // Cavallo Nero (Cavaliere)
+                innerContent = `
+                    <path d="M 11 45 L 33 45 L 31 40 L 13 40 Z" fill="#1a1a1a" stroke="#000" stroke-width="1"/>
+                    <path d="M 14 40 C 13 33 16 28 19 25 C 15 26 11 26 9 23 C 8 21 10 18 13 15 L 15 10 L 19 13 C 23 11 29 14 31 21 C 33 27 32 34 30 40 Z"
+                          fill="#1c1c1c" stroke="#000000" stroke-width="1.2" stroke-linejoin="round"/>
+                    <circle cx="16.5" cy="18" r="1.4" fill="#ffd700"/>
+                    <path d="M 22 14 C 26 17 28 24 27 34" stroke="#555" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                    <rect x="12" y="40" width="20" height="2" fill="#d4a017"/>
+                `;
+            } else if (value === 'green') {
+                // Torre Merlata Blu
+                innerContent = `
+                    <path d="M 10 16 L 10 9 L 15.5 9 L 15.5 13 L 19.5 13 L 19.5 9 L 24.5 9 L 24.5 13 L 28.5 13 L 28.5 9 L 34 9 L 34 16 Z"
+                          fill="#1d4ed8" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+                    <rect x="12" y="16" width="20" height="24" fill="#2563eb" stroke="#0f172a" stroke-width="1.3"/>
+                    <!-- Mattoni chiari -->
+                    <line x1="12" y1="22" x2="32" y2="22" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="12" y1="28" x2="32" y2="28" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="12" y1="34" x2="32" y2="34" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="22" y1="16" x2="22" y2="22" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="17" y1="22" x2="17" y2="28" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="27" y1="22" x2="27" y2="28" stroke="#bfdbfe" stroke-width="1"/>
+                    <line x1="22" y1="28" x2="22" y2="34" stroke="#bfdbfe" stroke-width="1"/>
+                    <path d="M 9 45 L 35 45 L 33 40 L 11 40 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.3"/>
+                `;
+            } else {
+                // Alfiere / Mitra Viola
+                innerContent = `
+                    <circle cx="22" cy="9.5" r="2.6" fill="#ffd700" stroke="#4c1d95" stroke-width="1"/>
+                    <path d="M 22 12 C 14 17 12 25 14 33 L 30 33 C 32 25 30 17 22 12 Z"
+                          fill="#7e22ce" stroke="#3b0764" stroke-width="1.4"/>
+                    <!-- Croce dorata sulla mitra -->
+                    <rect x="20.6" y="17" width="2.8" height="11" rx="0.6" fill="#ffd700"/>
+                    <rect x="17" y="20.5" width="10" height="2.6" rx="0.6" fill="#ffd700"/>
+                    <!-- Colletto e base -->
+                    <rect x="13" y="33" width="18" height="3.5" rx="1.2" fill="#d4a017" stroke="#3b0764" stroke-width="1"/>
+                    <path d="M 10 45 L 34 45 L 30 36.5 L 14 36.5 Z" fill="#6b21a8" stroke="#3b0764" stroke-width="1.3"/>
+                `;
+            }
+        } else if (type === 'flower') {
+            // 4 Gemme Reali Incastonate (Tutte abbinabili tra loro)
+            const gems = {
+                plum: { fill: '#e11d48', hi: '#fda4af', stroke: '#881337' },        // Rubino
+                orchid: { fill: '#16a34a', hi: '#86efac', stroke: '#14532d' },      // Smeraldo
+                chrysanthemum: { fill: '#2563eb', hi: '#93c5fd', stroke: '#1e3a8a' }, // Zaffiro
+                bamboo: { fill: '#f8fafc', hi: '#ffffff', stroke: '#475569' }        // Diamante
+            };
+            const g = gems[value] || gems.plum;
+            innerContent = `
+                <!-- Cornice gotica viola e oro -->
+                <rect x="6" y="6" width="32" height="32" rx="4" fill="#581c87" stroke="#d4a017" stroke-width="1.8"/>
+                <rect x="9.5" y="9.5" width="25" height="25" rx="2.5" fill="#faf5ff" stroke="#a855f7" stroke-width="1"/>
+                <!-- Gemma sfaccettata centrale -->
+                <polygon points="22,12 31,22 22,32 13,22" fill="${g.fill}" stroke="${g.stroke}" stroke-width="1.4"/>
+                <polygon points="22,15.5 27.5,22 22,28.5 16.5,22" fill="${g.hi}" opacity="0.55"/>
+                <circle cx="19.5" cy="19" r="1.4" fill="#ffffff"/>
+                <rect x="4" y="40.5" width="36" height="10" rx="3" fill="#f3e8ff" stroke="#7e22ce" stroke-width="0.9"/>
+                <text x="22" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="7" font-weight="900"
+                      fill="#6b21a8" text-anchor="middle" letter-spacing="0.5">${TXT.treasureBadge}</text>
+            `;
+        } else if (type === 'season') {
+            // 4 Stagioni (Tutte abbinabili tra loro)
+            let art = '';
+            if (value === 'spring') {
+                art = `
+                    <line x1="22" y1="26" x2="22" y2="38" stroke="#2e7d32" stroke-width="2.2"/>
+                    <path d="M 22 33 Q 28 30 29 34 Q 25 36 22 34 Z" fill="#43a047"/>
+                    <circle cx="22" cy="13.5" r="4.5" fill="#f06292"/>
+                    <circle cx="16" cy="19.5" r="4.5" fill="#f06292"/>
+                    <circle cx="28" cy="19.5" r="4.5" fill="#f06292"/>
+                    <circle cx="18" cy="25.5" r="4.5" fill="#f06292"/>
+                    <circle cx="26" cy="25.5" r="4.5" fill="#f06292"/>
+                    <circle cx="22" cy="20.5" r="4" fill="#ffd54f" stroke="#f57f17" stroke-width="0.8"/>
+                `;
+            } else if (value === 'summer') {
+                art = `
+                    <g stroke="#f57c00" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="22" y1="8.5" x2="22" y2="13.5"/>
+                        <line x1="22" y1="33.5" x2="22" y2="38.5"/>
+                        <line x1="7" y1="23.5" x2="12" y2="23.5"/>
+                        <line x1="32" y1="23.5" x2="37" y2="23.5"/>
+                        <line x1="11.5" y1="13" x2="15" y2="16.5"/>
+                        <line x1="29" y1="30.5" x2="32.5" y2="34"/>
+                        <line x1="32.5" y1="13" x2="29" y2="16.5"/>
+                        <line x1="15" y1="30.5" x2="11.5" y2="34"/>
+                    </g>
+                    <circle cx="22" cy="23.5" r="8" fill="#ffca28" stroke="#ef6c00" stroke-width="1.6"/>
+                `;
+            } else if (value === 'autumn') {
+                art = `
+                    <path d="M 22 9.5 C 31 14.5 34 24.5 22 33.5 C 10 24.5 13 14.5 22 9.5 Z"
+                          fill="#ef6c00" stroke="#bf360c" stroke-width="1.4"/>
+                    <line x1="22" y1="12.5" x2="22" y2="37.5" stroke="#5d4037" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="22" y1="19.5" x2="27" y2="16.5" stroke="#ffcc80" stroke-width="1.2"/>
+                    <line x1="22" y1="24.5" x2="17" y2="21.5" stroke="#ffcc80" stroke-width="1.2"/>
+                    <line x1="22" y1="28.5" x2="27" y2="25.5" stroke="#ffcc80" stroke-width="1.2"/>
+                `;
+            } else {
+                art = `
+                    <g stroke="#0288d1" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="22" y1="9.5" x2="22" y2="37.5"/>
+                        <line x1="9" y1="23.5" x2="35" y2="23.5"/>
+                        <line x1="12.5" y1="14" x2="31.5" y2="33"/>
+                        <line x1="31.5" y1="14" x2="12.5" y2="33"/>
+                    </g>
+                    <circle cx="22" cy="23.5" r="3.5" fill="#e1f5fe" stroke="#0277bd" stroke-width="1.4"/>
+                `;
+            }
+            innerContent = `
+                ${art}
+                <rect x="4" y="40.5" width="36" height="10" rx="3" fill="#fff3e0" stroke="#e65100" stroke-width="0.9"/>
+                <text x="22" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="6.5" font-weight="900"
+                      fill="#d84315" text-anchor="middle" letter-spacing="0.4">${TXT.seasonBadge}</text>
+            `;
+        }
+
+        return `
+            <div class="tile-face tile-face-medieval">
+                <svg class="tile-svg" viewBox="0 0 44 54">
+                    ${innerContent}
+                </svg>
+            </div>
+        `;
+    }
+
+    // 9 Scudi Araldici Unici (Seme 1 - Pin)
+    let medievalClipUid = 0;
+    function renderMedievalShieldSVG(val) {
+        const S_PATH = 'M 7 8 L 37 8 L 37 26 C 37 37 30 44 22 48 C 14 44 7 37 7 26 Z';
+        const clipId = `sh_clip_${val}_${++medievalClipUid}`;
+        let content = '';
+
+        if (val === 1) {
+            // Cremisi con banda diagonale bianca
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#a61c1c"/>
+                <polygon points="39,10 39,19 9,46 5,40" fill="#ffffff"/>
+                <circle cx="14" cy="15" r="2.2" fill="#ffd700"/>
+            `;
+        } else if (val === 2) {
+            // Blu notte con sole d'oro raggiante
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#172554"/>
+                <g stroke="#facc15" stroke-width="1.8" stroke-linecap="round">
+                    <line x1="22" y1="14" x2="22" y2="38"/>
+                    <line x1="10" y1="26" x2="34" y2="26"/>
+                    <line x1="13.5" y1="17.5" x2="30.5" y2="34.5"/>
+                    <line x1="30.5" y1="17.5" x2="13.5" y2="34.5"/>
+                </g>
+                <circle cx="22" cy="26" r="6.5" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+            `;
+        } else if (val === 3) {
+            // Verde smeraldo con pergamo/Y bianca
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#15803d"/>
+                <polygon points="6,8 13,8 22,23 31,8 38,8 25,27 25,49 19,49 19,27" fill="#ffffff"/>
+                <circle cx="22" cy="14" r="2.3" fill="#ffd700"/>
+            `;
+        } else if (val === 4) {
+            // Inquartato Oro e Blu Reale
+            content = `
+                <rect x="5" y="6" width="17" height="20" fill="#facc15"/>
+                <rect x="22" y="6" width="17" height="20" fill="#1d4ed8"/>
+                <rect x="5" y="26" width="17" height="24" fill="#1d4ed8"/>
+                <rect x="22" y="26" width="17" height="24" fill="#facc15"/>
+                <line x1="22" y1="8" x2="22" y2="48" stroke="#1e293b" stroke-width="0.9"/>
+                <line x1="7" y1="26" x2="37" y2="26" stroke="#1e293b" stroke-width="0.9"/>
+                <circle cx="29.5" cy="16" r="2.2" fill="#ffffff"/>
+                <circle cx="14.5" cy="35" r="2.2" fill="#ffffff"/>
+            `;
+        } else if (val === 5) {
+            // Nero con Leone Rampante Rosso
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#18181b"/>
+                <path d="M 15 39 C 16 33 17 29 19 26 L 14 23 L 16 19 L 20 21 C 19 17 20 13 24 13 C 27 13 29 15 28 18 L 25 19 C 28 21 30 25 29 29 L 25 28 C 26 32 28 36 29 40 L 24 40 L 22 33 L 19 40 Z"
+                      fill="#ef4444" stroke="#fca5a5" stroke-width="0.6" stroke-linejoin="round"/>
+                <circle cx="24" cy="15.5" r="1" fill="#ffd700"/>
+            `;
+        } else if (val === 6) {
+            // Viola con Croce di Sant'Andrea (X) d'Oro
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#6b21a8"/>
+                <line x1="7" y1="9" x2="37" y2="45" stroke="#facc15" stroke-width="6.5"/>
+                <line x1="37" y1="9" x2="7" y2="45" stroke="#facc15" stroke-width="6.5"/>
+                <circle cx="22" cy="27" r="3" fill="#dc2626" stroke="#facc15" stroke-width="1"/>
+            `;
+        } else if (val === 7) {
+            // Bianco/Avorio con Croce Rossa Templare e lato dorato
+            content = `
+                <rect x="5" y="6" width="17" height="44" fill="#ffffff"/>
+                <rect x="22" y="6" width="17" height="44" fill="#d6c598"/>
+                <rect x="19" y="8" width="6" height="40" fill="#dc2626"/>
+                <rect x="7" y="22" width="30" height="6" fill="#dc2626"/>
+            `;
+        } else if (val === 8) {
+            // Viola/Indaco con Croce Latina Bianca piena
+            content = `
+                <rect x="5" y="6" width="34" height="44" fill="#4f46e5"/>
+                <rect x="18.5" y="10" width="7" height="36" fill="#ffffff"/>
+                <rect x="10" y="19" width="24" height="6.5" fill="#ffffff"/>
+            `;
+        } else {
+            // Capo Rosso + Blu con Scaglione Bianco
+            content = `
+                <rect x="5" y="6" width="34" height="12" fill="#b91c1c"/>
+                <rect x="5" y="18" width="34" height="32" fill="#1d4ed8"/>
+                <polygon points="7,39 22,23 37,39 37,46 22,31 7,46" fill="#ffffff"/>
+                <circle cx="14" cy="13" r="1.8" fill="#ffd700"/>
+                <circle cx="22" cy="13" r="1.8" fill="#ffd700"/>
+                <circle cx="30" cy="13" r="1.8" fill="#ffd700"/>
+            `;
+        }
+
+        return `
+            <defs><clipPath id="${clipId}"><path d="${S_PATH}"/></clipPath></defs>
+            <g clip-path="url(#${clipId})">${content}</g>
+            <path d="${S_PATH}" fill="none" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        `;
+    }
+
+    // 9 Vetrate Gotiche Colorate (Seme 2 - Sou)
+    function renderMedievalWindowSVG(val) {
+        const palettes = {
+            1: { main: '#ef4444', dark: '#991b1b', accent: '#fde047' }, // Rosso Rubino
+            2: { main: '#2563eb', dark: '#1e3a8a', accent: '#93c5fd' }, // Blu Zaffiro
+            3: { main: '#22c55e', dark: '#166534', accent: '#bbf7d0' }, // Verde Smeraldo
+            4: { main: '#facc15', dark: '#a16207', accent: '#fef08a' }, // Giallo Oro
+            5: { main: '#7e22ce', dark: '#3b0764', accent: '#facc15' }, // Viola Ametista
+            6: { main: '#f97316', dark: '#9a3412', accent: '#fed7aa' }, // Arancio Fuoco
+            7: { main: '#06b6d4', dark: '#155e75', accent: '#e0f2fe' }, // Ciano Ghiaccio
+            8: { main: '#ec4899', dark: '#9d174d', accent: '#fbcfe8' }, // Rosa Magenta
+            9: { main: '#f8fafc', dark: '#94a3b8', accent: '#ef4444' }  // Cristallo Bianco
+        };
+        const p = palettes[val] || palettes[1];
+        const arch = 'M 8 47 L 8 24 C 8 15 15 9 22 6 C 29 9 36 15 36 24 L 36 47 Z';
+        return `
+            <!-- Sfondo vetrata -->
+            <path d="${arch}" fill="${p.main}" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Pannelli inferiori leggermente più scuri per profondità -->
+            <rect x="9.2" y="34" width="25.6" height="12" fill="${p.dark}" opacity="0.35"/>
+            <!-- Rosone superiore -->
+            <circle cx="22" cy="17.5" r="5" fill="${p.accent}" stroke="#111827" stroke-width="1.3"/>
+            <circle cx="22" cy="17.5" r="1.8" fill="${p.dark}"/>
+            <!-- Piombatura gotica (traliccio) -->
+            <line x1="22" y1="22.5" x2="22" y2="47" stroke="#111827" stroke-width="1.7"/>
+            <line x1="8" y1="26" x2="36" y2="26" stroke="#111827" stroke-width="1.5"/>
+            <line x1="8" y1="36.5" x2="36" y2="36.5" stroke="#111827" stroke-width="1.5"/>
+            <!-- Dettagli vetri colorati nei riquadri -->
+            <circle cx="15" cy="31.2" r="2.2" fill="${p.accent}" stroke="#111827" stroke-width="0.9"/>
+            <circle cx="29" cy="31.2" r="2.2" fill="${p.accent}" stroke="#111827" stroke-width="0.9"/>
+            <circle cx="15" cy="41.8" r="2.2" fill="${p.accent}" stroke="#111827" stroke-width="0.9"/>
+            <circle cx="29" cy="41.8" r="2.2" fill="${p.accent}" stroke="#111827" stroke-width="0.9"/>
+            <!-- Contorno esterno nitido -->
+            <path d="${arch}" fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+        `;
+    }
+
+    // 9 Armi Medievali Distinte (Seme 3 - Man)
+    function renderMedievalWeaponSVG(val) {
+        if (val === 1) {
+            // Spade Incrociate
+            return `
+                <g stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round">
+                    <!-- Spada 1 -->
+                    <path d="M 9 9 L 15 11 L 34 36 L 30 39 L 11 14 Z" fill="#cbd5e1"/>
+                    <line x1="27" y1="41" x2="37" y2="33" stroke="#ca8a04" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="32" y1="37" x2="37" y2="44" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Spada 2 -->
+                    <path d="M 35 9 L 29 11 L 10 36 L 14 39 L 33 14 Z" fill="#e2e8f0"/>
+                    <line x1="17" y1="41" x2="7" y2="33" stroke="#eab308" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="12" y1="37" x2="7" y2="44" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                </g>
+            `;
+        }
+        if (val === 2) {
+            // Asce da Battaglia Incrociate
+            return `
+                <line x1="11" y1="11" x2="33" y2="45" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="33" y1="11" x2="11" y2="45" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Lama sinistra -->
+                <path d="M 14 14 C 7 15 5 22 9 27 L 18 21 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+                <!-- Lama destra -->
+                <path d="M 30 14 C 37 15 39 22 35 27 L 26 21 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="22" cy="28" r="2.2" fill="#eab308" stroke="#0f172a" stroke-width="0.8"/>
+            `;
+        }
+        if (val === 3) {
+            // Arco e Freccia
+            return `
+                <!-- Corda -->
+                <line x1="14" y1="8" x2="14" y2="46" stroke="#475569" stroke-width="1.2"/>
+                <!-- Arco in legno -->
+                <path d="M 14 8 C 33 13 33 41 14 46" fill="none" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/>
+                <!-- Freccia incoccata -->
+                <line x1="8" y1="27" x2="35" y2="27" stroke="#1e293b" stroke-width="2"/>
+                <polygon points="39,27 32,23 32,31" fill="#64748b" stroke="#0f172a" stroke-width="0.9"/>
+                <polygon points="7,27 12,23 14,27 12,31" fill="#dc2626"/>
+            `;
+        }
+        if (val === 4) {
+            // Balestra
+            return `
+                <!-- Corpo centrale -->
+                <rect x="19.5" y="10" width="5" height="36" rx="1.8" fill="#78350f" stroke="#451a03" stroke-width="1.1"/>
+                <!-- Arco metallico orizzontale -->
+                <path d="M 7 21 Q 22 10 37 21" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Corda tesa -->
+                <polyline points="7,21 22,31 37,21" fill="none" stroke="#64748b" stroke-width="1.2"/>
+                <!-- Dardo -->
+                <line x1="22" y1="7" x2="22" y2="30" stroke="#1e293b" stroke-width="1.8"/>
+                <polygon points="22,4.5 18.5,11 25.5,11" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.8"/>
+            `;
+        }
+        if (val === 5) {
+            // Mazza Ferrata (Morningstar)
+            return `
+                <rect x="20" y="23" width="4" height="25" rx="1.5" fill="#78350f" stroke="#3e2723" stroke-width="1.1"/>
+                <rect x="19" y="42" width="6" height="3" rx="1" fill="#eab308"/>
+                <!-- Punte della mazza -->
+                <polygon points="22,6 19.5,13 24.5,13" fill="#475569"/>
+                <polygon points="22,31 19.5,24 24.5,24" fill="#475569"/>
+                <polygon points="9,18.5 16,16 16,21" fill="#475569"/>
+                <polygon points="35,18.5 28,16 28,21" fill="#475569"/>
+                <polygon points="12.5,9.5 18,14 15,17" fill="#475569"/>
+                <polygon points="31.5,9.5 26,14 29,17" fill="#475569"/>
+                <polygon points="12.5,27.5 18,23 15,20" fill="#475569"/>
+                <polygon points="31.5,27.5 26,23 29,20" fill="#475569"/>
+                <!-- Sfera metallica -->
+                <circle cx="22" cy="18.5" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+                <circle cx="20" cy="16.5" r="2.2" fill="#94a3b8"/>
+            `;
+        }
+        if (val === 6) {
+            // Torce Infuocate Incrociate
+            return `
+                <line x1="12" y1="22" x2="32" y2="46" stroke="#57534e" stroke-width="3.4" stroke-linecap="round"/>
+                <line x1="32" y1="22" x2="12" y2="46" stroke="#57534e" stroke-width="3.4" stroke-linecap="round"/>
+                <!-- Fiamma sinistra -->
+                <path d="M 12 23 C 6 19 8 11 12 8 C 16 11 18 19 12 23 Z" fill="#f97316" stroke="#c2410c" stroke-width="1"/>
+                <path d="M 12 21 C 9.5 18 10.5 14 12 12 C 13.5 14 14.5 18 12 21 Z" fill="#fef08a"/>
+                <!-- Fiamma destra -->
+                <path d="M 32 23 C 26 19 28 11 32 8 C 36 11 38 19 32 23 Z" fill="#f97316" stroke="#c2410c" stroke-width="1"/>
+                <path d="M 32 21 C 29.5 18 30.5 14 32 12 C 33.5 14 34.5 18 32 21 Z" fill="#fef08a"/>
+            `;
+        }
+        if (val === 7) {
+            // Frecce Piumate Incrociate
+            return `
+                <!-- Freccia 1 -->
+                <line x1="10" y1="11" x2="34" y2="43" stroke="#1e293b" stroke-width="2.2"/>
+                <polygon points="8,8 16,11 11,17" fill="#dc2626"/>
+                <polygon points="35,44 29,42 33,36" fill="#2563eb"/>
+                <polygon points="35,44 37,38 32,38" fill="#60a5fa"/>
+                <!-- Freccia 2 -->
+                <line x1="34" y1="11" x2="10" y2="43" stroke="#1e293b" stroke-width="2.2"/>
+                <polygon points="36,8 28,11 33,17" fill="#dc2626"/>
+                <polygon points="9,44 15,42 11,36" fill="#2563eb"/>
+                <polygon points="9,44 7,38 12,38" fill="#60a5fa"/>
+            `;
+        }
+        if (val === 8) {
+            // Alabarda
+            return `
+                <rect x="20" y="9" width="4" height="39" rx="1.4" fill="#78350f" stroke="#3e2723" stroke-width="1.1"/>
+                <path d="M 22 5 L 25.5 14 L 18.5 14 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.1"/>
+                <path d="M 20 16 C 11 15 7 20 7 27 C 7 34 12 37 20 35 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M 24 19 L 37 22.5 L 29.5 29.5 L 24 28.5 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+                <rect x="18.5" y="16" width="7" height="3" rx="0.8" fill="#eab308"/>
+            `;
+        }
+        // 9: Elmo da Cavaliere con Pennacchio
+        return `
+            <path d="M 22 6 C 32 6 37 12 36 19 C 31 16 27 14 22 14 C 17 14 14 12 14 9 C 14 7 17 6 22 6 Z"
+                  fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1"/>
+            <path d="M 11 25 C 11 15 15.5 11.5 22 11.5 C 28.5 11.5 33 15 33 25 L 34 41 L 22 48 L 10 41 Z"
+                  fill="#94a3b8" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M 14 25 C 14 18 17 14.5 21 14.5 L 21 44 L 13 39.5 Z" fill="#e2e8f0"/>
+            <rect x="13" y="25" width="18" height="3.2" rx="1.1" fill="#0f172a"/>
+            <rect x="20.6" y="25" width="2.8" height="16.5" rx="1" fill="#0f172a"/>
+            <line x1="13" y1="24" x2="31" y2="24" stroke="#facc15" stroke-width="1.4"/>
+        `;
+    }
+
+    function setTileTheme(newTheme) {
+        if (newTheme !== 'classic' && newTheme !== 'medieval') return;
+        activeTheme = newTheme;
+        try {
+            localStorage.setItem('mahjong_tile_theme', activeTheme);
+        } catch (e) { }
+
+        // Aggiorna i pulsanti del selettore tema (se presenti)
+        document.querySelectorAll('[data-tile-theme]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-tile-theme') === activeTheme);
+        });
+
+        // Ridisegna tutte le tessere attualmente sul tavolo senza resettare la partita
+        boardTiles.forEach(t => {
+            if (t.el) {
+                const inner = t.el.querySelector('.mahjong-tile-inner');
+                if (inner) inner.innerHTML = generateTileSVG(t.tileDef);
+            }
+        });
+
+        // Se c'è una tessera selezionata, aggiorna il banner descrittivo
+        if (selectedTile) {
+            showTileDescription(selectedTile);
+        }
+    }
+    window.setTileTheme = setTileTheme;
 
     // === DEFINIZIONE SCHEMI & LAYOUT DEL TAVOLO (144 Tessere cad.) ===
     // Sistema a semi-griglia (Half-Tile Grid): ogni tessera occupa 2x2 mezze caselle (larghezza 2, altezza 2).
@@ -869,7 +1319,106 @@
                 : `${activeMatches.length} altre sul tavolo${freeCount > 0 ? ` (${freeCount} libere)` : ''}`;
         }
 
-        if (def.type === 'pin') {
+        if (activeTheme === 'medieval') {
+            if (def.type === 'pin') {
+                const shieldNames = {
+                    1: isEn ? 'Crimson Bend Shield' : 'Scudo Cremisi a Banda',
+                    2: isEn ? 'Golden Sun Shield' : 'Scudo del Sole d’Oro',
+                    3: isEn ? 'Emerald Pall Shield' : 'Scudo Verde Smeraldo',
+                    4: isEn ? 'Quartered Gold & Blue Shield' : 'Scudo Inquartato Oro e Blu',
+                    5: isEn ? 'Black Lion Shield' : 'Scudo Nero del Leone',
+                    6: isEn ? 'Purple Saltire Shield' : 'Scudo Viola Croce di S. Andrea',
+                    7: isEn ? 'Templar Cross Shield' : 'Scudo Croce Rossa Templare',
+                    8: isEn ? 'Indigo Cross Shield' : 'Scudo Indaco Croce Bianca',
+                    9: isEn ? 'Chevron Royal Shield' : 'Scudo Reale a Scaglione'
+                };
+                icon = '🛡️';
+                title = shieldNames[def.value] || (isEn ? `Heraldic Shield ${def.value}` : `Scudo Araldico ${def.value}`);
+                desc = isEn
+                    ? `Heraldic Shields • Match with identical shield • ${remInfo}`
+                    : `Scudi Araldici • Si abbina con lo stesso scudo • ${remInfo}`;
+            } else if (def.type === 'sou') {
+                const windowNames = {
+                    1: isEn ? 'Ruby Stained Glass' : 'Vetrata Rosso Rubino',
+                    2: isEn ? 'Sapphire Stained Glass' : 'Vetrata Blu Zaffiro',
+                    3: isEn ? 'Emerald Stained Glass' : 'Vetrata Verde Smeraldo',
+                    4: isEn ? 'Golden Stained Glass' : 'Vetrata Giallo Oro',
+                    5: isEn ? 'Amethyst Stained Glass' : 'Vetrata Viola Ametista',
+                    6: isEn ? 'Amber Stained Glass' : 'Vetrata Arancio Fuoco',
+                    7: isEn ? 'Ice Cyan Stained Glass' : 'Vetrata Azzurro Ghiaccio',
+                    8: isEn ? 'Rose Stained Glass' : 'Vetrata Rosa Magenta',
+                    9: isEn ? 'Crystal White Stained Glass' : 'Vetrata Bianca di Cristallo'
+                };
+                icon = '🪟';
+                title = windowNames[def.value] || (isEn ? `Gothic Window ${def.value}` : `Vetrata Gotica ${def.value}`);
+                desc = isEn
+                    ? `Gothic Stained Glass • Match with identical color window • ${remInfo}`
+                    : `Vetrate Gotiche • Si abbina con la stessa vetrata • ${remInfo}`;
+            } else if (def.type === 'man') {
+                const weaponNames = {
+                    1: { ic: '⚔️', it: 'Spade Incrociate', en: 'Crossed Swords' },
+                    2: { ic: '🪓', it: 'Asce Incrociate', en: 'Crossed Battle Axes' },
+                    3: { ic: '🏹', it: 'Arco e Freccia', en: 'Longbow & Arrow' },
+                    4: { ic: '🏹', it: 'Balestra', en: 'Crossbow' },
+                    5: { ic: '⚒️', it: 'Mazza Ferrata', en: 'Morningstar Mace' },
+                    6: { ic: '🔥', it: 'Torce Incrociate', en: 'Crossed Torches' },
+                    7: { ic: '🏹', it: 'Frecce Incrociate', en: 'Crossed Arrows' },
+                    8: { ic: '🪓', it: 'Alabarda', en: 'Halberd' },
+                    9: { ic: '⛑️', it: 'Elmo da Cavaliere', en: 'Knight Helmet' }
+                };
+                const w = weaponNames[def.value] || weaponNames[1];
+                icon = w.ic;
+                title = isEn ? w.en : w.it;
+                desc = isEn
+                    ? `Medieval Armory • Match with identical ${title} • ${remInfo}`
+                    : `Armeria Medievale • Si abbina con un’altra tessera ${title} • ${remInfo}`;
+            } else if (def.type === 'wind') {
+                const letter = def.value.charAt(0).toUpperCase();
+                icon = '🧭';
+                title = `${def.name} (${letter})`;
+                desc = isEn
+                    ? `Gothic Winds • Match with identical letter ${letter} • ${remInfo}`
+                    : `Venti Gotici • Si abbina con un’altra lettera ${letter} • ${remInfo}`;
+            } else if (def.type === 'dragon') {
+                const medDragons = {
+                    red: { ic: '♞', it: 'Cavallo Nero', en: 'Black Knight' },
+                    green: { ic: '♜', it: 'Torre Blu', en: 'Blue Rook' },
+                    white: { ic: '♝', it: 'Alfiere Viola', en: 'Purple Bishop' }
+                };
+                const md = medDragons[def.value] || medDragons.red;
+                icon = md.ic;
+                title = isEn ? md.en : md.it;
+                desc = isEn
+                    ? `Royal Court Pieces • Match with identical ${title} • ${remInfo}`
+                    : `Figure di Corte • Si abbina con un altro ${title} • ${remInfo}`;
+            } else if (def.type === 'flower') {
+                const medGems = {
+                    plum: { ic: '♦️', it: 'Rubino', en: 'Ruby' },
+                    orchid: { ic: '💚', it: 'Smeraldo', en: 'Emerald' },
+                    chrysanthemum: { ic: '💙', it: 'Zaffiro', en: 'Sapphire' },
+                    bamboo: { ic: '💎', it: 'Diamante', en: 'Diamond' }
+                };
+                const mg = medGems[def.value] || medGems.plum;
+                icon = mg.ic;
+                title = `${isEn ? 'Royal Gem' : 'Gemma Reale'}: ${isEn ? mg.en : mg.it}`;
+                desc = isEn
+                    ? `Royal Gems • Matches with ANY other Gem • ${remInfo}`
+                    : `Gemme Reali • Si abbina con QUALSIASI altra Gemma • ${remInfo}`;
+            } else if (def.type === 'season') {
+                const medSeasons = {
+                    spring: { ic: '🌸', it: 'Primavera', en: 'Spring' },
+                    summer: { ic: '☀️', it: 'Estate', en: 'Summer' },
+                    autumn: { ic: '🍂', it: 'Autunno', en: 'Autumn' },
+                    winter: { ic: '❄️', it: 'Inverno', en: 'Winter' }
+                };
+                const ms = medSeasons[def.value] || medSeasons.spring;
+                icon = ms.ic;
+                title = `${isEn ? 'Season' : 'Stagione'}: ${isEn ? ms.en : ms.it}`;
+                desc = isEn
+                    ? `Special Seasons • Matches with ANY other Season • ${remInfo}`
+                    : `Stagioni Speciali • Si abbina con QUALSIASI altra Stagione • ${remInfo}`;
+            }
+        } else if (def.type === 'pin') {
             icon = '⚪';
             title = `${def.value} ${isEn ? 'Dots' : 'Pallini'}`;
             desc = isEn 
@@ -1662,6 +2211,16 @@
                 playSound('select');
             });
         }
+
+        // Selettore Tema Tessere (Classico / Medievale)
+        document.querySelectorAll('[data-tile-theme]').forEach(btn => {
+            const themeVal = btn.getAttribute('data-tile-theme');
+            btn.classList.toggle('active', themeVal === activeTheme);
+            btn.addEventListener('click', () => {
+                setTileTheme(themeVal);
+                playSound('select');
+            });
+        });
 
         // Tasti di scelta rapida da tastiera
         window.addEventListener('keydown', (e) => {

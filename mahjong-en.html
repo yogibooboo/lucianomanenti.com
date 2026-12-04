@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Luciano Mahjong (Shanghai) online for free: match pairs of free 3D tiles, use hints and undo, and clear the entire Turtle board!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.8" />
+    <link rel="stylesheet" href="mahjong.css?v=2.9" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -97,6 +97,13 @@
                     <input type="checkbox" id="check-alert-unsolvable">
                     <span>Warn if no longer solvable</span>
                 </label>
+
+                <!-- Selettore tema tessere sempre accessibile -->
+                <div class="control-tile-theme" id="control-tile-theme" title="Choose tile artwork style">
+                    <span class="theme-lbl">Tiles:</span>
+                    <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄 Classic</button>
+                    <button type="button" class="btn-theme-opt" data-tile-theme="medieval">🛡️ Medieval</button>
+                </div>
             </div>
 
             <!-- ================= MODALI ED OVERLAY ================= -->
@@ -105,8 +112,16 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Luciano Mahjong</div>
 
-                <div style="font-size: 14px; font-weight: bold; margin-bottom: 18px; color: #ffd700; text-transform: uppercase;">
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
                     The Turtle &bull; Classic 144 Tiles
+                </div>
+
+                <div class="modal-theme-picker">
+                    <span class="modal-theme-label">Tile set:</span>
+                    <div class="modal-theme-buttons">
+                        <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄 Classic</button>
+                        <button type="button" class="btn-theme-opt" data-tile-theme="medieval">🛡️ Medieval</button>
+                    </div>
                 </div>
 
                 <button onclick="confermaEAvviaPartita()" class="btn-continua" style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">PLAY NOW 🀄</button>
@@ -179,7 +194,7 @@
     </div>
 
     <!-- Mahjong logic -->
-    <script src="mahjong.js?v=2.10"></script>
+    <script src="mahjong.js?v=2.11"></script>
 </body>
 
 </html>

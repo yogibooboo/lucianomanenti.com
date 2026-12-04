@@ -307,6 +307,82 @@ html, body {
     margin: 0;
 }
 
+/* Selettore tema tessere (Classico / Medievale) */
+.control-tile-theme {
+    position: absolute;
+    bottom: 42px;
+    right: 16px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(10, 30, 20, 0.78);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    color: #cde8cd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+}
+
+.control-tile-theme .theme-lbl {
+    font-weight: 600;
+    color: #9eccaa;
+    margin-right: 2px;
+}
+
+.btn-theme-opt {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
+    color: #e0f2e9;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-theme-opt:hover {
+    background: rgba(255, 215, 0, 0.18);
+    border-color: #ffd700;
+    color: #ffffff;
+}
+
+.btn-theme-opt.active {
+    background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%);
+    color: #152b1e;
+    border-color: #fff3b0;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.45);
+}
+
+.modal-theme-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.modal-theme-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cde8cd;
+}
+
+.modal-theme-buttons {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.modal-theme-buttons .btn-theme-opt {
+    font-size: 12px;
+    padding: 5px 12px;
+}
+
 /* Banner informativo della tessera selezionata */
 .tile-info-banner {
     position: absolute;

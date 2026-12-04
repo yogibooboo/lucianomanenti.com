@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis online a Mahjong Luciano (Shanghai): abbina le coppie di tessere libere 3D, sfrutta i suggerimenti e ripulisci l'intero tavolo della Tartaruga!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.8" />
+    <link rel="stylesheet" href="mahjong.css?v=2.9" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -97,6 +97,13 @@
                     <input type="checkbox" id="check-alert-unsolvable">
                     <span>Avvisa se non più risolvibile</span>
                 </label>
+
+                <!-- Selettore tema tessere sempre accessibile -->
+                <div class="control-tile-theme" id="control-tile-theme" title="Scegli lo stile grafico delle tessere">
+                    <span class="theme-lbl">Tessere:</span>
+                    <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄 Classico</button>
+                    <button type="button" class="btn-theme-opt" data-tile-theme="medieval">🛡️ Medievale</button>
+                </div>
             </div>
 
             <!-- ================= MODALI ED OVERLAY ================= -->
@@ -105,8 +112,16 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Mahjong Luciano</div>
 
-                <div style="font-size: 14px; font-weight: bold; margin-bottom: 18px; color: #ffd700; text-transform: uppercase;">
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
                     La Tartaruga &bull; Classico a 144 tessere
+                </div>
+
+                <div class="modal-theme-picker">
+                    <span class="modal-theme-label">Stile tessere:</span>
+                    <div class="modal-theme-buttons">
+                        <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄 Classico</button>
+                        <button type="button" class="btn-theme-opt" data-tile-theme="medieval">🛡️ Medievale</button>
+                    </div>
                 </div>
 
                 <button onclick="confermaEAvviaPartita()" class="btn-continua" style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">INIZIA A GIOCARE 🀄</button>
@@ -179,7 +194,7 @@
     </div>
 
     <!-- Logica del Mahjong -->
-    <script src="mahjong.js?v=2.10"></script>
+    <script src="mahjong.js?v=2.11"></script>
 </body>
 
 </html>
