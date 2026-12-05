@@ -1034,6 +1034,14 @@ var scala = {
 		var _mz = localStorage.getItem('scala40tris_mazziere');
 		this.mazziere = (_mz === null) ? (Math.floor(Math.random() * (this.numeroavversari + 1)) - 1) : parseInt(_mz, 10);
 		if (isNaN(this.mazziere) || this.mazziere < -1 || this.mazziere >= this.numeroavversari) this.mazziere = -1;
+		/* Un avversario fuori dal torneo (escludiavversariesuperano) lascia la
+		   sedia: il mazzo passa al successivo ancora in gara. Senza questo
+		   salto chi siede dopo l'escluso era primo di mano due volte a giro.
+		   Il giocatore umano non è mai escluso, quindi il ciclo si ferma. */
+		while (this.mazziere >= 0 && this.avvescluso(this.mazziere)) {
+			this.mazziere++;
+			if (this.mazziere >= this.numeroavversari) this.mazziere = -1;
+		}
 		localStorage.setItem('scala40tris_mazziere', this.mazziere);
 
 		/* Layout fisso: 4 fasce da 150px (una per giocatore), mano a sinistra
