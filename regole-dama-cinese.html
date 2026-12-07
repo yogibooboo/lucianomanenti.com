@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole della Dama cinese - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-dama-cinese.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-dama-cinese.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-dama-cinese-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-dama-cinese.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole della dama cinese: la stella a 121 buche, da 2 a 6 giocatori, il passo e i salti a catena, come si vince, le regole contro l'ostruzione e consigli di strategia per giocare gratis online contro il computer.">
+
+	<link rel="stylesheet" href="/testo.css">
+
+	<!-- Quello che testo.css non ha: lo schema della tavola -->
+	<style>
+		.schema-tabellone {
+			display: block;
+			margin: 20px auto;
+			max-width: 320px;
+			width: 100%;
+			height: auto;
+		}
+
+		.didascalia {
+			text-align: center;
+			font-size: 0.9em;
+			color: #777;
+			margin-top: -10px;
+			margin-bottom: 25px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="dama-cinese.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-dama-cinese.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-dama-cinese-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<div id="lang-it">
+			<h1>Regole della Dama cinese</h1>
+			
+			<p>La <strong>dama cinese</strong>, a dispetto del nome, non viene dalla Cina: nasce in Germania alla fine dell'Ottocento con il nome di <em>Stern-Halma</em>, versione a stella di un gioco americano chiamato <em>Halma</em>. Si impara in un minuto: non si cattura niente, si fa a gara a chi attraversa per primo la tavola.</p>
+			
+			<p style="background: #fff9c4; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #ffd700;">
+				Questo gioco &egrave; in continua evoluzione: nuove funzionalit&agrave; e miglioramenti vengono aggiunti regolarmente. Se riscontri qualcosa che non funziona come previsto o hai suggerimenti, scrivici a
+				<a href="mailto:postmaster@lucianomanenti.com" style="color: #3498db;">postmaster@lucianomanenti.com</a>
+				— il tuo feedback &egrave; prezioso!
+			</p>
+
+			<h2>1. La tavola e lo scopo del gioco</h2>
+			<p>Si gioca su una <strong>stella a sei punte</strong> con <strong>121 buche</strong>. Ogni giocatore parte con <strong>10 pedine</strong> che riempiono una punta. Tu hai sempre il <strong>rosso</strong>, in basso.</p>
+			<svg class="schema-tabellone" viewBox="0 0 300 320" role="img" aria-label="Schema della tavola: una stella a sei punte con 121 buche; la pedina rossa salta due pedine in una sola mossa">
+			<rect width="300" height="320" fill="#f4e4c8" />
+			<circle cx="150.0" cy="21.4" r="6" fill="#c9a676" /><circle cx="140.0" cy="38.8" r="6" fill="#c9a676" /><circle cx="160.0" cy="38.8" r="6" fill="#c9a676" /><circle cx="130.0" cy="56.1" r="6" fill="#c9a676" /><circle cx="150.0" cy="56.1" r="6" fill="#c9a676" /><circle cx="170.0" cy="56.1" r="6" fill="#c9a676" /><circle cx="120.0" cy="73.4" r="6" fill="#c9a676" /><circle cx="140.0" cy="73.4" r="6" fill="#c9a676" /><circle cx="160.0" cy="73.4" r="6" fill="#c9a676" /><circle cx="180.0" cy="73.4" r="6" fill="#c9a676" /><circle cx="30.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="50.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="70.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="90.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="110.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="130.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="150.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="170.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="190.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="210.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="230.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="250.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="270.0" cy="90.7" r="6" fill="#c9a676" /><circle cx="40.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="60.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="80.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="100.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="120.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="140.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="160.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="180.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="200.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="220.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="240.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="260.0" cy="108.0" r="6" fill="#c9a676" /><circle cx="50.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="70.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="90.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="110.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="130.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="150.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="170.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="190.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="210.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="230.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="250.0" cy="125.4" r="6" fill="#c9a676" /><circle cx="60.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="80.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="100.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="120.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="140.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="160.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="180.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="200.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="220.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="240.0" cy="142.7" r="6" fill="#c9a676" /><circle cx="70.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="90.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="110.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="130.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="150.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="170.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="190.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="210.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="230.0" cy="160.0" r="6" fill="#c9a676" /><circle cx="60.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="80.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="100.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="120.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="140.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="160.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="180.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="200.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="220.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="240.0" cy="177.3" r="6" fill="#c9a676" /><circle cx="50.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="70.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="90.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="110.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="130.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="150.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="170.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="190.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="210.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="230.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="250.0" cy="194.6" r="6" fill="#c9a676" /><circle cx="40.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="60.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="80.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="100.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="120.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="140.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="160.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="180.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="200.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="220.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="240.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="260.0" cy="212.0" r="6" fill="#c9a676" /><circle cx="30.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="50.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="70.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="90.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="110.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="130.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="150.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="170.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="190.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="210.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="230.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="250.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="270.0" cy="229.3" r="6" fill="#c9a676" /><circle cx="120.0" cy="246.6" r="6" fill="#c9a676" /><circle cx="140.0" cy="246.6" r="6" fill="#c9a676" /><circle cx="160.0" cy="246.6" r="6" fill="#c9a676" /><circle cx="180.0" cy="246.6" r="6" fill="#c9a676" /><circle cx="130.0" cy="263.9" r="6" fill="#c9a676" /><circle cx="150.0" cy="263.9" r="6" fill="#c9a676" /><circle cx="170.0" cy="263.9" r="6" fill="#c9a676" /><circle cx="140.0" cy="281.2" r="6" fill="#c9a676" /><circle cx="160.0" cy="281.2" r="6" fill="#c9a676" /><circle cx="150.0" cy="298.6" r="6" fill="#c9a676" />
+			<polyline points="190.0,229.3 170.0,194.6 190.0,160.0" fill="none" stroke="#d9342b" stroke-width="3" />
+			<circle cx="190.0" cy="229.3" r="8" fill="#d9342b" /><circle cx="180.0" cy="212.0" r="8" fill="#2f6fd0" /><circle cx="180.0" cy="177.3" r="8" fill="#2f6fd0" /><circle cx="190.0" cy="160.0" r="8" fill="#ffe9a8" stroke="#d9342b" stroke-width="2" />
+			</svg>
+			<p class="didascalia">La stella di 121 buche. La pedina rossa scavalca due pedine in una sola mossa.</p>
+			<p><strong>Vince chi per primo porta tutte le sue 10 pedine nella punta opposta</strong> a quella di partenza. La partita finisce col primo arrivato.</p>
+			<table>
+			<tr><th>Giocatori</th><th>Come si dispongono</th></tr>
+			<tr><td>2</td><td>Uno di fronte all'altro</td></tr>
+			<tr><td>3</td><td>Una punta s&igrave; e una no: ognuno arriva in una punta libera</td></tr>
+			<tr><td>4</td><td>Due coppie di avversari, uno di fronte all'altro</td></tr>
+			<tr><td>6</td><td>Tutte le punte occupate</td></tr>
+			</table>
+			<h2>2. Come si muove</h2>
+			<p>A turno, in senso orario, si muove <strong>una sola pedina</strong>, in uno di questi due modi:</p>
+			<ul>
+			<li><strong>Passo:</strong> in una delle buche libere accanto, in qualunque delle sei direzioni, anche all'indietro.</li>
+			<li><strong>Salto:</strong> si scavalca una pedina vicina, <strong>tua o di un altro</strong>, e si arriva nella buca subito dopo, in linea retta, che deve essere libera. Dalla nuova buca si pu&ograve; <strong>continuare a saltare</strong>, anche cambiando direzione, e fermarsi quando si vuole.</li>
+			</ul>
+			<p>Passo e salto non si combinano nella stessa mossa. Le pedine scavalcate <strong>restano al loro posto</strong>: non esistono catture. Saltare non &egrave; mai obbligatorio. Chi non ha mosse passa il turno.</p>
+			<h2>3. Le punte</h2>
+			<ul>
+			<li>Una pedina entrata nella <strong>punta di arrivo non ne esce pi&ugrave;</strong>, ma pu&ograve; ancora spostarsi al suo interno.</li>
+			<li>Non ci si pu&ograve; <strong>fermare</strong> nelle punte che non sono n&eacute; la propria partenza n&eacute; il proprio arrivo. Si possono per&ograve; attraversare durante una serie di salti.</li>
+			</ul>
+			<h2>4. Contro l'ostruzione</h2>
+			<p>Un giocatore potrebbe lasciare una pedina nella sua punta di partenza solo per impedire a chi sta di fronte di riempirla. Per questo, <strong>dal 50&deg; turno</strong>, le pedine altrui rimaste nella tua punta di arrivo contano come buche riempite: vinci se l'intera punta &egrave; occupata e almeno una pedina &egrave; tua.</p>
+			<p>Se dopo <strong>200 turni</strong> nessuno ha vinto, la partita &egrave; patta. La dama cinese non ha un regolamento unico: queste sono le regole di questa versione.</p>
+			<h2>5. Come giocare a Dama cinese Luciano</h2>
+			<ul>
+			<li><strong>Scelte:</strong> tre livelli, da 2 a 6 giocatori, e chi comincia (tu o a sorte).</li>
+			<li><strong>Muovere:</strong> clicca una tua pedina, poi una delle buche evidenziate. <strong>Esc</strong> annulla la selezione.</li>
+			<li><strong>&#8630; Annulla:</strong> riporta a prima della tua ultima mossa, risposte comprese (anche con <strong>Ctrl+Z</strong>).</li>
+			<li><strong>&#128161; Suggerimento:</strong> evidenzia una buona mossa.</li>
+			<li><strong>Pannello:</strong> mostra quante pedine ha gi&agrave; portato a destinazione ogni giocatore.</li>
+			<li><strong>Salvataggio automatico:</strong> puoi chiudere la pagina e riprendere pi&ugrave; tardi.</li>
+			</ul>
+			<h2>6. Consigli strategici</h2>
+			<ul>
+			<li><strong>Costruisci scale:</strong> pedine alternate a buche libere, lungo la linea centrale, permettono di attraversare mezza tavola in una mossa.</li>
+			<li><strong>Usa le scale degli altri:</strong> le pedine avversarie si scavalcano come le tue.</li>
+			<li><strong>Non dimenticare le ultime:</strong> una pedina isolata in fondo avanza solo a passi e costa molti turni. Muovi presto le pedine pi&ugrave; arretrate.</li>
+			<li><strong>Riempi l'arrivo dal fondo:</strong> chi si ferma all'ingresso della punta la chiude alle compagne.</li>
+			</ul>
+
+			<p style="text-align: center;"><a href="dama-cinese.html" onclick="goBack(); return false;" class="play-btn">Chiudi</a></p>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		© 2026 Luciano Manenti
+	</p>
+
+	<script>
+		// Dove va questa pagina quando si preme "indietro": il gioco di cui parla.
+		var PAGINA_GIOCO = 'dama-cinese.html';
+
+		function goBack() {
+			// Cronologia lunga: siamo arrivati da fuori, tipicamente da Google.
+			// Portiamolo al gioco, che da qui altrimenti non raggiungerebbe: la
+			// pagina delle istruzioni, trovata con una ricerca, e' un vicolo cieco.
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			// Scheda nuova: l'ha aperta il gioco con target="_blank". Si chiude,
+			// e il gioco rimasto sotto torna in primo piano. Se invece la scheda
+			// l'ha aperta l'utente (Ctrl+clic da Google) il browser rifiuta la
+			// chiusura in silenzio: caso raro, lasciato scoperto apposta.
+			window.close();
+		}
+	</script>
+</body>
+
+</html>
