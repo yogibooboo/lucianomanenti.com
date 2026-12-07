@@ -16,9 +16,9 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="Description"
-        content="Play Scopa free online against the computer without registration. Official Italian rules. Try also the intriguing Brescian variant (Cicera Bigia).">
+        content="Play Scopa free online against the computer without registration. Official Italian rules, Brescian variant (4 in tavola / Cicera Bigia) and the Ligurian Cirulla variant.">
 
-    <link rel="stylesheet" href="scopa.css?v=3.7" />
+    <link rel="stylesheet" href="scopa.css?v=3.8" />
 
     <script>
         window.gameConfig = { gaPrefix: 'SCOPA_en_' };
@@ -96,6 +96,17 @@
                                 <td style="padding: 3px 2px; text-align: left; color: #ccc; font-size: 10px;">Primiera</td>
                                 <td style="padding: 3px 2px; font-weight: bold;" id="prog-primiera-tu">0</td>
                                 <td style="padding: 3px 2px; font-weight: bold;" id="prog-primiera-pc">0</td>
+                            </tr>
+                            <!-- Cirulla rows -->
+                            <tr class="prog-row-cirulla" style="display:none;">
+                                <td colspan="3" style="padding: 3px 2px; text-align: left; border-top: 1px solid rgba(255,255,255,0.08); white-space: nowrap;">
+                                    <span style="color:#ccc; font-size:10px; display:inline-block; width:44px;">Piccola</span><span id="prog-c-q-1" style="font-size:11px;font-weight:bold;color:#555;">A</span><span style="color:#555;">·</span><span id="prog-c-q-2" style="font-size:11px;font-weight:bold;color:#555;">2</span><span style="color:#555;">·</span><span id="prog-c-q-3" style="font-size:11px;font-weight:bold;color:#555;">3</span><span style="color:#555;">·</span><span id="prog-c-q-4" style="font-size:11px;font-weight:bold;color:#555;">4</span><span style="color:#555;">·</span><span id="prog-c-q-5" style="font-size:11px;font-weight:bold;color:#555;">5</span><span style="color:#555;">·</span><span id="prog-c-q-6" style="font-size:11px;font-weight:bold;color:#555;">6</span>
+                                </td>
+                            </tr>
+                            <tr class="prog-row-cirulla" style="display:none;">
+                                <td colspan="3" style="padding: 3px 2px; text-align: left; white-space: nowrap;">
+                                    <span style="color:#ccc; font-size:10px; display:inline-block; width:44px;">Grande</span><span id="prog-c-q-8" style="font-size:11px;font-weight:bold;color:#555;">J</span><span style="color:#555;">·</span><span id="prog-c-q-9" style="font-size:11px;font-weight:bold;color:#555;">Q</span><span style="color:#555;">·</span><span id="prog-c-q-10" style="font-size:11px;font-weight:bold;color:#555;">K</span>
+                                </td>
                             </tr>
                             <!-- Bresciana rows -->
                             <tr class="prog-row-bresciana" style="display:none;">
@@ -176,8 +187,9 @@
                 <!-- Carte a terra verranno renderizzate qui da JS -->
             </div>
 
-            <!-- Bottone per confermare presa complessa -->
+            <!-- Bottone per confermare presa complessa e bottone Buona (solo Cirulla) -->
             <button id="btn-prendi" class="pulsante-azione">TAKE</button>
+            <button id="btn-buona-cirulla" class="pulsante-azione pulsante-buona-cirulla">KNOCK!</button>
 
             <!-- ================= PILA DELLE PRESE ================= -->
             <div id="presa-computer" class="presa-blocco">
@@ -212,6 +224,7 @@
                     <div style="display: flex; justify-content: center; gap: 10px;">
                         <button id="btn-var-classica" onclick="selezionaVariante('classica')" class="btn-opzione-sel attiva">CLASSIC</button>
                         <button id="btn-var-bresciana" onclick="selezionaVariante('bresciana')" class="btn-opzione-sel">BRESCIANA</button>
+                        <button id="btn-var-cirulla" onclick="selezionaVariante('cirulla')" class="btn-opzione-sel">CIRULLA</button>
                     </div>
                 </div>
 
@@ -238,21 +251,24 @@
                         <button id="btn-target-11" onclick="selezionaTarget(11)" class="btn-opzione-sel attiva">11 POINTS</button>
                         <button id="btn-target-21" onclick="selezionaTarget(21)" class="btn-opzione-sel">21 POINTS</button>
                         <button id="btn-target-31" onclick="selezionaTarget(31)" class="btn-opzione-sel">31 POINTS</button>
+                        <button id="btn-target-51" onclick="selezionaTarget(51)" class="btn-opzione-sel" style="display:none;">51 POINTS</button>
                     </div>
                 </div>
 
                 <button onclick="confermaEAvviaPartita()" class="btn-continua" style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">START GAME</button>
 
-                <p id="nota-variante" style="font-size: 11px; color: #aaa; text-align: center; margin: 0;">
+                <p id="nota-variante">
                     Rules: 40 cards, French suits (Diamonds = Gold), classic Primiera and Scopa.
                 </p>
 
-                <div style="margin-top: 16px; padding: 12px 14px; background: #1a2a1a; border: 1px solid #3a5a3a; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left;">
-                    <p style="margin: 0; font-size: 12px; color: #aed6ae; line-height: 1.5;">
-                        Try the Brescian variant: it's intriguing and packed with scoring opportunities!
-                    </p>
-                    <a href="regole-scopa-en.html#bresciana-intro" target="_blank" style="display: inline-block; padding: 6px 14px; background: #3a5a3a; color: #aed6ae; text-decoration: none; border-radius: 5px; font-size: 11px; font-weight: bold; flex-shrink: 0;">INFO</a>
+                <!-- Canonical escape links in the start modal -->
+                <div class="lang-switch-modale">
+                    <a href="scopa.html" id="btn-lang-it-modale" title="Italiano">IT</a>
+                    <a href="scopa-en.html" class="active" id="btn-lang-en-modale" title="English">EN</a>
                 </div>
+                <a href="regole-scopa-en.html" target="_blank" id="btn-regole-modale"
+                    class="btn-angolo-modale sinistra">RULES</a>
+                <a href="index-en.html" id="btn-home-modale" class="btn-angolo-modale destra home">ALL GAMES</a>
             </div>
 
             <!-- 2. Modale fine round (Tabella Punteggi) -->
@@ -315,6 +331,22 @@
                 <button onclick="chiudiModaleMazzo()" class="btn-continua" id="btn-chiudi-mazzo" style="width: 100%; max-width: 150px; margin-top: 10px;">CLOSE</button>
             </div>
 
+            <!-- 6. Cirulla Modal: Matta value selection -->
+            <div id="modale-cirulla-matta" class="form-scopa" style="display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px 26px;">
+                <div class="form-scopa-title" id="cirulla-matta-titolo">Matta Value</div>
+                <p id="cirulla-matta-desc" style="font-size: 14px; color: #ddd; text-align: center; margin: 0 0 14px 0;"></p>
+                <div id="cirulla-matta-scelte" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px;"></div>
+                <button id="btn-cirulla-matta-annulla" class="btn-continua" style="width: 160px; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid #6b9b7a;">CANCEL</button>
+            </div>
+
+            <!-- 7. Cirulla Modal: Anti-forget Knock reminder -->
+            <div id="modale-cirulla-ricordo" class="form-scopa" style="display: none; flex-direction: column; justify-content: center; align-items: center; padding: 26px 26px;">
+                <div class="form-scopa-title" id="cirulla-ricordo-titolo">You have a Buona!</div>
+                <p id="cirulla-ricordo-testo" style="font-size: 15px; color: #eee; text-align: center; margin: 0 0 18px 0;"></p>
+                <button id="btn-cirulla-ricordo-si" class="btn-continua" style="width: 260px; height: 42px; font-size: 15px; margin-bottom: 10px;">YES, KNOCK!</button>
+                <button id="btn-cirulla-ricordo-no" class="btn-continua" style="width: 260px; height: 38px; font-size: 13px; background: rgba(0,0,0,0.4); color: #fff; border: 1px solid #6b9b7a;">NO, PLAY WITHOUT KNOCKING</button>
+            </div>
+
             <!-- Link di navigazione ed utilità a fondo pagina -->
             <a href="aboutme-en.html" target="_blank" id="btn-scrivetemi-scopa" class="pulsante-link-bottom">Write to me</a>
             <a href="regole-scopa-en.html" target="_blank" id="btn-regole-scopa" class="pulsante-link-bottom">RULES</a>
@@ -340,8 +372,9 @@
         </div><!-- /campogioco -->
     </div>
 
-    <!-- Logica di Scopa -->
-    <script src="scopa.js?v=4.1"></script>
+    <!-- Logica di Scopa + Cirulla variant module -->
+    <script src="scopa.js?v=4.2"></script>
+    <script src="scopa-cirulla.js?v=1.0"></script>
 </body>
 
 </html>

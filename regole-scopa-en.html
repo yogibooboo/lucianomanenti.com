@@ -61,7 +61,10 @@
 		<div id="lang-en">
 			<h1>Scopa Rules</h1>
 
-			<p style="font-size: 0.95em; color: #555;"><a href="#bresciana" style="color: #3498db;">See here the rules of the Brescian Variant.</a></p>
+			<p style="font-size: 0.95em; color: #555;">
+				<a href="#bresciana" style="color: #3498db;">See here the rules of the Brescian Variant.</a> &nbsp;|&nbsp;
+				<a href="#cirulla" style="color: #3498db;">See here the rules of the Cirulla Variant.</a>
+			</p>
 
 			<p><strong>Scopa</strong> is one of the most famous, traditional, and beloved card games in Italy. It is played with a deck of <strong>40 cards</strong> (traditionally Neapolitan, or a reduced French deck, with values from Ace to King, where the Ace is worth 1, cards 2 to 7 keep their face value, and the Jack, Queen, and King are worth 8, 9, and 10 respectively).</p>
 
@@ -217,7 +220,7 @@
 			<hr style="border: 0; border-top: 3px solid #ffd700; margin: 40px 0;">
 
 			<div id="bresciana">
-				<h1>Brescian Scopa Rules</h1>
+				<h1>Brescian Scopa Rules (4 in tavola / Cicera Bigia)</h1>
 
 				<p><strong>Brescian Scopa</strong> is a variant of Scopa that is both intriguing and rich in scoring opportunities. It is played with the Brescian deck of <strong>52 cards</strong> (4 suits: Swords, Coins, Cups, Clubs — with values from Ace to King, where the face cards Jack, Knight, and King have no numeric value for sums). The scoring system is quite different from the classic version, with many additional points tied to Swords and special cards.</p>
 
@@ -287,6 +290,48 @@
 
 				<h3>Napola (progressive)</h3>
 				<p>During play, a notification appears each time a player reaches or extends their Napola sequence. The game panel shows the Sword sequence colored: <span style="color:green;font-weight:bold">green</span> for cards captured by you, <span style="color:#e74c3c;font-weight:bold">red</span> for cards captured by the opponent. In the end-of-round table, when the Napola has become impossible (Ace, 2 and 3 of Swords split between both players), whoever did not achieve it sees the symbol <span style="color:#e74c3c;font-weight:bold">X</span> instead of zero.</p>
+
+				<p style="text-align: center;"><a href="scopa-en.html" onclick="goBack(); return false;" class="play-btn">Close</a></p>
+			</div>
+
+			<a id="cirulla-intro" style="display:block; position:relative; top:-160px; visibility:hidden;"></a>
+			<hr style="border: 0; border-top: 3px solid #ffd700; margin: 40px 0;">
+
+			<div id="cirulla">
+				<h1>Cirulla Rules (Ligurian Variant)</h1>
+
+				<p style="font-style: italic; color: #555;">This variant was kindly requested by Maria.</p>
+
+				<p><strong>Cirulla</strong> is the famous Ligurian variant of Scopa. It is played by <strong>2 players</strong> with a <strong>40-card deck</strong> (French, Neapolitan or Brescian), 3 cards each and 4 face-up on the table, up to <strong>51 points</strong> (or 21 / 31).</p>
+
+				<h2>1. Initial Table Check</h2>
+				<ul>
+					<li>If the 4 initial table cards contain <strong>two or more Aces</strong>, the deal is void and reshuffled.</li>
+					<li>If the 4 table cards sum to <strong>15</strong>, the dealer collects them immediately for <strong>1 Scopa</strong>; if they sum to <strong>30</strong>, for <strong>2 Scope</strong>.</li>
+					<li>If the <strong>Matta</strong> (7 of Hearts / Cups) is among the 4 table cards, it may take any value from 1 to 10 to reach 15 or 30.</li>
+				</ul>
+
+				<h2>2. Special Captures</h2>
+				<ul>
+					<li><strong>Matching card or sum</strong>: no obligation to take a single matching card (e.g. with 1, 3 and 4 on the table and a 4 in hand, you may freely choose between the 4 or 1+3).</li>
+					<li><strong>Sum to 15</strong>: you may capture one or more table cards that, added to the card played, total exactly <strong>15</strong>.</li>
+					<li><strong>Ace sweeps all</strong>: if there is <em>no</em> other Ace on the table, playing an Ace captures all table cards and scores a <strong>Scopa</strong> (except on the very last capture of the deal). If an Ace is already on the table, it captures only that Ace.</li>
+				</ul>
+
+				<h2>3. Buone (Knocks) and the Matta</h2>
+				<ul>
+					<li><strong>Buona (+3)</strong>: before playing your first card of a 3-card hand, if the sum of your 3 cards is <strong>&le; 9</strong> you can press <strong>KNOCK!</strong> to immediately score <strong>+3 points</strong> (revealing your hand).</li>
+					<li><strong>Decino (+10)</strong>: if you hold <strong>three cards of the same rank</strong>, you can knock for <strong>+10 points</strong>.</li>
+					<li><strong>Matta (7 of Hearts / Cups)</strong>: may take any value from 1 to 10 to complete a Buona or Decino, keeping that declared value for the entire deal (if declared as an Ace, it also acts as an <em>Ace sweeps all</em> unless another Ace is on the table); at the end of the deal it reverts to a normal 7 of Hearts for Primiera and for the next deal.</li>
+				</ul>
+
+				<h2>4. End-of-Deal Scoring</h2>
+				<ul>
+					<li><strong>Scope and Buone</strong> scored during the deal, plus the 4 classic points (<strong>Cards</strong> 21+, <strong>Diamonds/Coins</strong> 6+, <strong>Settebello</strong>, <strong>Primiera</strong>).</li>
+					<li><strong>Piccola</strong>: Ace, 2 and 3 of Diamonds/Coins score <strong>3 points</strong>, plus 1 point for each consecutive card up to 6 (max 6 points).</li>
+					<li><strong>Grande</strong>: Jack, Queen/Knight and King of Diamonds/Coins score <strong>5 points</strong>.</li>
+					<li><strong>Cappotto</strong>: capturing all 10 Diamonds/Coins wins the entire match immediately.</li>
+				</ul>
 
 				<p style="text-align: center;"><a href="scopa-en.html" onclick="goBack(); return false;" class="play-btn">Close</a></p>
 			</div>

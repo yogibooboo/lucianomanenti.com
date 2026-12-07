@@ -606,11 +606,11 @@ function selezionaModalita(mode) {
 
 function selezionaTarget(target) {
     tempTarget = target;
-    ['btn-target-31', 'btn-target-11', 'btn-target-21'].forEach(id => {
+    ['btn-target-11', 'btn-target-21', 'btn-target-31', 'btn-target-51'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('attiva');
     });
-    const selId = target === 31 ? 'btn-target-31' : target === 21 ? 'btn-target-21' : 'btn-target-11';
+    const selId = target === 51 ? 'btn-target-51' : target === 31 ? 'btn-target-31' : target === 21 ? 'btn-target-21' : 'btn-target-11';
     const selEl = document.getElementById(selId);
     if (selEl) selEl.classList.add('attiva');
 }
@@ -621,6 +621,8 @@ function selezionaVariante(v) {
     tempVariante = v;
     document.getElementById('btn-var-classica').classList.toggle('attiva', v === 'classica');
     document.getElementById('btn-var-bresciana').classList.toggle('attiva', v === 'bresciana');
+    const btnCir = document.getElementById('btn-var-cirulla');
+    if (btnCir) btnCir.classList.toggle('attiva', v === 'cirulla');
     
     // Gestione abilitazione/disabilitazione mazzi nel modale start
     if (v === 'bresciana') {
@@ -647,13 +649,40 @@ function selezionaVariante(v) {
             selezionaMazzoStart(targetDeck);
         }
     }
+
+    // Gestione 2P/4P: Cirulla e' solo 2 giocatori
+    const btn4p = document.getElementById('btn-mode-4p');
+    if (v === 'cirulla') {
+        selezionaModalita('2P');
+        if (btn4p) {
+            btn4p.disabled = true;
+            btn4p.style.opacity = '0.3';
+            btn4p.style.pointerEvents = 'none';
+        }
+    } else if (btn4p) {
+        btn4p.disabled = false;
+        btn4p.style.opacity = '';
+        btn4p.style.pointerEvents = '';
+    }
+
+    // Gestione target: 21/31/51 per Cirulla, 11/21/31 per Classica e Bresciana
+    const btn11 = document.getElementById('btn-target-11');
+    const btn51 = document.getElementById('btn-target-51');
+    if (btn11) btn11.style.display = (v === 'cirulla') ? 'none' : '';
+    if (btn51) btn51.style.display = (v === 'cirulla') ? '' : 'none';
     
     if (isChanging) {
         if (v === 'bresciana') {
             selezionaTarget(31);
+        } else if (v === 'cirulla') {
+            selezionaTarget(51);
         } else if (v === 'classica') {
             selezionaTarget(11);
         }
+    } else if (v === 'cirulla' && tempTarget === 11) {
+        selezionaTarget(51);
+    } else if (v !== 'cirulla' && tempTarget === 51) {
+        selezionaTarget(v === 'bresciana' ? 31 : 11);
     }
     
     const nota = document.getElementById('nota-variante');
@@ -661,8 +690,12 @@ function selezionaVariante(v) {
         const isEn = window.currentLang === 'en';
         if (v === 'bresciana') {
             nota.textContent = isEn
-                ? 'Bresciana variant: 52 cards, 4 cards per hand, special scoring.'
-                : 'Variante Bresciana: 52 carte, 4 carte per mano, punti speciali.';
+                ? 'Bresciana variant (also known as 4 in tavola or Cicera Bigia): 52 cards, 4 cards per hand, special scoring.'
+                : 'Variante Bresciana (detta anche 4 in tavola o Cicera Bigia): 52 carte, 4 carte per mano, punti speciali.';
+        } else if (v === 'cirulla') {
+            nota.textContent = isEn
+                ? 'Cirulla (Ligurian variant): 40 cards, sum to 15, Ace sweeps all, Matta (7 of Hearts/Cups), Buone, Piccola & Grande.'
+                : 'Variante Cirulla (ligure): 40 carte, presa del 15, Asso pigliatutto, Matta (7 di Cuori/Coppe), Buone, Piccola e Grande.';
         } else {
             nota.textContent = isEn
                 ? 'Rules: 40 cards, French suits (Diamonds = Gold), classic Primiera and Scopa.'
@@ -709,7 +742,9 @@ function confermaEAvviaPartita() {
         const isEn = window.currentLang === 'en';
         titoloEl.textContent = variante === 'bresciana'
             ? (isEn ? 'Scopa Bresciana by Luciano' : 'Scopa Bresciana di Luciano')
-            : (isEn ? 'Scopa by Luciano' : 'Scopa di Luciano');
+            : variante === 'cirulla'
+                ? (isEn ? 'Cirulla by Luciano' : 'Cirulla di Luciano')
+                : (isEn ? 'Scopa by Luciano' : 'Scopa di Luciano');
     }
     const areaSinistra = document.getElementById('area-sinistra');
     const areaDestra = document.getElementById('area-destra');
@@ -807,6 +842,7 @@ function avviaRound() {
         document.getElementById('ncarte-destra').textContent = (window.currentLang === 'en') ? 'Cards: 0' : 'Carte: 0';
     }
     
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.onNuovoRound();
     creaMazzo();
     mescolaMazzo();
     distribuisciIniziale();
@@ -847,6 +883,9 @@ function mescolaMazzo() {
 }
 
 function verificaTavoloIniziale(carte) {
+    if (variante === 'cirulla' && window.ScopaCirulla) {
+        return window.ScopaCirulla.verificaTavoloIniziale(carte);
+    }
     const conteggi = {};
     carte.forEach(c => {
         conteggi[c.number] = (conteggi[c.number] || 0) + 1;
@@ -913,16 +952,24 @@ function distribuisciIniziale() {
     }
 
     eseguiCodaDistribuzione(coda, () => {
-        giocatoreAttivo = chiIniziaQuestoRound;
-        aggiornaGiocatoreAttivoUI();
-        if (giocatoreAttivo === 0) {
-            statoGioco = 'turno-giocatore';
-            aggiornaMessaggioStato("È il tuo turno! Gioca una carta.");
+        const avviaPrimoTurno = () => {
+            giocatoreAttivo = chiIniziaQuestoRound;
+            aggiornaGiocatoreAttivoUI();
+            if (giocatoreAttivo === 0) {
+                statoGioco = 'turno-giocatore';
+                aggiornaMessaggioStato("È il tuo turno! Gioca una carta.");
+                if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.aggiornaPulsanteBuona();
+            } else {
+                statoGioco = 'turno-computer';
+                const nomeIA = ottieniNomeGiocatore(giocatoreAttivo);
+                aggiornaMessaggioStato(`${nomeIA} sta pensando...`);
+                setTimeout(() => eseguiMossaComputer(giocatoreAttivo), 450);
+            }
+        };
+        if (variante === 'cirulla' && window.ScopaCirulla) {
+            window.ScopaCirulla.onFineDistribuzioneIniziale(avviaPrimoTurno);
         } else {
-            statoGioco = 'turno-computer';
-            const nomeIA = ottieniNomeGiocatore(giocatoreAttivo);
-            aggiornaMessaggioStato(`${nomeIA} sta pensando...`);
-            setTimeout(() => eseguiMossaComputer(giocatoreAttivo), 450);
+            avviaPrimoTurno();
         }
     });
 }
@@ -1034,6 +1081,8 @@ function distribuisciNuoveMani() {
         }
     }
 
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.onNuovaMano();
+
     eseguiCodaDistribuzione(coda, () => {
         // Ripristina l'indice di gioco
         giocatoreAttivo = chiIniziaQuestoRound;
@@ -1041,6 +1090,7 @@ function distribuisciNuoveMani() {
         if (giocatoreAttivo === 0) {
             statoGioco = 'turno-giocatore';
             aggiornaMessaggioStato("È il tuo turno! Gioca una carta.");
+            if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.aggiornaPulsanteBuona();
         } else {
             statoGioco = 'turno-computer';
             const nomeIA = ottieniNomeGiocatore(giocatoreAttivo);
@@ -1065,6 +1115,7 @@ function renderManoGiocatore() {
         
         const pos = card.getSpritePosition();
         el.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
+        if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.decoraCartaDOM(el, card);
         
         if (cartaSelezionata && cartaSelezionata.id === card.id) {
             el.classList.add('selezionata');
@@ -1092,7 +1143,8 @@ function renderManoAvversario(idx, containerId) {
     
     document.getElementById(labelId).textContent = (window.currentLang === 'en') ? `Cards: ${mani[idx].length}` : `Carte: ${mani[idx].length}`;
     
-    const scopriSempre = (carteScoperteAttive === true);
+    const scopriSempre = (carteScoperteAttive === true) ||
+        (variante === 'cirulla' && idx === 2 && window.ScopaCirulla && window.ScopaCirulla.isManoPCScoperta());
     
     mani[idx].forEach(card => {
         const el = document.createElement('div');
@@ -1102,6 +1154,7 @@ function renderManoAvversario(idx, containerId) {
         if (scopriSempre) {
             const pos = card.getSpritePosition();
             el.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
+            if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.decoraCartaDOM(el, card);
         } else {
             el.classList.add('coperta-blu');
         }
@@ -1124,6 +1177,7 @@ function renderTavolo() {
         
         const pos = card.getSpritePosition();
         el.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
+        if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.decoraCartaDOM(el, card);
         
         if (tavoloSelezionate.some(c => c.id === card.id)) {
             el.classList.add('selezionata');
@@ -1228,6 +1282,7 @@ function aggiornaDettaglioProgressivo() {
     // Mostra/nascondi righe in base alla variante
     document.querySelectorAll('.prog-row-classica').forEach(r => r.style.display = variante === 'bresciana' ? 'none' : '');
     document.querySelectorAll('.prog-row-bresciana').forEach(r => r.style.display = variante === 'bresciana' ? '' : 'none');
+    document.querySelectorAll('.prog-row-cirulla').forEach(r => r.style.display = variante === 'cirulla' ? '' : 'none');
 
     if (variante === 'bresciana') {
         const nCarteTu = cartePreseTu.length;
@@ -1344,6 +1399,7 @@ function aggiornaDettaglioProgressivo() {
 
     if (elPrimieraTu) elPrimieraTu.textContent = primTu;
     if (elPrimieraPC) elPrimieraPC.textContent = primPC;
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.aggiornaProgressivoUI();
     
     // Notifiche di superamento soglia metà + 1 (21 per Carte, 6 per Quadri)
     if (nCarteTu >= 21 && !notificaCarteTuFatta) {
@@ -1451,6 +1507,9 @@ function aggiornaGiocatoreAttivoUI() {
 // === LOGICA PRESE E SELEZIONE GIOCATORE ===
 
 function selezionaCartaGiocatore(card) {
+    if (variante === 'cirulla' && window.ScopaCirulla && window.ScopaCirulla.controllaParacaduteBuona(card)) {
+        return;
+    }
     if (timerMossaGiocatore) {
         clearTimeout(timerMossaGiocatore);
         timerMossaGiocatore = null;
@@ -1593,6 +1652,9 @@ function calcolaSceltePresa(playedVal, tavoloCards, carta) {
     if (variante === 'bresciana') {
         return calcolaSceltePresaBresciana(carta, tavoloCards);
     }
+    if (variante === 'cirulla' && window.ScopaCirulla) {
+        return window.ScopaCirulla.calcolaSceltePresa(carta, tavoloCards);
+    }
     return calcolaSceltePresaClassica(playedVal, tavoloCards);
 }
 
@@ -1645,6 +1707,7 @@ function trovaCombinazioniSomma(cards, target, startIndex, combinazioneCorrente,
 
 function eseguiScartoGiocatore() {
     salvaStatoCronologia();
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.onMossaFatta(0);
     statoGioco = 'animazione';
     aggiornaGiocatoreAttivoUI();
     aggiornaMessaggioStato("Calo carta...");
@@ -1686,6 +1749,7 @@ function eseguiScartoGiocatore() {
 
 function eseguiPresaGiocatore() {
     salvaStatoCronologia();
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.onMossaFatta(0);
     statoGioco = 'animazione';
     aggiornaGiocatoreAttivoUI();
     
@@ -1805,7 +1869,7 @@ function isTeamTu(chi) {
 }
 
 function creaNotificaScopa(chi) {
-    riproduciAudio("sounds/scala40/magic.mp3");
+    riproduciAudio(variante === 'cirulla' ? "sounds/scala40/ding.mp3" : "sounds/scala40/magic.mp3");
 
     if (isTeamTu(chi)) scopeRoundTu++;
     else scopeRoundPC++;
@@ -2039,6 +2103,7 @@ function passaAlProssimoTurno() {
         if (giocatoreAttivo === 0) {
             statoGioco = 'turno-giocatore';
             aggiornaMessaggioStato("È il tuo turno! Gioca una carta.");
+            if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.aggiornaPulsanteBuona();
         } else {
             statoGioco = 'turno-computer';
             const nomeIA = ottieniNomeGiocatore(giocatoreAttivo);
@@ -2117,6 +2182,10 @@ function risolviFineRound() {
 function calcolaPunteggiRound() {
     if (variante === 'bresciana') {
         calcolaPunteggiRoundBresciana();
+        return;
+    }
+    if (variante === 'cirulla' && window.ScopaCirulla) {
+        window.ScopaCirulla.calcolaPunteggiRound();
         return;
     }
     calcolaPunteggiRoundClassica();
@@ -2636,6 +2705,11 @@ function eseguiMossaComputer(giocatoreIdx) {
     if (statoGioco !== 'turno-computer') return;
     
     if (giocatoreIdx === undefined) giocatoreIdx = giocatoreAttivo;
+    if (variante === 'cirulla' && window.ScopaCirulla && window.ScopaCirulla.controllaBuonaPC()) {
+        setTimeout(() => eseguiMossaComputer(giocatoreIdx), 1400);
+        return;
+    }
+    if (variante === 'cirulla' && window.ScopaCirulla) window.ScopaCirulla.onMossaFatta(giocatoreIdx);
     
     const manoCorrente = mani[giocatoreIdx];
     
@@ -2838,11 +2912,13 @@ function eseguiMossaComputer(giocatoreIdx) {
 // Dispatcher IA
 function calcolaPunteggioPresaIA(card, captureSet, giocatoreIdx) {
     if (variante === 'bresciana') return calcolaPunteggioPresaIABresciana(card, captureSet, giocatoreIdx);
+    if (variante === 'cirulla' && window.ScopaCirulla) return window.ScopaCirulla.calcolaPunteggioPresaIA(card, captureSet);
     return calcolaPunteggioPresaIAClassica(card, captureSet);
 }
 
 function calcolaPunteggioScartoIA(card, giocatoreIdx) {
     if (variante === 'bresciana') return calcolaPunteggioScartoIABresciana(card, giocatoreIdx);
+    if (variante === 'cirulla' && window.ScopaCirulla) return window.ScopaCirulla.calcolaPunteggioScartoIA(card);
     return calcolaPunteggioScartoIAClassica(card);
 }
 
@@ -3066,6 +3142,7 @@ function clonaCarta(c) {
     if (!c) return null;
     const nuova = new Carta(c.suit, c.number);
     nuova.id = c.id;
+    if (c.valoreDichiarato) nuova.valoreDichiarato = c.valoreDichiarato;
     return nuova;
 }
 
@@ -3095,7 +3172,8 @@ function salvaStatoCronologia() {
         notificaCarteTuFatta: notificaCarteTuFatta,
         notificaCartePCFatta: notificaCartePCFatta,
         notificaQuadriTuFatta: notificaQuadriTuFatta,
-        notificaQuadriPCFatta: notificaQuadriPCFatta
+        notificaQuadriPCFatta: notificaQuadriPCFatta,
+        cirullaState: (variante === 'cirulla' && window.ScopaCirulla) ? window.ScopaCirulla.esportaSnapshot() : null
     };
     cronologiaMosse.push(snapshot);
     aggiornaStatoUndoUI();
@@ -3134,6 +3212,9 @@ function eseguiUndo() {
     notificaCartePCFatta = snapshot.notificaCartePCFatta;
     notificaQuadriTuFatta = snapshot.notificaQuadriTuFatta;
     notificaQuadriPCFatta = snapshot.notificaQuadriPCFatta;
+    if (variante === 'cirulla' && window.ScopaCirulla && snapshot.cirullaState) {
+        window.ScopaCirulla.ripristinaSnapshot(snapshot.cirullaState);
+    }
     
     // Imposta lo stato del gioco come turno giocatore
     statoGioco = 'turno-giocatore';

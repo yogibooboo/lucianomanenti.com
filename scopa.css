@@ -1136,3 +1136,157 @@ html[lang="en"] #campogioco.quattro-giocatori #btn-regole-scopa {
     border-color: #ffd700 !important;
     box-shadow: 0 0 15px rgba(255, 215, 0, 0.6) !important;
 }
+
+/* === STILI VARIANTE CIRULLA === */
+.pulsante-buona-cirulla {
+    background: linear-gradient(180deg, #ff8c2a 0%, #c93a0f 100%);
+    color: #fff;
+    border: 3px solid #ffd700;
+    padding: 13px 32px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    border-radius: 12px;
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.5);
+    animation: pulsa-buona-scopa 1.3s ease-in-out infinite;
+}
+
+@keyframes pulsa-buona-scopa {
+    0%, 100% {
+        transform: translateX(-50%) scale(1);
+        box-shadow: 0 0 18px rgba(255, 215, 0, 0.65), 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    50% {
+        transform: translateX(-50%) scale(1.07);
+        box-shadow: 0 0 32px rgba(255, 215, 0, 0.95), 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+}
+
+.badge-matta-cirulla {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #c9302c;
+    color: #ffd700;
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+.btn-matta-cirulla {
+    min-width: 48px;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #3a7a4a, #2a5a3a);
+    border: 1px solid #6b9b7a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+}
+.btn-matta-cirulla:hover {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #ffd700;
+}
+
+/* === VIE DI FUGA CANONICHE NELLA FINESTRA DI INIZIO (11.2) === */
+#modale-inizio {
+    padding-bottom: 48px;
+}
+
+#nota-variante {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #fff8d6;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin: 0;
+}
+
+.lang-switch-modale {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    z-index: 1;
+}
+
+.lang-switch-modale a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0 9px;
+    box-sizing: border-box;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.lang-switch-modale a.active {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+
+.lang-switch-modale a:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.btn-angolo-modale {
+    position: absolute;
+    bottom: 12px;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    font-size: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #6b9b7a;
+    border-radius: 4px;
+    color: #fff;
+    transition: all 0.2s;
+}
+
+.btn-angolo-modale:hover {
+    background: rgba(0, 60, 20, 0.7);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-angolo-modale.sinistra { left: 14px; }
+.btn-angolo-modale.destra   { right: 14px; }
+
+.btn-angolo-modale.home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.btn-angolo-modale.home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}

@@ -61,7 +61,10 @@
 		<div id="lang-it">
 			<h1>Regole della Scopa</h1>
 
-			<p style="font-size: 0.95em; color: #555;"><a href="#bresciana" style="color: #3498db;">Vedi qui le regole della Variante Bresciana.</a></p>
+			<p style="font-size: 0.95em; color: #555;">
+				<a href="#bresciana" style="color: #3498db;">Vedi qui le regole della Variante Bresciana.</a> &nbsp;|&nbsp;
+				<a href="#cirulla" style="color: #3498db;">Vedi qui le regole della Variante Cirulla.</a>
+			</p>
 
 			<p>La <strong>Scopa</strong> &egrave; uno dei giochi di carte pi&ugrave; famosi, tradizionali e amati in Italia. Si gioca con un mazzo di <strong>40 carte</strong> (napoletane o francesi ridotte, con valori da Asso a Re, dove l'Asso vale 1, le carte da 2 a 7 mantengono il loro valore nominale e le figure Jack, Donna e Re valgono rispettivamente 8, 9 e 10).</p>
 
@@ -217,7 +220,7 @@
 			<hr style="border: 0; border-top: 3px solid #ffd700; margin: 40px 0;">
 
 			<div id="bresciana">
-				<h1>Regole della Scopa Bresciana</h1>
+				<h1>Regole della Scopa Bresciana (4 in tavola / Cicera Bigia)</h1>
 
 				<p>La <strong>Scopa Bresciana</strong> è una variante della Scopa molto intrigante e ricca di possibilità di punteggio. È giocata con il mazzo bresciano da <strong>52 carte</strong> (4 semi: Spade, Denari, Coppe, Bastoni — con valori da Asso a Re, dove le figure Fante, Cavallo e Re non hanno valore numerico per le somme). Il sistema di punteggio è diverso da quello classico e prevede numerosi punti aggiuntivi legati alle spade e a carte speciali.</p>
 
@@ -287,6 +290,48 @@
 
 				<h3>Napola (progressiva)</h3>
 				<p>Durante il gioco viene segnalato ogni volta che un giocatore raggiunge o estende la sequenza della Napola. Il pannello di gioco mostra la sequenza delle spade colorata: <span style="color:green;font-weight:bold">verde</span> per le carte raccolte da noi, <span style="color:#e74c3c;font-weight:bold">rosso</span> per quelle raccolte dall'avversario. Nella tabella di fine round, quando la Napola è diventata impossibile (Asso, 2 e 3 di Spade divisi tra i due giocatori), chi non l'ha realizzata vede il simbolo <span style="color:#e74c3c;font-weight:bold">X</span> al posto dello zero.</p>
+
+				<p style="text-align: center;"><a href="scopa.html" onclick="goBack(); return false;" class="play-btn">Chiudi</a></p>
+			</div>
+
+			<a id="cirulla-intro" style="display:block; position:relative; top:-160px; visibility:hidden;"></a>
+			<hr style="border: 0; border-top: 3px solid #ffd700; margin: 40px 0;">
+
+			<div id="cirulla">
+				<h1>Regole della Cirulla (Variante Ligure)</h1>
+
+				<p style="font-style: italic; color: #555;">Questa variante &egrave; stata gentilmente richiesta da Maria.</p>
+
+				<p>La <strong>Cirulla</strong> (o <em>ciapachinze</em>) &egrave; la celebre variante ligure della Scopa. Si gioca in <strong>2 giocatori</strong> con un mazzo di <strong>40 carte</strong> (francesi, napoletane o bresciane), 3 carte a testa e 4 scoperte sul tavolo, fino a <strong>51 punti</strong> (o 21 / 31 a scelta).</p>
+
+				<h2>1. Controllo iniziale del tavolo</h2>
+				<ul>
+					<li>Se tra le 4 carte scoperte iniziali ci sono <strong>due o pi&ugrave; Assi</strong>, la smazzata &egrave; nulla e si ridistribuisce.</li>
+					<li>Se la somma delle 4 carte a terra &egrave; <strong>15</strong>, il mazziere le raccoglie subito e segna <strong>1 scopa</strong>; se la somma &egrave; <strong>30</strong>, segna <strong>2 scope</strong>.</li>
+					<li>Se tra le 4 carte c'&egrave; la <strong>Matta</strong> (7 di Cuori / Coppe), pu&ograve; assumere un valore da 1 a 10 per raggiungere 15 o 30.</li>
+				</ul>
+
+				<h2>2. Prese speciali</h2>
+				<ul>
+					<li><strong>Carta uguale o somma uguale</strong>: senza obbligo di prendere la carta singola (es. con 1, 3 e 4 a terra e un 4 in mano puoi scegliere tra il 4 singolo e 1+3).</li>
+					<li><strong>Presa del 15</strong>: puoi catturare una o pi&ugrave; carte dal tavolo che, sommate alla carta giocata, diano esattamente <strong>15</strong>.</li>
+					<li><strong>Asso pigliatutto</strong>: se sul tavolo <em>non</em> ci sono altri Assi, l'Asso cattura tutte le carte a terra e vale <strong>Scopa</strong> (salvo sull'ultima presa della smazzata). Se c'&egrave; gi&agrave; un Asso a terra, prende solo quell'Asso.</li>
+				</ul>
+
+				<h2>3. Le Buone (Accuse) e la Matta</h2>
+				<ul>
+					<li><strong>Buona da 3 (B&agrave;rsega)</strong>: prima di giocare la prima carta di una mano di 3 carte, se la somma delle 3 carte &egrave; <strong>&le; 9</strong> puoi premere <strong>BUSSA!</strong> per segnare subito <strong>+3 punti</strong> (mostrando le carte).</li>
+					<li><strong>Buona da 10 (Decino)</strong>: se hai in mano <strong>tre carte dello stesso valore</strong>, puoi bussare per segnare subito <strong>+10 punti</strong>.</li>
+					<li><strong>Matta (7 di Cuori / Coppe)</strong>: pu&ograve; assumere qualsiasi valore da 1 a 10 per completare una Buona da 3 o un Decino, mantenendo il valore dichiarato per tutta la smazzata (se dichiarata Asso vale anche come <em>Asso pigliatutto</em>, salvo altro Asso a terra); a fine smazzata torna un normale 7 di Cuori per la Primiera e per la smazzata successiva.</li>
+				</ul>
+
+				<h2>4. Punti di Fine Smazzata</h2>
+				<ul>
+					<li><strong>Scope e Buone</strong> accumulate durante la smazzata, pi&ugrave; i 4 punti classici (<strong>Carte</strong> 21+, <strong>Quadri/Denari</strong> 6+, <strong>Settebello</strong>, <strong>Primiera</strong>).</li>
+					<li><strong>Piccola</strong>: Asso, 2 e 3 di Quadri/Denari valgono <strong>3 punti</strong>, pi&ugrave; 1 punto per ogni carta consecutiva fino al 6 (massimo 6 punti).</li>
+					<li><strong>Grande</strong>: Fante, Donna/Cavallo e Re di Quadri/Denari valgono <strong>5 punti</strong>.</li>
+					<li><strong>Cappotto</strong>: catturare tutti e 10 i Quadri/Denari assegna la <strong>vittoria immediata</strong> della partita.</li>
+				</ul>
 
 				<p style="text-align: center;"><a href="scopa.html" onclick="goBack(); return false;" class="play-btn">Chiudi</a></p>
 			</div>
