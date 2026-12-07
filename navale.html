@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis alla Battaglia Navale Solitario: i numeri a bordo griglia dicono quante caselle di nave ci sono in ogni riga e colonna. Si gioca da soli, senza avversario: le navi si trovano ragionando, non sparando.">
 
-    <link rel="stylesheet" href="navale.css?v=2.1" />
+    <link rel="stylesheet" href="navale.css?v=2.2" />
 
     <script>
         window.gameConfig = { gaPrefix: 'NAVALE_' };
@@ -130,6 +130,13 @@
                      mostra site.js solo con PUBBLICITA acceso; a pubblicita'
                      spenta sparisce invece di restare un riquadro vuoto. -->
                 <div id="banner-rotante" class="solo-ad" hidden></div>
+
+                <!-- Rimando alla battaglia navale classica. A pubblicita' accesa il
+                     posto lo prende il riquadro qui sopra e questo sparisce (navale.css). -->
+                <div id="richiamo-classica">
+                    <p>Se volete giocare alla battaglia navale classica contro il computer cliccate qui:</p>
+                    <a href="battaglia-navale.html" id="btn-battaglia-classica">BATTAGLIA NAVALE</a>
+                </div>
 
                 <!-- Pannello del suggerimento: copre la colonna dei tasti quando attivo -->
                 <div id="pannello-hint">

@@ -1171,3 +1171,33 @@ a.pulsante-top {
     background: rgba(0, 40, 10, 0.55);
     border: 2px solid rgba(100, 160, 110, 0.35);
 }
+
+/* ================= RIMANDO ALLA BATTAGLIA NAVALE CLASSICA =================
+   Sotto NUOVA PARTITA. Col riquadro affiliati acceso non c'e' posto. */
+#richiamo-classica {
+    margin-top: 20px;
+    padding: 16px;
+    text-align: center;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+    background: rgba(0, 40, 10, 0.55);
+    border: 2px solid rgba(100, 160, 110, 0.35);
+    border-radius: 10px;
+}
+#richiamo-classica p { margin: 0 0 14px 0; }
+#btn-battaglia-classica {
+    display: inline-block;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(180deg, #2f6f9f 0%, #1d4766 100%);
+    border: 2px solid #7fb2d6;
+    border-radius: 8px;
+    transition: filter 0.15s;
+}
+#btn-battaglia-classica:hover { filter: brightness(1.2); }
+#banner-rotante:not([hidden]) ~ #richiamo-classica { display: none; }
