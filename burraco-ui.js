@@ -30,10 +30,20 @@ window.setLanguage = function(lang) {
     }
 }
 
+// I titoli dei due riquadri delle combinazioni. Cambiano con la lingua (da
+// updateUILabels) e con la modalita' (da iniziaPartita): in 1v1 dicono "Tu" e
+// "Avversario", vedi window.tSquadra.
+window.aggiornaEtichetteSquadre = function () {
+    var n = document.getElementById('label-noi');
+    var l = document.getElementById('label-loro');
+    if (n) n.textContent = window.tSquadra(0);
+    if (l) l.textContent = window.tSquadra(1);
+};
+
 window.updateUILabels = function() {
     console.log('updateUILabels called, currentLang:', window.currentLang);
     const labels = [
-        'label-noi', 'label-loro', 'label-scarti', 'label-giocatore',
+        'label-scarti', 'label-giocatore',
         'modal-nuova-titolo', 'label-modalita', 'label-compagno-desc',
         'label-tipo-partita', 'label-mano-singola', 'label-partita-punti',
         'label-limite-custom', 'label-limite-pers', 'btn-inizia',
@@ -76,6 +86,8 @@ window.updateUILabels = function() {
     
     const btnScoperte = document.getElementById('btn-scoperte');
     if (btnScoperte) btnScoperte.textContent = window.t('btn-scoperte');
+
+    window.aggiornaEtichetteSquadre();
 
     const pozzettoNoi = document.getElementById('label-pozzetto-noi');
     if (pozzettoNoi) {
@@ -413,6 +425,7 @@ function setupEventi() {
         // Salva preferenze per la prossima apertura del modale
         try {
             localStorage.setItem('burraco_prefs', JSON.stringify({
+                modalita: modalita,
                 tipoPartita: tipoPartita,
                 limiteSelVal: limiteSelVal,
                 limiteCustom: tipoPartita === 'torneo' && limiteSelVal === 'custom'
@@ -723,10 +736,13 @@ function renderGiocatori() {
         $('#nome-avv-dx').textContent = game.giocatori[3].nome;
         renderAvatar('#avatar-avv-dx', game.giocatori[3]);
     } else {
-        // 1v1 - solo avversario in alto
-        renderManoAvversario(game.giocatori[1], '#carte-avv-sx', '#ncarte-avv-sx');
-        $('#nome-avv-sx').textContent = game.giocatori[1].nome;
-        renderAvatar('#avatar-avv-sx', game.giocatori[1]);
+        // 1v1 - un solo avversario, e siede in ALTO. Riusa la sedia del
+        // compagno (gli id restano quelli: e' solo il posto in alto, non un
+        // compagno) perche' li' la mano e' orizzontale e collaudata. Le due
+        // sedie laterali le nasconde il CSS sotto `body.modalita-1v1`.
+        renderManoAvversario(game.giocatori[1], '#carte-compagno', '#ncarte-compagno');
+        $('#nome-compagno').textContent = game.giocatori[1].nome;
+        renderAvatar('#avatar-compagno', game.giocatori[1]);
     }
 }
 
@@ -2887,9 +2903,10 @@ function _buildAutomaConfigModal() {
     }
 
     function posOpts(selVal) {
+        // In 1v1 la sedia 1 e' in alto, non a sinistra (vedi creaGiocatori).
         var defs = [
             [0, '↓ Basso (Noi)'],
-            [1, '← Sinistra (Loro)']
+            [1, is2v2 ? '← Sinistra (Loro)' : '↑ Alto (Loro)']
         ];
         if (is2v2) { defs.push([2, '↑ Alto (Noi)']); defs.push([3, '→ Destra (Loro)']); }
         return defs.map(function(d) {
@@ -2907,8 +2924,10 @@ function _buildAutomaConfigModal() {
     var rightRow = is2v2
         ? '<div style="display:flex;align-items:center;gap:6px"><span style="color:#fc8;font-size:12px;min-width:84px">→ Destra:</span><select id="ac-right" style="' + si + '">' + persOpts(cfg.rightId) + '</select></div>'
         : '';
-    var squadraNoi  = is2v2 ? 'Noi (↓↑)' : 'Noi (↓)';
-    var squadraLoro = is2v2 ? 'Loro (←→)' : 'Loro (←)';
+    var squadraNoi  = is2v2 ? 'Noi (↓↑)' : 'Tu (↓)';
+    var squadraLoro = is2v2 ? 'Loro (←→)' : 'Avversario (↑)';
+    var engNoi      = is2v2 ? 'Squadra Noi:' : 'Tu:';
+    var engLoro     = is2v2 ? 'Squadra Loro:' : 'Avversario:';
 
     modalEl.innerHTML =
         '<h2 style="color:#8cf;font-size:16px;margin:0 0 12px;text-align:center">Configurazione Automa</h2>' +
@@ -2926,7 +2945,7 @@ function _buildAutomaConfigModal() {
         '<div id="ac-div-indiv" style="padding-left:18px;margin-bottom:4px;' + (cfg.modoPersonaggi === 'individuali' ? '' : nodisp) + '">' +
             '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="color:#8cf;font-size:12px;min-width:84px">↓ Basso:</span><select id="ac-bottom" style="' + si + '">' + persOpts(cfg.bottomId) + '</select></div>' +
             topRow +
-            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="color:#fc8;font-size:12px;min-width:84px">← Sinistra:</span><select id="ac-left" style="' + si + '">' + persOpts(cfg.leftId) + '</select></div>' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="color:#fc8;font-size:12px;min-width:84px">' + (is2v2 ? '← Sinistra' : '↑ Alto') + ':</span><select id="ac-left" style="' + si + '">' + persOpts(cfg.leftId) + '</select></div>' +
             rightRow +
         '</div>' +
         '</fieldset>' +
@@ -2936,8 +2955,8 @@ function _buildAutomaConfigModal() {
             var engOpts = function(selId) { return engines.map(function(e) { return '<option value="' + e.id + '"' + (e.id === selId ? ' selected' : '') + '>' + e.nome + '</option>'; }).join(''); };
             return '<fieldset style="border:1px solid #456;border-radius:6px;padding:8px 12px;margin-bottom:10px">' +
             '<legend style="color:#aaa;font-size:11px;padding:0 4px;text-transform:uppercase">Motori AI</legend>' +
-            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="color:#8cf;font-size:12px;min-width:90px">Squadra Noi:</span><select id="ac-eng-noi" style="' + si + '">' + engOpts(cfg.engineNoi || 'A') + '</select></div>' +
-            '<div style="display:flex;align-items:center;gap:8px"><span style="color:#fc8;font-size:12px;min-width:90px">Squadra Loro:</span><select id="ac-eng-loro" style="' + si + '">' + engOpts(cfg.engineLoro || 'A') + '</select></div>' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="color:#8cf;font-size:12px;min-width:90px">' + engNoi + '</span><select id="ac-eng-noi" style="' + si + '">' + engOpts(cfg.engineNoi || 'A') + '</select></div>' +
+            '<div style="display:flex;align-items:center;gap:8px"><span style="color:#fc8;font-size:12px;min-width:90px">' + engLoro + '</span><select id="ac-eng-loro" style="' + si + '">' + engOpts(cfg.engineLoro || 'A') + '</select></div>' +
             '</fieldset>';
         })() +
 
@@ -5406,6 +5425,12 @@ function _ripristinaPrefsModal() {
     try {
         var prefs = JSON.parse(localStorage.getItem('burraco_prefs') || 'null');
         if (prefs) {
+            // Chi gioca in due non vuole riscegliere "1 vs 1" ogni volta. Le
+            // preferenze vecchie non hanno il campo: li' resta il 2v2 dell'HTML.
+            if (prefs.modalita) {
+                var radioMod = document.querySelector('input[name="modalita"][value="' + prefs.modalita + '"]');
+                if (radioMod) radioMod.checked = true;
+            }
             var radioTipo = document.querySelector('input[name="tipo-partita"][value="' + prefs.tipoPartita + '"]');
             if (radioTipo) radioTipo.checked = true;
             if (prefs.tipoPartita === 'torneo' && selLimite) {

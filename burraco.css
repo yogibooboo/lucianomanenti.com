@@ -1454,39 +1454,22 @@ body {
     color: #2a2a2a;
 }
 
-/* === RESPONSIVE per 1v1 === */
-body.modalita-1v1 #area-compagno,
+/* === 1v1: due sedie invece di quattro (6/12/2026) ===
+   In due l'avversario siede IN ALTO, al posto che nel 2v2 e' del compagno:
+   quel posto ha la mano orizzontale e la geometria gia' collaudata, mentre le
+   sedie laterali disegnano una colonna verticale di 11 carte che in cima non
+   ci starebbe. La scelta si fa in `creaGiocatori` dando 'top' come posizione,
+   e da quella discendono gratis badge mazziere, evidenziazione del turno e
+   animazione della distribuzione, che vanno tutti per `posizione`.
+
+   Qui quindi serve solo far sparire le due sedie laterali. Le aree delle
+   combinazioni restano quelle del 2v2: in due ogni giocatore e' la sua
+   squadra, quindi i due riquadri Noi/Loro affiancati vanno bene come sono.
+   (Il blocco che stava qui prima spostava anche loro: era scritto per una
+   disposizione del tavolo che non esiste piu'.) */
+body.modalita-1v1 #area-avversario-sx,
 body.modalita-1v1 #area-avversario-dx {
     display: none;
-}
-
-body.modalita-1v1 #area-avversario-sx {
-    left: 50%;
-    top: 5px;
-    transform: translateX(-50%);
-    width: 700px;
-    height: 80px;
-    flex-direction: row;
-}
-
-body.modalita-1v1 #carte-avv-sx {
-    flex-direction: row;
-}
-
-body.modalita-1v1 #combinazioni-loro {
-    left: 50%;
-    transform: translateX(-50%);
-    top: 100px;
-    width: 800px;
-    height: 180px;
-}
-
-body.modalita-1v1 #combinazioni-noi {
-    left: 50%;
-    transform: translateX(-50%);
-    top: 300px;
-    width: 800px;
-    height: 180px;
 }
 
 /* === ANIMAZIONI === */

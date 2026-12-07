@@ -26,7 +26,7 @@
     <meta name="Description"
         content="Play free Burraco card game online. No registration required. Challenge the AI in 1v1 or 2v2 modes.">
 
-    <link rel="stylesheet" href="burraco.css?v=4.24" />
+    <link rel="stylesheet" href="burraco.css?v=4.27" />
 
     <script>
         window.gameConfig = { gaPrefix: 'BUR_en_' };
@@ -219,8 +219,8 @@
                 <h2 id="modal-nuova-titolo">New Game</h2>
                 <div class="modal-content">
                     <p id="label-modalita">Mode:</p>
-                    <label style="color: #999;"><input type="radio" name="modalita" value="1v1" disabled> <span
-                            id="label-1v1">1 vs 1 (coming soon)</span></label><br>
+                    <label><input type="radio" name="modalita" value="1v1"> <span
+                            id="label-1v1">1 vs 1</span></label><br>
                     <label><input type="radio" name="modalita" value="2v2" checked> <span id="label-2v2">2 vs 2</span>
                         (<span id="label-compagno-desc">with partner</span>)</label>
                     <hr style="border:0;border-top:1px solid #555;margin:14px 0">
@@ -325,20 +325,20 @@
     <audio id="snd-dindon" src="sounds/scala40/ding.mp3"></audio>
 
     <!-- JS Files -->
-    <script src="burraco-core.js?v=10.9"></script>
+    <script src="burraco-core.js?v=10.12"></script>
     <script src="burraco-engine-default.coeffs.js?v=1.5"></script>
     <script src="burraco-engine-default.js?v=1.0"></script>
     <script src="burraco-engine-b.coeffs.js?v=1.6"></script>
     <script src="burraco-engine-b.js?v=1.0"></script>
     <script src="burraco-mazzi-seed.js?v=1.0"></script>
-    <script src="burraco-game.js?v=9.19"></script>
+    <script src="burraco-game.js?v=9.22"></script>
     <!-- Raccolta delle statistiche CHIUSA il 2 novembre 2026: ogni mano faceva un
          POST a stats/burraco.php, e SmarterStats lo contava come pagina vista.
          Il file resta dov'e', non lo chiede nessuno. Per riaprire la raccolta si
          toglie questo commento; per riaprire anche l'esperimento A/B/C serve
          in piu' rimettere AB_ATTIVO a true in burraco-game.js (vedi il commento la').
     <script src="burraco-stats.js?v=1.9"></script> -->
-    <script src="burraco-ui.js?v=12.12"></script>
+    <script src="burraco-ui.js?v=12.14"></script>
 
 </body>
 

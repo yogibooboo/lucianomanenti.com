@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 750">
+  <!-- Burraco a due giocatori: due teste una di fronte all'altra sul tappeto
+       verde, in mezzo "1 vs 1", sotto un ventaglio di sette carte di cuori,
+       che poi e' un burraco. Nessuna parola da tradurre: "BURRACO" e "1 vs 1"
+       si leggono uguali in italiano e in inglese, cosi' l'immagine e' una
+       sola. Le scritte hanno textLength, come in black-friday.svg: restano
+       nella loro riga qualunque carattere usi il browser -->
+
+  <!-- il tappeto -->
+  <rect width="1024" height="750" fill="#0a6b3c"/>
+  <g fill="#086033">
+    <circle cx="60" cy="90" r="110"/><circle cx="980" cy="700" r="130"/><circle cx="950" cy="120" r="50"/>
+  </g>
+
+  <!-- il titolo -->
+  <text x="512" y="152" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="118" fill="#ffffff" textLength="600" lengthAdjust="spacingAndGlyphs">BURRACO</text>
+  <rect x="252" y="182" width="520" height="12" rx="6" fill="#ffd700"/>
+
+  <!-- un giocatore -->
+  <g>
+    <path d="M54 470 a 96 96 0 0 1 192 0 Z" fill="#4a2f1b"/>
+    <circle cx="150" cy="330" r="74" fill="#f6cfa6"/>
+    <path d="M76 318 a 74 74 0 0 1 148 0 Z" fill="#4a2f1b"/>
+    <circle cx="148" cy="336" r="9" fill="#2b2b2b"/>
+    <circle cx="184" cy="336" r="9" fill="#2b2b2b"/>
+  </g>
+  <!-- un giocatore -->
+  <g>
+    <path d="M778 470 a 96 96 0 0 1 192 0 Z" fill="#2b2b2b"/>
+    <circle cx="874" cy="330" r="74" fill="#e8b48b"/>
+    <path d="M800 318 a 74 74 0 0 1 148 0 Z" fill="#2b2b2b"/>
+    <circle cx="832" cy="336" r="9" fill="#2b2b2b"/>
+    <circle cx="868" cy="336" r="9" fill="#2b2b2b"/>
+  </g>
+
+  <!-- in due: uno contro uno -->
+  <text x="392" y="415" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="200" fill="#ffffff" textLength="100" lengthAdjust="spacingAndGlyphs">1</text>
+  <text x="512" y="400" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="104" fill="#ffd700" textLength="120" lengthAdjust="spacingAndGlyphs">vs</text>
+  <text x="632" y="415" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="200" fill="#ffffff" textLength="100" lengthAdjust="spacingAndGlyphs">1</text>
+
+  <!-- il ventaglio: sette carte di cuori in scala, cioe' un burraco. Girano
+       tutte attorno a un punto sotto il tappeto (512 980), percio' si aprono
+       come in mano -->
+  <g transform="rotate(-27 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">5</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(-18 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">6</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(-9 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">7</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(0 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">8</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(9 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">9</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(18 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="46" lengthAdjust="spacingAndGlyphs">10</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+  <g transform="rotate(27 512 980)">
+    <rect x="452" y="545" width="120" height="180" rx="12" fill="#fdfdfd" stroke="#20201e" stroke-width="5"/>
+    <text x="470" y="596" font-family="Arial, sans-serif" font-weight="700" font-size="48" fill="#c0392b" textLength="28" lengthAdjust="spacingAndGlyphs">J</text>
+    <path transform="translate(512 668) scale(1.45)" fill="#c0392b" d="M0 30 C-32 6 -36 -15 -21 -24 C-11 -30 -2 -23 0 -15 C2 -23 11 -30 21 -24 C36 -15 32 6 0 30 Z"/>
+  </g>
+</svg>

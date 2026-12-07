@@ -302,6 +302,9 @@ function iniziaPartita() {
     // Applica classe CSS per modalita
     document.body.classList.remove('modalita-1v1', 'modalita-2v2');
     document.body.classList.add('modalita-' + game.modalita);
+    // "Noi"/"Loro" oppure "Tu"/"Avversario": si sa solo adesso, che la modalita'
+    // e' stata letta. In 2v2 riscrive le stesse due parole di prima.
+    if (typeof window.aggiornaEtichetteSquadre === 'function') window.aggiornaEtichetteSquadre();
 
     // Turni AI e scarti ancora sospesi sono della partita vecchia
     invalidaTurnoAI();
@@ -363,6 +366,16 @@ function iniziaPartita() {
         try { localStorage.setItem('burraco_mazziere', game.mazziere); } catch(e) {}
     }
 
+    // Il numero di sedie cambia fra 1v1 e 2v2, e il mazziere salvato e' quello
+    // del tavolo di ieri: tornando da quattro sedie a due, un 2 o un 3 indica
+    // una sedia che non esiste, e il badge "Mazziere" e il suo toast sparivano
+    // senza dire perche'. Fuori intervallo si risorteggia. In 2v2 non succede
+    // mai: quattro sedie contengono qualunque indice salvato in due.
+    if (!(game.mazziere >= 0 && game.mazziere < game.giocatori.length)) {
+        game.mazziere = Math.floor(Math.random() * game.giocatori.length);
+        try { localStorage.setItem('burraco_mazziere', game.mazziere); } catch(e) {}
+    }
+
     // Override mazziere per modalità automa
     if (game.autoRun && game.automaConfig && game.automaConfig.mazziere !== 'casuale') {
         var _acfg = game.automaConfig;
@@ -420,6 +433,9 @@ function creaGiocatori() {
 
     // Seleziona personaggi per i bot (in tuttiAI anche il posto "bottom" è un bot)
     // Array resultante: [left, top, right, bottom?] per 2v2, [left, bottom?] per 1v1
+    // In 1v1 la prima casella si chiama ancora "left" perche' quel nome e' la
+    // chiave salvata nella configurazione automa (cfg.leftId), ma l'avversario
+    // in due siede in ALTO: vedi sotto.
     const numBot = game.modalita === '2v2' ? (game.tuttiAI ? 4 : 3) : (game.tuttiAI ? 2 : 1);
     let personaggiSelezionati;
 
@@ -468,8 +484,13 @@ function creaGiocatori() {
         }
         game.giocatori[0].squadra = 0;
 
-        // Avversario (personaggio casuale)
-        game.giocatori.push(new Giocatore(null, 'left', false, personaggiSelezionati[0]));
+        // Avversario (personaggio casuale). Siede in ALTO, non di lato: quel
+        // posto ha la mano orizzontale, mentre 'left' e 'right' disegnano una
+        // colonna verticale (renderManoAvversario) che in due non ci sta. Da
+        // qui dipendono anche badge mazziere, evidenziazione del turno,
+        // selettore delle carte e animazione della distribuzione: vanno tutti
+        // per `posizione`, quindi con 'top' funzionano senza nessuna eccezione.
+        game.giocatori.push(new Giocatore(null, 'top', false, personaggiSelezionati[0]));
         game.giocatori[1].squadra = 1;
     }
 
@@ -2079,8 +2100,8 @@ function mostraRisultatoFinale(risultato, vinceNoi) {
         return '<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:6px 8px">' +
             '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
             '<tr><th></th>' +
-            '<th style="text-align:right;color:#8cf;padding:4px 8px">' + window.t('label-noi').toUpperCase() + '</th>' +
-            '<th style="text-align:right;color:#fc8;padding:4px 8px">' + window.t('label-loro').toUpperCase() + '</th></tr>' +
+            '<th style="text-align:right;color:#8cf;padding:4px 8px">' + window.tSquadra(0).toUpperCase() + '</th>' +
+            '<th style="text-align:right;color:#fc8;padding:4px 8px">' + window.tSquadra(1).toUpperCase() + '</th></tr>' +
             '<tr style="border-bottom:1px solid #444"><td style="padding:4px 4px;color:#ccc">' + (window.currentLang === 'it' ? 'Questa mano' : 'This hand') + '</td>' +
             cellVal(risultato.noi.totale, false) + cellVal(risultato.loro.totale, false) + '</tr>' +
             '<tr><td style="padding:4px 4px;color:#999">' + (window.currentLang === 'it' ? 'Totale precedente' : 'Previous total') + '</td>' +
@@ -2105,13 +2126,13 @@ function mostraRisultatoFinale(risultato, vinceNoi) {
         sottotitolo +
         '<div style="display:flex;gap:16px">' +
         '<div style="flex:1">' +
-        '<h3 style="color:#8cf;margin:0 0 8px;font-size:14px;text-transform:uppercase">' + window.t('label-noi').toUpperCase() + '</h3>' +
-        tabellaSquadra(risultato.noi, window.t('label-totale').toUpperCase() + ' ' + window.t('label-noi').toUpperCase()) +
+        '<h3 style="color:#8cf;margin:0 0 8px;font-size:14px;text-transform:uppercase">' + window.tSquadra(0).toUpperCase() + '</h3>' +
+        tabellaSquadra(risultato.noi, window.t('label-totale').toUpperCase() + ' ' + window.tSquadra(0).toUpperCase()) +
         '</div>' +
         '<div style="width:1px;background:#555"></div>' +
         '<div style="flex:1">' +
-        '<h3 style="color:#fc8;margin:0 0 8px;font-size:14px;text-transform:uppercase">' + window.t('label-loro').toUpperCase() + '</h3>' +
-        tabellaSquadra(risultato.loro, window.t('label-totale').toUpperCase() + ' ' + window.t('label-loro').toUpperCase()) +
+        '<h3 style="color:#fc8;margin:0 0 8px;font-size:14px;text-transform:uppercase">' + window.tSquadra(1).toUpperCase() + '</h3>' +
+        tabellaSquadra(risultato.loro, window.t('label-totale').toUpperCase() + ' ' + window.tSquadra(1).toUpperCase()) +
         '</div>' +
         colTorneo +
         '</div>' +
@@ -2561,7 +2582,8 @@ function _descriviMotore(id) {
 
 // Le sedie hanno nomi fissi nel database (noi, compagno, avv1, avv2) e non
 // seguono l'ordine del tavolo, che e' quello di creaGiocatori: 2v2 sta in
-// [bottom, left, top, right], 1v1 in [bottom, left]. La traduzione fra i due
+// [bottom, left, top, right], 1v1 in [bottom, top] (in due l'avversario siede
+// in alto, e nel database quella sedia si chiama 'avv1'). La traduzione fra i due
 // ordini vive solo qui: la usa _motoriPerSedia per spedire, e il pannello
 // Ctrl+Alt+M per mostrare. Due elenchi scritti a mano prima o poi divergono, e
 // il primo a sbagliare sarebbe quello che nessuno rilegge.
@@ -2600,8 +2622,10 @@ function _automaPersonaggiDaConfig(cfg) {
             return [findP(cfg.leftId), findP(cfg.topId), findP(cfg.rightId), findP(cfg.bottomId)];
         }
     } else { // 1v1
+        // La chiave si chiama ancora 'left' (e' quella salvata in
+        // localStorage), ma in due l'avversario siede in alto.
         if (cfg.modoPersonaggi === 'perSquadra') {
-            return [findP(cfg.sq1Id), findP(cfg.sq0Id)]; // left(1), bottom(0)
+            return [findP(cfg.sq1Id), findP(cfg.sq0Id)]; // avversario(1), bottom(0)
         } else { // individuali
             return [findP(cfg.leftId), findP(cfg.bottomId)];
         }

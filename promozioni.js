@@ -276,6 +276,22 @@
         { id: 'scale',            tipo: 'gioco', gioco: 'scale',            peso: 3, dove: ['colonne', 'fine'] },
         { id: 'metronome',        tipo: 'gioco', gioco: 'metronome',        peso: 3, dove: ['colonne', 'fine'] },
         {
+            id: 'burraco-1vs1', tipo: 'testo', peso: 10, dove: ['colonne', 'fine'], nonSu: ['burraco'],
+            immagine: 'burraco-1vs1.svg',
+            link: '/burraco.html',
+            regole: '/regole-burraco.html',
+            it: {
+                titolo: 'Burraco a due giocatori',
+                testo: 'NOVITÀ — Ora Burraco è disponibile anche a due giocatori. Gentilmente richiesto da Arianna.',
+                pulsante: 'PROVA'
+            },
+            en: {
+                titolo: 'Burraco for two players',
+                testo: 'NEW — Burraco can now be played by two players as well. Kindly requested by Arianna.',
+                pulsante: 'TRY IT'
+            }
+        },
+        {
             id: 'scrivetemi', tipo: 'testo', peso: 8, dove: ['colonne', 'fine'],
             immagine: 'busta.svg',
             link: '/aboutme.html',

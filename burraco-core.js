@@ -17,6 +17,12 @@ const burracoTranslations = {
         // UI Labels
         'label-noi': 'Noi',
         'label-loro': 'Loro',
+        'label-tu': 'Tu',
+        // Abbreviato apposta: il titolo del riquadro di destra e' allineato a
+        // destra, quindi una parola lunga cresce verso SINISTRA e finisce sotto
+        // la barra dei punteggi, che sta alla stessa altezza in mezzo al campo.
+        // Per esteso si leggeva "RSARIO".
+        'label-avversario': 'Avv.',
         'label-pozzetto': 'Pozzetto',
         'label-burraco': 'Burraco',
         'label-carte': 'carte',
@@ -83,7 +89,7 @@ const burracoTranslations = {
         'label-privacy': 'Privacy Policy',
         'label-gestisci-cookie': 'Gestisci Cookie',
         'label-chi-sono': 'Chi Sono',
-        'label-1v1': '1 vs 1 (in arrivo)',
+        'label-1v1': '1 vs 1',
         'label-2v2': '2 vs 2',
         'label-mazziere': 'Mazziere',
         'btn-prossima-mano': 'PROSSIMA MANO',
@@ -97,6 +103,8 @@ const burracoTranslations = {
         // UI Labels
         'label-noi': 'Us',
         'label-loro': 'Them',
+        'label-tu': 'You',
+        'label-avversario': 'Opp.',   // abbreviato come l'italiano, vedi sopra
         'label-pozzetto': 'Pot',
         'label-burraco': 'Burraco',
         'label-carte': 'cards',
@@ -111,7 +119,7 @@ const burracoTranslations = {
         'modal-nuova-titolo': 'New Game',
         'label-modalita': "Mode:",
         'label-compagno-desc': 'with partner',
-        'label-1v1': '1 vs 1 (coming soon)',
+        'label-1v1': '1 vs 1',
         'label-2v2': '2 vs 2',
         'label-tipo-partita': 'Game type:',
         'label-mano-singola': 'Single hand',
@@ -179,6 +187,18 @@ window.t = function(key) {
     if (!burracoTranslations[window.currentLang]) return key;
     const val = burracoTranslations[window.currentLang][key];
     return val !== undefined ? val : key;
+};
+
+// Le due squadre si chiamano "Noi" e "Loro" finche' si gioca in quattro; in due
+// non c'e' nessun "noi" da fare, e diventano "Tu" e "Avversario". Le stesse due
+// parole compaiono sul tavolo, nelle tabelle di fine mano e nel pannello
+// automa: scritte a mano in tre posti, prima o poi divergono, quindi passano
+// tutte di qui. `squadra` e' 0 (noi) oppure 1 (loro), come `giocatore.squadra`.
+window.tSquadra = function (squadra) {
+    var inDue = typeof game !== 'undefined' && game && game.modalita === '1v1';
+    return squadra === 0
+        ? window.t(inDue ? 'label-tu' : 'label-noi')
+        : window.t(inDue ? 'label-avversario' : 'label-loro');
 };
 
 const SEMI = ['C', 'Q', 'F', 'P']; // Cuori, Quadri, Fiori, Picche
