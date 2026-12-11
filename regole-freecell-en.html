@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Common site functions: GA, icons, navigation, consent banner -->
+	<script src="site.js" defer></script>
+
+	<title>FreeCell Solitaire Rules - How to Play - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-freecell-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-freecell.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-freecell-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-freecell.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Complete rules of FreeCell Solitaire: free cells, foundations, multi-card supermoves, numbered deals and controls.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="freecell-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-freecell.html" id="btn-it">Italiano</a>
+			<a href="regole-freecell-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>FreeCell Solitaire Rules</h1>
+
+		<p style="font-style: italic; color: #555;">This game was kindly requested by Lisa.</p>
+
+		<p><strong>FreeCell</strong> is one of the most strategic card solitaires ever invented: unlike most patience games, all <strong>52 cards</strong> are dealt face-up from the very start, so almost every deal can be solved purely through skill and planning.</p>
+
+		<h2>Objective</h2>
+		<p>Move all 52 cards to the <strong>4 foundations</strong> at the top right (Spades &#9824;, Hearts &#9829;, Diamonds &#9830;, Clubs &#9827;), building each suit up in ascending order from <strong>Ace to King</strong>.</p>
+
+		<h2>The Board</h2>
+		<ul>
+			<li><strong>8 tableau columns</strong>: all 52 cards are dealt face-up at the start (7 cards in the first 4 columns, 6 in the last 4).</li>
+			<li><strong>4 free cells</strong> (top left): each can hold <strong>one single card</strong> temporarily so you can uncover cards beneath it.</li>
+			<li><strong>4 foundations</strong> (top right): build each suit up from Ace to King (A, 2, 3 &hellip; J, Q, K).</li>
+		</ul>
+
+		<h2>Moving Cards</h2>
+		<ul>
+			<li><strong>On the tableau</strong>: stack cards in descending order with <strong>alternating colors</strong> (red on black or black on red, e.g. a 6 of Hearts on a 7 of Spades).</li>
+			<li><strong>Empty column</strong>: any single card (or valid sequence) may be moved into an empty column.</li>
+			<li><strong>Multi-card moves</strong>: strictly speaking, you move one card at a time by parking the others in free cells and reassembling them. For convenience, the game lets you move an entire ordered sequence in one gesture as long as there is enough empty space: with <strong>4 empty free cells</strong> you can move up to <strong>5 cards</strong> (4 parked plus 1), with 3 free cells up to 4 cards, and so on. In addition, <strong>each empty column doubles</strong> that limit (e.g. 4 empty free cells + 1 empty column = up to 10 cards; however, if you move cards <em>into</em> that empty column, it does not count as temporary space). No math needed: the center <strong>MAX</strong> box always shows how many cards you can move onto another card, and whenever an empty column is available it also shows how many you can move into an empty column.</li>
+		</ul>
+
+		<h2>Controls &amp; Features</h2>
+		<ul>
+			<li><strong>Drag or click</strong>: drag any card or valid sequence, or click to select and click the destination.</li>
+			<li><strong>Double-click (or right-click)</strong>: quickly sends an exposed card to its foundation (if legal) or to an empty free cell.</li>
+			<li><strong>Safe auto-foundation</strong>: when enabled, automatically sends Aces, 2s, and any card no longer needed on the tableau (meaning both foundations of the opposite color are already high enough that no lower card will need to stack on it). To send a card earlier, just double-click it. Once all columns are sorted, the game auto-completes.</li>
+			<li><strong>Numbered deals (1&ndash;32000)</strong>: uses the classic FreeCell deal generator so you can replay or share any deal number.</li>
+			<li><strong>Undo (Ctrl+Z)</strong>, <strong>Hint (H)</strong>, and <strong>Restart</strong> to replay the same deal from scratch.</li>
+		</ul>
+
+		<h2>Strategy Tips</h2>
+		<ul>
+			<li><strong>Study the board before your first move</strong>: locate where the Aces and 2s are buried and plan which column to uncover first.</li>
+			<li><strong>Keep free cells open</strong>: the 4 free cells are your breathing room. Filling all 4 quickly locks the board &mdash; use them only with a clear goal and empty them as soon as you can.</li>
+			<li><strong>Create an empty column early</strong>: an empty column is far more valuable than a single free cell because it doubles how many cards you can move at once and lets you park ordered sequences.</li>
+			<li><strong>Fill empty columns wisely</strong>: avoid wasting an empty column on a lone low card. Whenever possible, move a <strong>King</strong> (or a long high-ranking sequence) into it so you can build on it without having to move it again.</li>
+			<li><strong>Don't rush cards to the foundations</strong>: sometimes a mid-rank card (like a 5 or 6) is still useful on the tableau to hold opposite-color cards. Leaving <em>Safe auto-foundation</em> on helps prevent premature moves.</li>
+			<li><strong>Work toward one goal at a time</strong>: rather than making random legal moves, focus on a concrete step (such as freeing an Ace or clearing the shortest column), and feel free to use <strong>Undo</strong> to test an alternative line.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="freecell-en.html" onclick="goBack(); return false;" class="play-btn">Play FreeCell</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'freecell-en.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

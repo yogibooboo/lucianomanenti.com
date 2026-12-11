@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Common site functions: GA, icons, audio, navigation, consent banner -->
+    <script src="site.js"></script>
+
+    <title>Eight Off Solitaire Online Free - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/eightoff-en.html">
+    <link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/eightoff.html">
+    <link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/eightoff-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/eightoff.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Play Eight Off Solitaire free online without registration. 8 reserve cells, build down by suit, Kings in empty columns, 32,000 numbered deals, unlimited undo and hints.">
+
+    <link rel="stylesheet" href="eightoff.css?v=1.1" />
+
+    <script>
+        window.gameConfig = { gaPrefix: 'EIGHTOFF_en_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <div id="campogioco">
+
+            <!-- Language switcher and audio -->
+            <div id="lang-switcher">
+                <a href="eightoff.html" class="btn-lang" id="btn-lang-it" title="Italiano">IT</a>
+                <a href="eightoff-en.html" class="btn-lang active" id="btn-lang-en" title="English">EN</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio"></div>
+            </div>
+
+            <div id="titolo">EIGHT OFF <span id="titolo-firma">LUCIANO</span></div>
+
+            <div id="barra-stats">
+                <span>Deal <strong id="stat-deal">#1</strong></span>
+                <span>&bull;</span>
+                <span>Moves: <strong id="stat-moves">0</strong></span>
+                <span>&bull;</span>
+                <span>Time: <strong id="stat-time">00:00</strong></span>
+            </div>
+
+            <div id="barra-azioni">
+                <button type="button" id="btn-undo" class="pulsante2" title="Undo last move (Ctrl+Z)" disabled>&#8630; Undo</button>
+                <button type="button" id="btn-hint" class="pulsante2" title="Suggest a move (H)">&#128161; Hint</button>
+                <button type="button" id="btn-restart" class="pulsante2" title="Restart this same deal" disabled>Restart</button>
+                <button type="button" id="btn-nuova" class="pulsante2">New</button>
+            </div>
+
+            <div id="messaggio-stato" aria-live="polite"></div>
+
+            <!-- 8 Reserve Cells -->
+            <div id="riga-celle">
+                <div class="slot-carta" id="free-0"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-1"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-2"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-3"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-4"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-5"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-6"><span class="slot-label">Free</span></div>
+                <div class="slot-carta" id="free-7"><span class="slot-label">Free</span></div>
+            </div>
+
+            <!-- Tableau: 8 columns -->
+            <div id="tableau">
+                <div class="colonna-tableau" id="col-0"></div>
+                <div class="colonna-tableau" id="col-1"></div>
+                <div class="colonna-tableau" id="col-2"></div>
+                <div class="colonna-tableau" id="col-3"></div>
+                <div class="colonna-tableau" id="col-4"></div>
+                <div class="colonna-tableau" id="col-5"></div>
+                <div class="colonna-tableau" id="col-6"></div>
+                <div class="colonna-tableau" id="col-7"></div>
+            </div>
+
+            <!-- Right column: MAX + 4 vertical Foundations -->
+            <div id="colonna-basi">
+                <div id="centro-badge" title="Maximum same-suit cards movable together">
+                    <span>MAX</span>
+                    <span class="badge-num" id="badge-max-num">5</span>
+                </div>
+                <div class="slot-carta base-slot" id="base-0"><span class="slot-label">&#9824;</span></div>
+                <div class="slot-carta base-slot seme-rosso" id="base-1"><span class="slot-label">&#9829;</span></div>
+                <div class="slot-carta base-slot seme-rosso" id="base-2"><span class="slot-label">&#9830;</span></div>
+                <div class="slot-carta base-slot" id="base-3"><span class="slot-label">&#9827;</span></div>
+            </div>
+
+            <!-- Layer for drag & drop and flying cards -->
+            <div id="drag-layer"></div>
+
+            <!-- Canonical bottom bar -->
+            <a href="aboutme-en.html" target="_blank" id="btn-scrivetemi">Write to me</a>
+            <a href="regole-eightoff-en.html" target="_blank" id="btn-regole" class="pulsante2">RULES</a>
+
+            <div class="legal-links-text">
+                <a href="privacy-en.html" target="_blank" id="label-privacy">Privacy Policy</a>
+                <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)"
+                    id="label-gestisci-cookie">Manage Cookies</a>
+            </div>
+
+            <div class="link-giochi">
+                <a href="freecell-en.html" class="pulsante-link">FreeCell</a>
+                <a href="klondike-en.html" class="pulsante-link">Klondike</a>
+                <a href="spider-en.html" class="pulsante-link">Spider</a>
+                <a href="scopa-en.html" class="pulsante-link">Scopa</a>
+                <a href="burraco-en.html" class="pulsante-link">Burraco</a>
+                <a href="scala40-en.html" class="pulsante-link">Scala 40</a>
+                <a href="index-en.html" class="pulsante-link pulsante-home">ALL GAMES</a>
+            </div>
+
+            <!-- ── Modals ─────────────────────────────────────────────── -->
+            <div id="schermo"></div>
+
+            <!-- 1. New Game Modal -->
+            <div class="modal" id="modal-nuova">
+                <h2>Eight Off Solitaire</h2>
+                <div class="modal-content">
+                    <p style="margin-bottom: 8px;"><strong>Choose a deal</strong></p>
+                    <p style="margin-bottom: 10px;">
+                        <label><input type="radio" name="tipo-partita" id="radio-casuale" checked> Random deal</label>
+                        <label><input type="radio" name="tipo-partita" id="radio-numero"> Deal # (1&ndash;32000):</label>
+                        <input type="number" id="input-numero-partita" min="1" max="32000" value="1">
+                    </p>
+                    <hr class="modal-sep">
+                    <p>
+                        <label><input type="checkbox" id="chk-auto-basi" checked> Automatically send cards to foundations</label>
+                    </p>
+                </div>
+
+                <button type="button" class="btn-modal preferito" id="btn-inizia">START</button>
+
+                <!-- Canonical escape links -->
+                <div class="lang-switch-modale">
+                    <a href="eightoff.html" id="btn-lang-it-modale" title="Italiano">IT</a>
+                    <a href="eightoff-en.html" class="active" id="btn-lang-en-modale" title="English">EN</a>
+                </div>
+                <a href="regole-eightoff-en.html" target="_blank" id="btn-regole-modale"
+                    class="btn-angolo-modale sinistra">RULES</a>
+                <a href="index-en.html" id="btn-home-modale" class="btn-angolo-modale destra home">ALL GAMES</a>
+            </div>
+
+            <!-- 2. Confirm Abandon Modal -->
+            <div class="modal" id="modal-conferma">
+                <h2>Game in progress</h2>
+                <div class="modal-content centrato">
+                    <p>Do you really want to abandon this game and start a new one?</p>
+                </div>
+                <button type="button" class="btn-modal preferito" id="btn-conferma-no">KEEP PLAYING</button>
+                <button type="button" class="btn-modal secondario" id="btn-conferma-si">YES, NEW GAME</button>
+            </div>
+
+            <!-- 3. Victory Modal -->
+            <div class="modal" id="modal-vittoria">
+                <h2 id="vittoria-titolo">Congratulations! You won!</h2>
+                <div class="modal-content centrato">
+                    <p id="vittoria-stats" style="font-size: 15px; font-weight: bold; color: #fff; margin-bottom: 6px;"></p>
+                    <p id="vittoria-sessione" style="font-size: 13px; color: #cde8cd;"></p>
+                </div>
+                <button type="button" class="btn-modal preferito" id="btn-vittoria-nuova">NEW GAME</button>
+                <button type="button" class="btn-modal secondario" id="btn-vittoria-opzioni">CHOOSE DEAL NUMBER</button>
+            </div>
+
+        </div><!-- /campogioco -->
+
+    </div><!-- /main-container -->
+
+    <!-- Sounds -->
+    <audio id="snd-carta" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
+    <audio id="snd-scarta" src="sounds/scala40/cardslide1.mp3" preload="auto"></audio>
+    <audio id="snd-base" src="sounds/scala40/cardplace3.mp3" preload="auto"></audio>
+    <audio id="snd-distribuisci" src="sounds/scala40/distribuisci.mp3" preload="auto"></audio>
+    <audio id="snd-tada" src="sounds/scala40/tada.mp3" preload="auto"></audio>
+
+    <script src="eightoff.js?v=1.2"></script>
+</body>
+
+</html>

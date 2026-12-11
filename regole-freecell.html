@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole del Solitario FreeCell - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-freecell.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-freecell.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-freecell-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-freecell.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole complete del Solitario FreeCell: celle libere, basi, spostamento multiplo, partite numerate e comandi di gioco.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="freecell.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-freecell.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-freecell-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole del Solitario FreeCell</h1>
+
+		<p style="font-style: italic; color: #555;">Questo gioco &egrave; stato gentilmente richiesto da Lisa.</p>
+
+		<p>Il <strong>FreeCell</strong> &egrave; uno dei solitari di carte pi&ugrave; strategici e apprezzati: a differenza di altri solitari, tutte le <strong>52 carte</strong> sono scoperte fin dall'inizio, quindi quasi nessuna partita &egrave; affidata alla fortuna e la quasi totalit&agrave; delle distribuzioni &egrave; risolvibile con la logica.</p>
+
+		<h2>Scopo del gioco</h2>
+		<p>Spostare tutte le 52 carte nelle <strong>4 basi</strong> in alto a destra (Picche &#9824;, Cuori &#9829;, Quadri &#9830;, Fiori &#9827;), ordinando ciascun seme in ordine crescente dall'<strong>Asso al Re</strong>.</p>
+
+		<h2>Il tavolo</h2>
+		<ul>
+			<li><strong>8 colonne (tableau)</strong>: all'inizio tutte le 52 carte vengono distribuite scoperte (7 carte nelle prime 4 colonne, 6 nelle ultime 4).</li>
+			<li><strong>4 celle libere</strong> (in alto a sinistra): possono ospitare <strong>una sola carta</strong> ciascuna come parcheggio temporaneo per liberare le carte sottostanti.</li>
+			<li><strong>4 basi</strong> (in alto a destra): dove si costruiscono le scale crescenti per seme (A, 2, 3 &hellip; J, Q, K).</li>
+		</ul>
+
+		<h2>Come si muovono le carte</h2>
+		<ul>
+			<li><strong>Sulle colonne</strong>: una carta pu&ograve; essere appoggiata su un'altra di <strong>colore opposto</strong> (rosso su nero o nero su rosso) e di valore immediatamente <strong>superiore</strong> (es. un 6 di Cuori su un 7 di Picche).</li>
+			<li><strong>Colonna vuota</strong>: in una colonna vuota si pu&ograve; spostare qualsiasi carta (o una sequenza valida).</li>
+			<li><strong>Spostamento multiplo</strong>: in teoria si dovrebbe spostare una sola carta alla volta, parcheggiando le altre nelle celle libere e poi rimettendole a posto. Per comodit&agrave; il gioco ti lascia spostare un'intera sequenza ordinata in un solo gesto, purch&eacute; ci sia abbastanza spazio: con <strong>4 celle vuote</strong> puoi spostare fino a <strong>5 carte</strong> (4 di appoggio pi&ugrave; 1), con 3 celle fino a 4 carte, e cos&igrave; via. Inoltre, <strong>ogni colonna vuota raddoppia</strong> questo numero (es. 4 celle vuote + 1 colonna vuota = fino a 10 carte; se per&ograve; sposti le carte <em>dentro</em> quella colonna vuota, essa non conta come appoggio). Non serve fare calcoli: il riquadro centrale <strong>MAX</strong> ti mostra sempre quante carte puoi spostare su un'altra carta e, quando hai colonne libere, anche quante ne puoi mettere su una colonna vuota.</li>
+		</ul>
+
+		<h2>Comandi e funzioni</h2>
+		<ul>
+			<li><strong>Trascinamento o clic</strong>: puoi trascinare una carta (o una sequenza) oppure cliccarla per selezionarla e cliccare la destinazione.</li>
+			<li><strong>Doppio clic (o tasto destro)</strong>: invia rapidamente una carta esposta alla sua base (se possibile) oppure in una cella libera.</li>
+			<li><strong>Auto-basi sicure</strong>: se attiva, manda da sola alle basi Assi, 2 e le carte che non ti servono pi&ugrave; sul tavolo (cio&egrave; quando entrambe le basi del colore opposto sono gi&agrave; abbastanza alte da non aver pi&ugrave; bisogno di appoggiarvi carte sotto). Se vuoi mandare prima una carta in base, usa il doppio clic. Quando tutte le colonne sono ordinate, il solitario si completa da solo.</li>
+			<li><strong>Partite numerate (1&ndash;32000)</strong>: usa lo stesso generatore classico del FreeCell, cos&igrave; puoi rigiocare o condividere un numero di partita specifico.</li>
+			<li><strong>Annulla (Ctrl+Z)</strong>, <strong>Aiuto (H)</strong> e <strong>Ripeti</strong> per ricominciare la stessa distribuzione dall'inizio.</li>
+		</ul>
+
+		<h2>Strategie di gioco</h2>
+		<ul>
+			<li><strong>Osserva il tavolo prima di iniziare</strong>: individua subito dove sono sepolti gli Assi e i 2, e scegli da quale colonna conviene scavare per liberarli per primi.</li>
+			<li><strong>Tieni libere le celle il pi&ugrave; possibile</strong>: le 4 celle in alto sono il tuo margine di manovra. Riempirle tutte e 4 ti blocca quasi subito: usale solo con uno scopo preciso e liberale appena puoi.</li>
+			<li><strong>Svuota una colonna il prima possibile</strong>: una colonna vuota &egrave; preziosissima perch&eacute; raddoppia il numero di carte che puoi spostare insieme e ti permette di parcheggiare intere sequenze ordinate.</li>
+			<li><strong>Sfrutta bene le colonne vuote</strong>: evita di occupare una colonna vuota con una carta bassa isolata. Quando puoi, spostaci un <strong>Re</strong> (o una sequenza che parte da una carta alta), cos&igrave; potrai costruirci sotto a lungo senza doverla rimuovere.</li>
+			<li><strong>Non avere fretta di salire alle basi</strong>: a volte un 5 o un 6 sul tavolo serve ancora per appoggiarci carte del colore opposto. L'opzione <em>Auto-basi sicure</em> ti aiuta proprio a salire solo quando non rischi di bloccarti.</li>
+			<li><strong>Procedi per obiettivi</strong>: invece di fare la prima mossa disponibile, datti un obiettivo alla volta (ad esempio liberare un Asso o svuotare la colonna pi&ugrave; corta) e usa liberamente <strong>Annulla</strong> se una strada porta a un vicolo cieco.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="freecell.html" onclick="goBack(); return false;" class="play-btn">Gioca a FreeCell</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'freecell.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Common site functions: GA, icons, navigation, consent banner -->
+	<script src="site.js" defer></script>
+
+	<title>Eight Off Solitaire Rules - How to Play - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-eightoff-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-eightoff.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-eightoff-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-eightoff.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Complete rules of Eight Off Solitaire: 8 reserve cells, build down by suit, Kings in empty columns and multi-card moves.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="eightoff-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-eightoff.html" id="btn-it">Italiano</a>
+			<a href="regole-eightoff-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Eight Off Solitaire Rules</h1>
+
+		<p style="font-style: italic; color: #555;">This game was kindly requested by Lisa.</p>
+
+		<p><strong>Eight Off</strong> is the classic cousin of FreeCell, with all <strong>52 cards</strong> dealt face-up from the very start. It gives you twice as many reserve cells (<strong>8 cells</strong>), but tableau building is <strong>by suit</strong> and only a <strong>King</strong> may fill an empty column.</p>
+
+		<h2>Objective</h2>
+		<p>Move all 52 cards to the <strong>4 foundations</strong> on the right (Spades &#9824;, Hearts &#9829;, Diamonds &#9830;, Clubs &#9827;), building each suit up in ascending order from <strong>Ace to King</strong>.</p>
+
+		<h2>The Board</h2>
+		<ul>
+			<li><strong>8 tableau columns</strong>: 48 cards are dealt face-up at the start (6 cards per column).</li>
+			<li><strong>8 reserve cells</strong> (top row): each holds at most <strong>one card</strong>. The remaining 4 cards start in the first 4 cells, leaving 4 empty.</li>
+			<li><strong>4 foundations</strong> (right column): build each suit up from Ace to King (A, 2, 3 &hellip; J, Q, K).</li>
+		</ul>
+
+		<h2>Moving Cards</h2>
+		<ul>
+			<li><strong>On the tableau (same suit)</strong>: unlike FreeCell, build down <strong>in the same suit</strong> (e.g. 6 of Hearts on 7 of Hearts).</li>
+			<li><strong>Empty column (Kings only)</strong>: only a <strong>King</strong> (or a valid same-suit sequence led by a King) may be moved into an empty column.</li>
+			<li><strong>Multi-card moves</strong>: you can move a descending same-suit sequence of up to <code>1 + empty reserve cells</code> cards at once (shown in the <strong>MAX</strong> badge at the top right).</li>
+		</ul>
+
+		<h2>Controls &amp; Features</h2>
+		<ul>
+			<li><strong>Drag or click</strong>: drag a card or same-suit sequence, or click to select and click the destination.</li>
+			<li><strong>Double-click (or right-click)</strong>: quickly sends a card to its foundation, a King to an empty column, or a tableau card to an empty reserve cell.</li>
+			<li><strong>Auto-foundation</strong>: since columns build by suit, every legal foundation move is safe; once all columns are sorted, the game auto-completes.</li>
+			<li><strong>Undo (Ctrl+Z)</strong>, <strong>Hint (H)</strong>, <strong>Restart</strong>, and <strong>32,000 numbered deals</strong>.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="eightoff-en.html" onclick="goBack(); return false;" class="play-btn">Play Eight Off</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'eightoff-en.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

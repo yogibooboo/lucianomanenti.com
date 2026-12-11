@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole del Solitario Eight Off - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-eightoff.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-eightoff.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-eightoff-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-eightoff.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole complete del Solitario Eight Off: 8 celle di riserva, impilamento per seme, Re nelle colonne vuote e spostamento multiplo.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="eightoff.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-eightoff.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-eightoff-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole del Solitario Eight Off</h1>
+
+		<p style="font-style: italic; color: #555;">Questo gioco &egrave; stato gentilmente richiesto da Lisa.</p>
+
+		<p><strong>Eight Off</strong> &egrave; il celebre cugino del FreeCell, con tutte le <strong>52 carte</strong> scoperte fin dalla prima mossa. Offre il doppio delle celle di riserva (<strong>8 celle</strong>), ma richiede di costruire le sequenze <strong>dello stesso seme</strong> e ammette solo un <strong>Re</strong> nelle colonne vuote.</p>
+
+		<h2>Scopo del gioco</h2>
+		<p>Portare tutte le 52 carte nelle <strong>4 basi</strong> sulla destra (Picche &#9824;, Cuori &#9829;, Quadri &#9830;, Fiori &#9827;), ordinando ciascun seme in modo crescente dall'<strong>Asso al Re</strong>.</p>
+
+		<h2>Il tavolo</h2>
+		<ul>
+			<li><strong>8 colonne (tableau)</strong>: all'inizio vengono distribuite 48 carte scoperte (6 carte per colonna).</li>
+			<li><strong>8 celle di riserva</strong> (in alto): ciascuna pu&ograve; contenere <strong>una sola carta</strong>. Le ultime 4 carte del mazzo partono gi&agrave; nelle prime 4 celle, lasciandone 4 vuote.</li>
+			<li><strong>4 basi</strong> (colonna a destra): dove si costruiscono le scale crescenti per seme (A, 2, 3 &hellip; J, Q, K).</li>
+		</ul>
+
+		<h2>Come si muovono le carte</h2>
+		<ul>
+			<li><strong>Sulle colonne (stesso seme)</strong>: a differenza del FreeCell, una carta pu&ograve; essere appoggiata solo su una carta dello <strong>stesso seme</strong> di valore immediatamente <strong>superiore</strong> (es. il 6 di Cuori sul 7 di Cuori).</li>
+			<li><strong>Colonna vuota (solo Re)</strong>: in una colonna vuota si pu&ograve; spostare <strong>solo un Re</strong> (o una sequenza valida dello stesso seme guidata da un Re).</li>
+			<li><strong>Spostamento multiplo</strong>: puoi spostare in un solo gesto una sequenza decrescente dello stesso seme lunga fino a <code>1 + celle libere</code> (indicato nel riquadro <strong>MAX</strong> in alto a destra).</li>
+		</ul>
+
+		<h2>Comandi e funzioni</h2>
+		<ul>
+			<li><strong>Trascinamento o clic</strong>: trascina una carta (o sequenza dello stesso seme) oppure cliccala per selezionarla e clicca la destinazione.</li>
+			<li><strong>Doppio clic (o tasto destro)</strong>: invia rapidamente una carta alla sua base, un Re in una colonna vuota oppure una carta del tavolo in una cella libera.</li>
+			<li><strong>Auto-basi</strong>: siccome le colonne si costruiscono per seme, ogni carta pronta per la base &egrave; sempre sicura; quando tutte le colonne sono ordinate, la partita si completa da sola.</li>
+			<li><strong>Annulla (Ctrl+Z)</strong>, <strong>Aiuto (H)</strong>, <strong>Ripeti</strong> e <strong>32.000 partite numerate</strong>.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="eightoff.html" onclick="goBack(); return false;" class="play-btn">Gioca a Eight Off</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'eightoff.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

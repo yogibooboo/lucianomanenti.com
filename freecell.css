@@ -1,0 +1,755 @@
+/* ============================================================
+   FREECELL - Stylesheet
+   Campo di gioco 1024x750
+   Conforme a doc/testa-canonica.md (sezione 11.2)
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #1a5f2a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Colonne laterali create da site.js */
+.sidebar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+#sidebar-left  { left: 0; }
+#sidebar-right { right: 0; }
+
+#campogioco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1024px;
+    height: 750px;
+    background: linear-gradient(135deg, #1a5f2a 0%, #0f4a1c 50%, #145524 100%);
+    background-image: url(images/scala40/tappetoverde.png);
+    transform-origin: center center;
+    border-radius: 10px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+#schermo {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 750px;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 30000;
+}
+
+/* === BARRA SUPERIORE === */
+
+#lang-switcher {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-lang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 10px;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.btn-lang.active {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+
+.btn-lang:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.btn-audio-game {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    margin-left: 2px;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.65' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/></svg>");
+    background-size: 18px;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+}
+
+.btn-audio-game:hover { background-color: rgba(255, 255, 255, 0.28); }
+.btn-audio-game.muted {
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' fill-opacity='0.45' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' fill-opacity='0.2' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.2' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/><line x1='3' y1='21' x2='21' y2='3' stroke='%23ee1111' stroke-width='2.5' stroke-linecap='round'/></svg>");
+}
+
+#titolo {
+    position: absolute;
+    top: 8px;
+    left: 145px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.65);
+    white-space: nowrap;
+}
+
+#titolo-firma {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff3b0;
+    letter-spacing: 2px;
+    margin-left: 4px;
+}
+
+#barra-stats {
+    position: absolute;
+    top: 11px;
+    left: 430px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #e6f2e9;
+    white-space: nowrap;
+}
+
+#barra-stats strong {
+    color: #ffd700;
+    font-weight: 700;
+}
+
+#barra-azioni {
+    position: absolute;
+    top: 9px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 1000;
+}
+
+/* Pulsanti di gioco sul campo (11.2) */
+.pulsante2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+    background: linear-gradient(180deg, #4a7c59 0%, #2d5a3d 100%);
+    border: 2px solid #6b9b7a;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    user-select: none;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.pulsante2:hover:not(:disabled) {
+    background: linear-gradient(180deg, #5a8c69 0%, #3d6a4d 100%);
+    transform: scale(1.05);
+}
+
+.pulsante2:active:not(:disabled) { transform: scale(0.95); }
+
+.pulsante2:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+
+/* === AREA DI GIOCO FREECELL === */
+
+#messaggio-stato {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff8d6;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 14px;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 500;
+    white-space: nowrap;
+}
+
+#messaggio-stato.visibile {
+    opacity: 1;
+}
+
+/* Riga superiore: 4 celle libere (sx) + emblema (centro) + 4 basi (dx) */
+#riga-superiore {
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 852px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.gruppo-slot {
+    display: flex;
+    gap: 10px;
+}
+
+#centro-badge {
+    width: 72px;
+    min-height: 64px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 2px solid rgba(255, 215, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #ffd700;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
+#centro-badge .badge-titolo {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    color: #ffd700;
+    opacity: 0.9;
+}
+
+#centro-badge .badge-riga {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+}
+
+#centro-badge .badge-sub {
+    font-size: 9px;
+    font-weight: 600;
+    color: #cde8cd;
+}
+
+#centro-badge .badge-num {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+}
+
+#centro-badge .badge-sep {
+    width: 80%;
+    height: 1px;
+    background: rgba(255, 215, 0, 0.25);
+    margin: 2px 0;
+}
+
+#centro-badge .badge-vuota .badge-num {
+    font-size: 14px;
+    color: #ffe27a;
+}
+
+.slot-carta {
+    position: relative;
+    width: 89px;
+    height: 120px;
+    border-radius: 7px;
+    border: 2px dashed rgba(255, 255, 255, 0.28);
+    background: rgba(0, 25, 8, 0.32);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.slot-carta.base-slot {
+    border-style: solid;
+    border-color: rgba(255, 215, 0, 0.35);
+    background: rgba(0, 35, 10, 0.38);
+}
+
+.slot-carta .slot-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.32);
+    pointer-events: none;
+    text-transform: uppercase;
+}
+
+.slot-carta.base-slot .slot-label {
+    font-size: 32px;
+    color: rgba(255, 215, 0, 0.28);
+}
+
+.slot-carta.base-slot.seme-rosso .slot-label {
+    color: rgba(255, 110, 110, 0.36);
+}
+
+.slot-carta.destinazione-valida,
+.colonna-tableau.destinazione-valida {
+    border-color: #ffd700 !important;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.7), inset 0 0 10px rgba(255, 215, 0, 0.25);
+}
+
+.slot-carta.hint-target,
+.colonna-tableau.hint-target {
+    box-shadow: 0 0 16px rgba(76, 255, 130, 0.9), inset 0 0 12px rgba(76, 255, 130, 0.35);
+    border-color: #4cff82 !important;
+}
+
+/* Tableau: 8 colonne */
+#tableau {
+    position: absolute;
+    top: 202px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 852px;
+    height: 472px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.colonna-tableau {
+    position: relative;
+    width: 89px;
+    height: 472px;
+    border-radius: 7px;
+    border: 2px solid transparent;
+}
+
+.colonna-tableau.vuota {
+    height: 120px;
+    border: 2px dashed rgba(255, 255, 255, 0.18);
+    background: rgba(0, 20, 6, 0.18);
+}
+
+/* Carte (sprite conjollyplus.png?v=2) */
+.carta {
+    position: absolute;
+    left: 0;
+    width: 89px;
+    height: 120px;
+    background-image: url(images/scala40/conjollyplus.png?v=2);
+    background-size: 1541px 480px;
+    background-repeat: no-repeat;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.48);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    touch-action: none;
+}
+
+.carta.bloccata {
+    cursor: default;
+}
+
+.carta.selezionata {
+    box-shadow: 0 0 0 3px #ffd700, 0 6px 16px rgba(0, 0, 0, 0.65);
+    transform: translateY(-4px);
+    z-index: 900 !important;
+}
+
+.carta.hint-source {
+    box-shadow: 0 0 0 3px #4cff82, 0 0 18px rgba(76, 255, 130, 0.85);
+}
+
+.carta.nascosta-drag {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#drag-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 750px;
+    pointer-events: none;
+    z-index: 20000;
+}
+
+.drag-stack {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+.carta-volante {
+    position: absolute;
+    width: 89px;
+    height: 120px;
+    background-image: url(images/scala40/conjollyplus.png?v=2);
+    background-size: 1541px 480px;
+    background-repeat: no-repeat;
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    z-index: 25000;
+    transition: left 0.18s ease-out, top 0.18s ease-out;
+}
+
+/* === BARRA INFERIORE CANONICA === */
+
+#btn-scrivetemi {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    height: 28px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #3a3a5a;
+    border: 2px solid #888;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s;
+    z-index: 1000;
+}
+
+#btn-scrivetemi:hover {
+    transform: scale(1.1);
+}
+
+#btn-regole {
+    position: absolute;
+    bottom: 10px;
+    left: 112px;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+    z-index: 1000;
+}
+
+.legal-links-text {
+    position: absolute;
+    bottom: 14px;
+    left: 204px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    z-index: 1000;
+}
+
+.legal-links-text a {
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+}
+
+.legal-links-text a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.link-giochi {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 1000;
+}
+
+.link-giochi a { text-decoration: none; }
+
+.pulsante-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 9px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #6b9b7a;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.pulsante-link:hover {
+    background: rgba(0, 60, 20, 0.7);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pulsante-link.pulsante-home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.pulsante-link.pulsante-home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+
+/* === FINESTRE MODALI CANONICHE (11.2) === */
+
+.modal {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 440px;
+    padding: 26px 28px 48px 28px;
+    background: linear-gradient(160deg, #1d5e30 0%, #0f3a1c 100%);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+    color: #fff;
+    text-align: center;
+    z-index: 40000;
+}
+
+.modal h2 {
+    color: #ffd700;
+    font-size: 23px;
+    margin-bottom: 14px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e6f2e9;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.modal-content.centrato {
+    text-align: center;
+}
+
+.modal-content label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 14px;
+    cursor: pointer;
+}
+
+.modal-sep {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    margin: 12px 0;
+}
+
+#input-numero-partita {
+    width: 96px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid #6b9b7a;
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffd700;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    font-family: inherit;
+}
+
+.btn-modal {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    margin: 8px auto 0 auto;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(180deg, #4a7c59 0%, #2d5a3d 100%);
+    border: 2px solid #6b9b7a;
+    border-radius: 8px;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s;
+}
+
+.btn-modal:hover {
+    background: linear-gradient(180deg, #5a8c69 0%, #3d6a4d 100%);
+    transform: scale(1.03);
+}
+
+.btn-modal.preferito {
+    background: linear-gradient(180deg, #ffd700 0%, #d4a017 100%);
+    border-color: #fff3b0;
+    color: #1a1a2e;
+    text-shadow: none;
+}
+
+.btn-modal.preferito:hover {
+    background: linear-gradient(180deg, #ffe44d 0%, #e6b422 100%);
+}
+
+.btn-modal.secondario {
+    background: rgba(0, 0, 0, 0.4);
+    border-color: #6b9b7a;
+    color: #e0e0e0;
+}
+
+.btn-modal.secondario:hover {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* Finestre di fine/conferma nella meta' bassa per lasciare spazio al banner */
+#modal-vittoria,
+#modal-conferma {
+    top: 390px;
+    transform: translateX(-50%);
+    padding-bottom: 24px;
+    width: 380px;
+}
+
+/* Vie di fuga nella finestra di inizio */
+.lang-switch-modale {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    z-index: 1;
+}
+
+.lang-switch-modale a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0 9px;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.lang-switch-modale a.active {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+
+.lang-switch-modale a:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.btn-angolo-modale {
+    position: absolute;
+    bottom: 12px;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 10px;
+    font-size: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #6b9b7a;
+    border-radius: 4px;
+    color: #fff;
+    transition: all 0.2s;
+}
+
+.btn-angolo-modale:hover {
+    background: rgba(0, 60, 20, 0.7);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-angolo-modale.sinistra { left: 14px; }
+.btn-angolo-modale.destra   { right: 14px; }
+
+.btn-angolo-modale.home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.btn-angolo-modale.home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
