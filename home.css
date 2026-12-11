@@ -373,6 +373,48 @@ body {
 	white-space: nowrap;
 }
 
+/* Blocco Solitari (etichetta laterale + griglia 2x2) nello stesso spazio di 2 pulsanti */
+.solitari-box {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+	width: 100%;
+}
+
+.solitari-label {
+	width: 92px;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	background: rgba(0, 45, 0, 0.72);
+	border: 2px solid rgba(255, 215, 0, 0.65);
+	border-radius: 12px;
+	color: #ffd700;
+	font-family: 'Outfit', 'Open Sans', sans-serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.85);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+	box-sizing: border-box;
+}
+
+.solitari-grid {
+	flex: 1;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+}
+
+.game-btn.solitario-btn {
+	font-size: 16px;
+	padding: 0 6px;
+	white-space: nowrap;
+}
+
 /* Indicazione NEW pulsante */
 .new-tag {
 	display: inline-block;

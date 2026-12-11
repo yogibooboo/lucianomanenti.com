@@ -119,6 +119,16 @@
             it: { nome: 'Solitario Klondike', testo: 'Il solitario per eccellenza: sette colonne, quattro semi da ricomporre dall\'asso al re.' },
             en: { nome: 'Klondike Solitaire', testo: 'The classic patience: seven columns, four suits to build from ace to king.' }
         },
+        freecell: {
+            immagini: 1, inLingua: { en: [1] }, regole: 'regole-freecell',
+            it: { nome: 'Solitario FreeCell', testo: 'NUOVO! Gentilmente richiesto da Lisa. Tutte le 52 carte scoperte fin dalla prima mossa: quattro celle libere, strategia pura e 32.000 partite numerate.' },
+            en: { nome: 'FreeCell Solitaire', testo: 'NEW! Kindly requested by Lisa. All 52 cards face-up from the very first move: four free cells, pure strategy and 32,000 classic numbered deals.' }
+        },
+        eightoff: {
+            immagini: 1, inLingua: { en: [1] }, regole: 'regole-eightoff',
+            it: { nome: 'Solitario Eight Off', testo: 'NUOVO! Gentilmente richiesto da Lisa. Il celebre cugino del FreeCell: 8 celle di riserva, scale dello stesso seme e solo Re nelle colonne vuote.' },
+            en: { nome: 'Eight Off Solitaire', testo: 'NEW! Kindly requested by Lisa. The classic cousin of FreeCell: 8 reserve cells, build down by suit and Kings only in empty columns.' }
+        },
         briscola: {
             immagini: 3, inLingua: { en: [1, 2, 3] }, regole: 'regole-briscola',
             it: { nome: 'Briscola', testo: 'Chi non ha mai giocato a briscola (in Italia) alzi la mano. Uno contro uno o in coppia, con le carte napoletane, bresciane o francesi: 120 punti in palio.' },
@@ -276,6 +286,8 @@
         { id: 'rummy',            tipo: 'gioco', gioco: 'rummy',            peso: 1, dove: ['colonne', 'fine'] },
         { id: 'spider',           tipo: 'gioco', gioco: 'spider',           peso: 3, dove: ['colonne', 'fine'] },
         { id: 'klondike',         tipo: 'gioco', gioco: 'klondike',         peso: 3, dove: ['colonne', 'fine'] },
+        { id: 'freecell',         tipo: 'gioco', gioco: 'freecell',         peso: 5, dove: ['colonne', 'fine'] },
+        { id: 'eightoff',         tipo: 'gioco', gioco: 'eightoff',         peso: 5, dove: ['colonne', 'fine'] },
         { id: 'briscola',         tipo: 'gioco', gioco: 'briscola',         peso: 3, dove: ['colonne', 'fine'] },
         { id: 'tressette',        tipo: 'gioco', gioco: 'tressette',        peso: 2, dove: ['colonne', 'fine'] },
         { id: 'woowoo',           tipo: 'gioco', gioco: 'woowoo',           peso: 6, dove: ['colonne', 'fine'] },
@@ -370,6 +382,31 @@
             en: {
                 titolo: 'Spread the word',
                 testo: 'Since I removed the advertising, my greatest satisfaction is seeing so many of you play. Be my advertising with your friends and on your social media!'
+            }
+        },
+        {
+            id: 'clicca-e-gioca', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'],
+            it: {
+                immagine: 'clicca-e-gioca.svg',
+                titolo: 'Clicca e gioca',
+                testo: 'Niente registrazioni, niente pubblicità, niente popup. Ma dove lo trovate un sito così? Ditelo ai vostri amici!'
+            },
+            en: {
+                immagine: 'clicca-e-gioca-en.svg',
+                titolo: 'Click and play',
+                testo: 'No sign-up, no advertising, no pop-ups. Where else will you find a site like this? Tell your friends!'
+            }
+        },
+        {
+            id: 'natale-canada', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'], spento: true,
+            immagine: 'natale-canada.svg',
+            it: {
+                titolo: 'Buon Natale dal Canada',
+                testo: 'Arnalda mi scrive dalla British Columbia: «Per darmi la gioia di giocare queste partite che ricordo da giovane in Italia. Buon Natale dal Canada B.C.». Grazie Arnalda, buon Natale a te e a tutti quelli che giocano qui.'
+            },
+            en: {
+                titolo: 'Merry Christmas from Canada',
+                testo: 'Arnalda writes to me from British Columbia: “For giving me the joy of playing these games I remember from when I was young in Italy. Merry Christmas from Canada B.C.”. Thank you Arnalda, and a merry Christmas to you and to everyone who plays here.'
             }
         },
         {
