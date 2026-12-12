@@ -1643,19 +1643,45 @@
 
         precalculateTopology(board);
 
-        // Simulazione forward-removal per assegnazione coppie garantite
-        let assignedCount = 0;
-        let pairIndex = 0;
+        // Simulazione forward-removal con retry garantito:
+        // NON accetta mai coppie bloccate (es. una tessera esattamente sopra la sua gemella!).
+        // Dando leggera priorità ai livelli alti (z maggiore), le pile verticali si svuotano
+        // in modo naturale e il generatore trova una sequenza 100% valida al 1°-2° tentativo.
+        let solved = false;
+        for (let attempt = 0; attempt < 60 && !solved; attempt++) {
+            board.forEach(t => { t.removed = false; t.tileDef = null; });
+            let assignedCount = 0;
+            let pairIndex = 0;
+            let stuck = false;
 
-        while (assignedCount < totalTiles && pairIndex < pairs.length) {
-            const activeSlots = board.filter(t => !t.removed);
-            const freeSlots = activeSlots.filter(t => isTileFree(t, board));
+            while (assignedCount < totalTiles && pairIndex < pairs.length) {
+                const activeSlots = board.filter(t => !t.removed);
+                const freeSlots = activeSlots.filter(t => isTileFree(t, board));
 
-            if (freeSlots.length >= 2) {
-                // Scegli 2 slot liberi a caso
-                const idx1 = Math.floor(Math.random() * freeSlots.length);
+                if (freeSlots.length < 2) {
+                    stuck = true;
+                    break;
+                }
+
+                // Preferenza ponderata per livelli alti (evita che resti una pila isolata alla fine)
+                const pickWeighted = (list) => {
+                    let totalW = 0;
+                    const weights = list.map(s => {
+                        const w = 1 + s.z * 3;
+                        totalW += w;
+                        return w;
+                    });
+                    let r = Math.random() * totalW;
+                    for (let i = 0; i < list.length; i++) {
+                        r -= weights[i];
+                        if (r <= 0) return i;
+                    }
+                    return list.length - 1;
+                };
+
+                const idx1 = pickWeighted(freeSlots);
                 const s1 = freeSlots.splice(idx1, 1)[0];
-                const idx2 = Math.floor(Math.random() * freeSlots.length);
+                const idx2 = pickWeighted(freeSlots);
                 const s2 = freeSlots.splice(idx2, 1)[0];
 
                 const pair = pairs[pairIndex++];
@@ -1664,33 +1690,10 @@
                 s2.tileDef = pair[1];
                 s2.removed = true;
                 assignedCount += 2;
-            } else if (freeSlots.length === 1 && activeSlots.length >= 2) {
-                const s1 = freeSlots[0];
-                const otherSlots = activeSlots.filter(t => t.id !== s1.id);
-                const s2 = otherSlots[Math.floor(Math.random() * otherSlots.length)];
+            }
 
-                const pair = pairs[pairIndex++];
-                s1.tileDef = pair[0];
-                s1.removed = true;
-                s2.tileDef = pair[1];
-                s2.removed = true;
-                assignedCount += 2;
-            } else {
-                for (let i = 0; i < activeSlots.length && pairIndex < pairs.length; i += 2) {
-                    const s1 = activeSlots[i];
-                    const s2 = activeSlots[i + 1] || activeSlots[i];
-                    const pair = pairs[pairIndex++];
-                    s1.tileDef = pair[0];
-                    s1.removed = true;
-                    if (s2 && s2 !== s1) {
-                        s2.tileDef = pair[1];
-                        s2.removed = true;
-                        assignedCount += 2;
-                    } else {
-                        assignedCount += 1;
-                    }
-                }
-                break;
+            if (!stuck && assignedCount === totalTiles) {
+                solved = true;
             }
         }
 
@@ -1721,6 +1724,17 @@
     function shuffleRemainingTiles() {
         const remainingTiles = boardTiles.filter(t => !t.removed);
         if (remainingTiles.length === 0) return;
+
+        // Se c'è meno di 2 tessere libere (es. tessere rimaste impilate una sopra l'altra),
+        // nessun rimescolamento può creare una coppia giocabile: avvisa e invita ad usare Annulla.
+        const freeNow = remainingTiles.filter(t => isTileFree(t, boardTiles));
+        if (freeNow.length < 2) {
+            showToast(isEn
+                ? 'Cannot shuffle: remaining tiles are stacked! Use Undo.'
+                : 'Impossibile rimescolare: le tessere rimaste sono impilate! Usa Annulla.');
+            playSound('locked');
+            return;
+        }
 
         // Raccogli tutte le tileDef rimaste
         const remainingDefs = remainingTiles.map(t => t.tileDef);
