@@ -30,6 +30,11 @@
         dragon: isEn ? 'The Dragon' : 'Il Drago',
         stadium: isEn ? 'The Stadium' : 'Lo Stadio',
         well: isEn ? 'The Well' : 'Il Pozzo',
+        ziggurat: isEn ? 'The Ziggurat' : 'La Ziggurat',
+        labyrinth: isEn ? 'The Labyrinth' : 'Il Labirinto',
+        citadel: isEn ? 'The Citadel' : 'La Cittadella',
+        pagoda: isEn ? 'The Pagoda' : 'La Pagoda',
+        colosseum: isEn ? 'The Colosseum' : 'Il Colosseo',
         tilesUnit: isEn ? 'tiles' : 'tessere',
         bestShort: isEn ? 'Best' : 'Record',
         pairsLeft: isEn ? 'Pairs Available' : 'Coppie Disponibili',
@@ -1329,6 +1334,111 @@
             });
             [[6, 4], [12, 4], [6, 8], [12, 8]].forEach(([x, y]) => slots.push({ x, y, z: 4 })); // 4
             return slots;
+        },
+
+        ziggurat: function () {
+            // La Ziggurat: grande piramide monumentale con rampe laterali (144 tessere esatte, 5 livelli)
+            const slots = [];
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 2; x <= 20; x += 2) slots.push({ x, y, z: 0 }); // 70
+            }
+            [4, 6, 8].forEach(y => { slots.push({ x: 0, y, z: 0 }); slots.push({ x: 22, y, z: 0 }); }); // +6 = 76
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 4; x <= 18; x += 2) slots.push({ x, y, z: 1 }); // 40
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                for (let x = 6; x <= 16; x += 2) slots.push({ x, y, z: 2 }); // 18
+            }
+            for (let y = 5; y <= 7; y += 2) {
+                for (let x = 8; x <= 14; x += 2) slots.push({ x, y, z: 3 }); // 8
+            }
+            slots.push({ x: 10, y: 6, z: 4 });
+            slots.push({ x: 12, y: 6, z: 4 }); // 2 -> totale 144
+            return slots;
+        },
+
+        labyrinth: function () {
+            // Il Labirinto: corridoi simmetrici e camere sopraelevate (144 tessere esatte, 5 livelli)
+            const slots = [];
+            const holes = new Set(['4,2', '18,2', '4,10', '18,10', '8,4', '14,4', '8,8', '14,8']);
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 22; x += 2) {
+                    if (!holes.has(`${x},${y}`)) slots.push({ x, y, z: 0 }); // 76
+                }
+            }
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 2; x <= 20; x += 2) {
+                    if (!holes.has(`${x},${y}`)) slots.push({ x, y, z: 1 }); // 42
+                }
+            }
+            [4, 6, 8].forEach(y => { slots.push({ x: 2, y, z: 2 }); slots.push({ x: 20, y, z: 2 }); }); // 6
+            [2, 10].forEach(y => { slots.push({ x: 6, y, z: 2 }); slots.push({ x: 16, y, z: 2 }); }); // 4
+            [2, 4, 6, 8, 10].forEach(y => { slots.push({ x: 10, y, z: 2 }); slots.push({ x: 12, y, z: 2 }); }); // 10 -> z2=20
+            [[10, 6], [12, 6], [2, 6], [20, 6]].forEach(([x, y]) => slots.push({ x, y, z: 3 })); // 4
+            [[10, 6], [12, 6]].forEach(([x, y]) => slots.push({ x, y, z: 4 })); // 2 -> totale 144
+            return slots;
+        },
+
+        citadel: function () {
+            // La Cittadella: base massiccia, 4 bastioni d'angolo e mastio centrale (144 tessere esatte, 4 livelli)
+            const slots = [];
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 22; x += 2) slots.push({ x, y, z: 0 }); // 84
+            }
+            [[0, 2, 4], [18, 20, 22]].forEach(xs => {
+                [[0, 2], [10, 12]].forEach(ys => ys.forEach(y => xs.forEach(x => slots.push({ x, y, z: 1 }))));
+            }); // 24
+            for (let y = 4; y <= 8; y += 2) {
+                [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 1 })); // +12 = 36
+            }
+            [[0, 2], [20, 22]].forEach(xs => {
+                [[0, 2], [10, 12]].forEach(ys => ys.forEach(y => xs.forEach(x => slots.push({ x, y, z: 2 }))));
+            }); // 16
+            slots.push({ x: 10, y: 6, z: 2 });
+            slots.push({ x: 12, y: 6, z: 2 }); // +2 = 18
+            [[1, 1], [21, 1], [1, 11], [21, 11], [10, 6], [12, 6]].forEach(([x, y]) => slots.push({ x, y, z: 3 })); // 6 -> totale 144
+            return slots;
+        },
+
+        pagoda: function () {
+            // La Pagoda: tetti sporgenti sovrapposti su 5 livelli (144 tessere esatte)
+            const slots = [];
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            [0, 2, 4, 6, 8, 10, 12].forEach((y, idx) => {
+                const xs0 = (idx % 2 === 0) ? range(0, 22) : range(2, 20);
+                xs0.forEach(x => slots.push({ x, y, z: 0 })); // 78
+                const xs1 = (idx % 2 === 0) ? range(4, 18) : range(6, 16);
+                xs1.forEach(x => slots.push({ x, y, z: 1 })); // 50
+            });
+            [4, 6, 8].forEach(y => [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 2 }))); // 12
+            [10, 12].forEach(x => slots.push({ x, y: 6, z: 3 })); // 2
+            [10, 12].forEach(x => slots.push({ x, y: 6, z: 4 })); // 2 -> totale 144
+            return slots;
+        },
+
+        colosseum: function () {
+            // Il Colosseo: grande anello ellittico a 5 gradinate con arena vuota (144 tessere esatte)
+            const slots = [];
+            const isArena = (x, y) => x >= 8 && x <= 14 && y >= 4 && y <= 8;
+            const corners = new Set(['0,0', '22,0', '0,12', '22,12']);
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 22; x += 2) {
+                    if (!isArena(x, y) && !corners.has(`${x},${y}`)) slots.push({ x, y, z: 0 }); // 68
+                }
+            }
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 2; x <= 20; x += 2) {
+                    if (!isArena(x, y)) slots.push({ x, y, z: 1 }); // 38
+                }
+            }
+            for (let x = 4; x <= 18; x += 2) {
+                slots.push({ x, y: 2, z: 2 });
+                slots.push({ x, y: 10, z: 2 }); // 16
+            }
+            [4, 6, 8].forEach(y => [2, 4, 18, 20].forEach(x => slots.push({ x, y, z: 2 }))); // +12 = 28
+            [[10, 2], [12, 2], [10, 10], [12, 10], [2, 6], [20, 6]].forEach(([x, y]) => slots.push({ x, y, z: 3 })); // 6
+            [[10, 2], [12, 2], [10, 10], [12, 10]].forEach(([x, y]) => slots.push({ x, y, z: 4 })); // 4 -> totale 144
+            return slots;
         }
     };
 
@@ -1336,7 +1446,8 @@
         'turtle', 'pyramid', 'castle', 'bridge', 'arena',
         'cross', 'diamond', 'twinTowers', 'hourglass', 'temple',
         'butterfly', 'crown', 'cathedral', 'spider', 'star',
-        'gate', 'heart', 'dragon', 'stadium', 'well'
+        'gate', 'heart', 'dragon', 'stadium', 'well',
+        'ziggurat', 'labyrinth', 'citadel', 'pagoda', 'colosseum'
     ];
 
     // Genera un'anteprima SVG miniaturizzata fedele dello schema (colorata per livello)
@@ -2630,8 +2741,11 @@
             const count = builder().length;
             const rec = records[key] && records[key].all ? ` • 🏆 ${records[key].all.score}` : '';
             const isActive = (key === activeLayout) ? ' active' : '';
+            const isFull = (count === 144);
+            const fullTag = isFull ? '<span class="badge-144">★ 144</span>' : '';
             html += `
-                <button type="button" class="schema-card${isActive}" data-schema-key="${key}">
+                <button type="button" class="schema-card${isActive}${isFull ? ' schema-full-144' : ''}" data-schema-key="${key}">
+                    ${fullTag}
                     <div class="schema-card-preview">${renderLayoutPreviewSVG(key)}</div>
                     <div class="schema-card-name">${TXT[key] || key}</div>
                     <div class="schema-card-meta">${count} ${TXT.tilesUnit}${rec}</div>

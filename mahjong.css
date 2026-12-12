@@ -486,13 +486,13 @@ html, body {
     box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
 
-/* === MODALE GALLERIA SELEZIONE SCHEMI (20 card in griglia 5x4 con anteprima SVG) === */
+/* === MODALE GALLERIA SELEZIONE SCHEMI (25 card in griglia 5x5 con anteprima SVG) === */
 #modale-schemi.modale-schemi {
-    width: 880px;
-    left: 72px;
-    top: 44px;
-    max-height: 660px;
-    padding: 14px 18px 16px 18px;
+    width: 900px;
+    left: 62px;
+    top: 26px;
+    max-height: 696px;
+    padding: 12px 16px 14px 16px;
     z-index: 30010;
 }
 
@@ -547,17 +547,36 @@ html, body {
 }
 
 .schema-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     background: rgba(8, 32, 18, 0.85);
     border: 1.5px solid rgba(255, 255, 255, 0.22);
     border-radius: 8px;
-    padding: 6px 6px 5px 6px;
+    padding: 5px 6px 4px 6px;
     cursor: pointer;
     transition: all 0.16s ease;
     text-align: center;
     box-sizing: border-box;
+}
+
+.schema-card.schema-full-144 {
+    border-color: rgba(255, 215, 0, 0.48);
+}
+
+.badge-144 {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%);
+    color: #142b1d;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
 }
 
 .schema-card:hover {
@@ -575,14 +594,14 @@ html, body {
 
 .schema-card-preview {
     width: 100%;
-    height: 68px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(14, 72, 34, 0.72);
-    border-radius: 6px;
+    border-radius: 5px;
     padding: 3px;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     box-sizing: border-box;
 }
 

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 750">
+  <!-- Mahjong 25 schemi: titolo "MAHJONG" + "x 25" (identico in IT e EN)
+       con una vetrina di 8 sagome colorate per livello sul tappeto verde -->
+
+  <!-- tappeto verde -->
+  <rect width="1024" height="750" fill="#0a6b3c"/>
+  <g fill="#086033">
+    <circle cx="80" cy="100" r="110"/>
+    <circle cx="960" cy="690" r="130"/>
+    <circle cx="940" cy="110" r="55"/>
+  </g>
+
+  <!-- titolo -->
+  <text x="415" y="142" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="108" fill="#ffffff" textLength="560" lengthAdjust="spacingAndGlyphs">MAHJONG</text>
+  <rect x="728" y="56" width="218" height="98" rx="18" fill="#ffd700" stroke="#fff6c2" stroke-width="5"/>
+  <text x="837" y="130" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-size="78" fill="#0d3b22">&#215;25</text>
+  <rect x="135" y="168" width="754" height="10" rx="5" fill="#ffd700"/>
+
+  <!-- Griglia 4x2 di schemi in miniatura (colori livelli: avorio, verde, rosso, azzurro, oro) -->
+  <!-- Card 1: Tartaruga -->
+  <g transform="translate(56, 212)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(23, 35)">
+      <rect x="0" y="64" width="164" height="28" rx="4" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="20" y="16" width="124" height="124" rx="5" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="38" y="34" width="88" height="88" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3.5"/>
+      <rect x="54" y="50" width="56" height="56" rx="4" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="66" y="62" width="32" height="32" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="3"/>
+      <rect x="73" y="69" width="18" height="18" rx="3" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 2: Piramide -->
+  <g transform="translate(290, 212)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(25, 32)">
+      <rect x="0" y="0" width="160" height="160" rx="6" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="18" y="18" width="124" height="124" rx="5" fill="#ccf0da" stroke="#1ea751" stroke-width="3.5"/>
+      <rect x="36" y="36" width="88" height="88" rx="4" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="54" y="54" width="52" height="52" rx="4" fill="#c9e2fb" stroke="#1976d2" stroke-width="3.5"/>
+      <rect x="64" y="68" width="32" height="24" rx="3" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 3: Fortezza -->
+  <g transform="translate(524, 212)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(25, 32)">
+      <rect x="0" y="0" width="160" height="160" rx="6" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="0" y="0" width="48" height="48" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="112" y="0" width="48" height="48" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="0" y="112" width="48" height="48" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="112" y="112" width="48" height="48" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="8" y="8" width="32" height="32" rx="3" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+      <rect x="120" y="8" width="32" height="32" rx="3" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+      <rect x="8" y="120" width="32" height="32" rx="3" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+      <rect x="120" y="120" width="32" height="32" rx="3" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+      <rect x="15" y="15" width="18" height="18" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="2.5"/>
+      <rect x="127" y="15" width="18" height="18" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="2.5"/>
+      <rect x="15" y="127" width="18" height="18" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="2.5"/>
+      <rect x="127" y="127" width="18" height="18" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="2.5"/>
+      <rect x="52" y="52" width="56" height="56" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="64" y="68" width="32" height="24" rx="3" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 4: Ponte -->
+  <g transform="translate(758, 212)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(21, 32)">
+      <rect x="0" y="0" width="48" height="160" rx="5" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="120" y="0" width="48" height="160" rx="5" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="44" y="48" width="80" height="64" rx="4" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="12" y="20" width="24" height="120" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="132" y="20" width="24" height="120" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="34" y="52" width="100" height="56" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="46" y="60" width="76" height="40" rx="4" fill="#f9cddb" stroke="#d81b60" stroke-width="3"/>
+      <rect x="58" y="68" width="52" height="24" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="3"/>
+      <rect x="70" y="70" width="28" height="20" rx="3" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 5: Croce -->
+  <g transform="translate(56, 468)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(25, 32)">
+      <rect x="54" y="0" width="52" height="160" rx="5" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="0" y="54" width="160" height="52" rx="5" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2"/>
+      <rect x="60" y="20" width="40" height="120" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="20" y="60" width="120" height="40" rx="4" fill="#ccf0da" stroke="#1ea751" stroke-width="3"/>
+      <rect x="50" y="50" width="60" height="60" rx="4" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="64" y="64" width="32" height="32" rx="3" fill="#c9e2fb" stroke="#1976d2" stroke-width="3"/>
+      <rect x="71" y="71" width="18" height="18" rx="3" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 6: Cuore -->
+  <g transform="translate(290, 468)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(25, 34)">
+      <path d="M80,150 L14,82 C-4,60 4,14 40,14 C60,14 74,28 80,42 C86,28 100,14 120,14 C156,14 164,60 146,82 Z" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2.5"/>
+      <path d="M80,128 L28,74 C16,58 22,28 46,28 C62,28 74,38 80,50 C86,38 98,28 114,28 C138,28 144,58 132,74 Z" fill="#ccf0da" stroke="#1ea751" stroke-width="3.5"/>
+      <path d="M80,104 L46,68 C38,58 42,42 56,42 C68,42 76,50 80,58 C84,50 92,42 104,42 C118,42 122,58 114,68 Z" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="66" y="60" width="28" height="22" rx="4" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 7: Farfalla -->
+  <g transform="translate(524, 468)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(23, 34)">
+      <polygon points="0,0 56,0 82,42 108,0 164,0 164,52 132,78 164,104 164,156 108,156 82,114 56,156 0,156 0,104 32,78 0,52" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="20,24 54,24 82,56 110,24 144,24 144,60 118,78 144,96 144,132 110,132 82,100 54,132 20,132 20,96 46,78 20,60" fill="#ccf0da" stroke="#1ea751" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="48" y="54" width="68" height="48" rx="5" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="66" y="48" width="32" height="60" rx="4" fill="#c9e2fb" stroke="#1976d2" stroke-width="3"/>
+      <rect x="70" y="66" width="24" height="24" rx="3" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Card 8: Corona -->
+  <g transform="translate(758, 468)">
+    <rect width="210" height="225" rx="16" fill="#0b3a21" stroke="#ffd700" stroke-width="4"/>
+    <g transform="translate(25, 34)">
+      <polygon points="0,152 0,10 38,52 80,6 122,52 160,10 160,152" fill="#efe7d4" stroke="#8c7d5e" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="16" y="54" width="128" height="82" rx="5" fill="#ccf0da" stroke="#1ea751" stroke-width="3.5"/>
+      <rect x="34" y="72" width="92" height="46" rx="4" fill="#f9cddb" stroke="#d81b60" stroke-width="3.5"/>
+      <rect x="62" y="78" width="36" height="34" rx="4" fill="#c9e2fb" stroke="#1976d2" stroke-width="3"/>
+      <circle cx="80" cy="36" r="10" fill="#fde59f" stroke="#f57f17" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

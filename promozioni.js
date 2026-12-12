@@ -201,8 +201,8 @@
         },
         mahjong: {
             immagini: 2, inLingua: { en: [1, 2] }, regole: 'regole-mahjong',
-            it: { nome: 'Mahjong', testo: 'Il solitario cinese delle tessere: 20 schemi di gioco (richiesti da Manuela), tessere Classiche o Medievali (richieste da Antonio) e record giornaliero, settimanale e assoluto.' },
-            en: { nome: 'Mahjong', testo: 'The Chinese tile solitaire: 20 board layouts (requested by Manuela), Classic or Medieval tiles (requested by Antonio), plus daily, weekly and all-time records.' }
+            it: { nome: 'Mahjong', testo: 'Il solitario cinese delle tessere: 25 schemi di gioco (compresi 5 completi da 144 tessere, richiesti da Manuela), tessere Classiche o Medievali (richieste da Antonio) e record giornaliero, settimanale e assoluto.' },
+            en: { nome: 'Mahjong', testo: 'The Chinese tile solitaire: 25 board layouts (including 5 full 144-tile challenges, requested by Manuela), Classic or Medieval tiles (requested by Antonio), plus daily, weekly and all-time records.' }
         },
         domino: {
             immagini: 1, inLingua: { en: [1] }, regole: 'regole-domino',
@@ -314,17 +314,17 @@
         { id: 'metronome',        tipo: 'gioco', gioco: 'metronome',        peso: 3, dove: ['colonne', 'fine'] },
         {
             id: 'mahjong-schemi', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'], nonSu: ['mahjong'],
-            immagine: 'mahjong-schemi.svg',
+            immagine: 'mahjong-schemi2.svg',
             link: '/mahjong.html',
             regole: '/regole-mahjong.html',
             it: {
-                titolo: 'Mahjong: 20 Schemi!',
-                testo: 'NOVITÀ! Gentilmente richiesti da Manuela: ora Mahjong offre 20 schemi di gioco con galleria visiva, record separati per schema, livelli colorati regolabili e tessere Classiche o Medievali. Provali!',
+                titolo: 'Mahjong: 25 Schemi!',
+                testo: 'NOVITÀ! Gentilmente richiesti da Manuela: ora Mahjong offre 25 schemi di gioco (inclusi 5 complessi da 144 tessere complete!) con galleria visiva, record separati per schema, livelli colorati regolabili e tessere Classiche o Medievali. Provali!',
                 pulsante: 'GIOCA'
             },
             en: {
-                titolo: 'Mahjong: 20 Layouts!',
-                testo: 'NEW! Kindly requested by Manuela: Mahjong now offers 20 board layouts with a visual gallery, per-layout records, adjustable layer colors and Classic or Medieval tiles. Try them!',
+                titolo: 'Mahjong: 25 Layouts!',
+                testo: 'NEW! Kindly requested by Manuela: Mahjong now offers 25 board layouts (including 5 complex 144-tile challenges!) with a visual gallery, per-layout records, adjustable layer colors and Classic or Medieval tiles. Try them!',
                 pulsante: 'PLAY'
             }
         },
