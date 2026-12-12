@@ -820,42 +820,37 @@ html, body {
     z-index: 9999;
     pointer-events: none;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    line-height: 1.05;
+    justify-content: center;
+    line-height: 1;
     animation: combo-sali 1.65s ease-out forwards;
 }
 
 .combo-volante-mult {
-    font-family: 'Outfit', system-ui, sans-serif;
-    font-size: 26px;
+    font-family: 'Slackey', 'Outfit', system-ui, sans-serif;
+    font-size: 54px;
     font-weight: 900;
     color: #ffd700;
-    text-shadow: 0 0 10px rgba(255, 165, 0, 0.9), 2px 2px 0 #7a2e00, -1px -1px 0 #7a2e00;
+    -webkit-text-stroke: 2.5px #4a1800;
+    text-shadow: 0 0 14px rgba(0, 0, 0, 0.85), 0 4px 0 #5c1f00, 0 0 22px rgba(255, 180, 0, 0.9);
     white-space: nowrap;
 }
 
-.combo-volante.combo-x3 .combo-volante-mult { font-size: 29px; color: #ffdf33; }
-.combo-volante.combo-x4 .combo-volante-mult { font-size: 32px; color: #ffae00; }
+.combo-volante.combo-x3 .combo-volante-mult { font-size: 60px; color: #ffe033; }
+.combo-volante.combo-x4 .combo-volante-mult { font-size: 66px; color: #ffb300; }
 .combo-volante.combo-x5 .combo-volante-mult {
-    font-size: 35px;
+    font-size: 72px;
     color: #fff066;
-    text-shadow: 0 0 16px rgba(255, 80, 0, 1), 2px 2px 0 #8b0000, -1px -1px 0 #8b0000;
-}
-
-.combo-volante-pts {
-    font-family: 'Outfit', system-ui, sans-serif;
-    font-size: 16px;
-    font-weight: 800;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 1px 1px 0 #14532d;
+    -webkit-text-stroke: 3px #6b0000;
+    text-shadow: 0 0 18px rgba(0, 0, 0, 0.9), 0 4px 0 #7a0000, 0 0 28px rgba(255, 90, 0, 1);
 }
 
 @keyframes combo-sali {
-    0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.45); }
-    14%  { opacity: 1; transform: translate(-50%, -75%) scale(1.18); }
-    26%  { opacity: 1; transform: translate(-50%, -95%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -260%) scale(1.04); }
+    0%   { opacity: 0; transform: translate(-50%, -25%) scale(0.45); }
+    10%  { opacity: 1; transform: translate(-50%, -65%) scale(1.18); }
+    20%  { opacity: 1; transform: translate(-50%, -80%) scale(1); }
+    72%  { opacity: 1; transform: translate(-50%, -155%) scale(1.02); }
+    100% { opacity: 0; transform: translate(-50%, -230%) scale(1.05); }
 }
 
 .penalita-volante {

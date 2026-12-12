@@ -2717,14 +2717,14 @@
     }
 
     // === SPRITE VOLANTI (COMBO MOLTIPLICATORE & PENALITÀ, stile Calcolo Enigmatico) ===
-    function showComboSprite(tileEl, mult, points) {
+    function showComboSprite(tileEl, mult) {
         if (!tileEl) return;
         const r = tileEl.getBoundingClientRect();
         const x = r.left + r.width / 2;
         const y = r.top + r.height / 2;
         const sprite = document.createElement('div');
         sprite.className = 'combo-volante combo-x' + mult;
-        sprite.innerHTML = `<span class="combo-volante-mult">COMBO &times;${mult}!</span><span class="combo-volante-pts">+${points}</span>`;
+        sprite.innerHTML = `<span class="combo-volante-mult">+${mult * 100}</span>`;
         sprite.style.left = x + 'px';
         sprite.style.top = y + 'px';
         document.body.appendChild(sprite);
