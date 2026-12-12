@@ -310,7 +310,19 @@
 				<li><strong>Rilevamento in tempo reale dei vicoli ciechi:</strong> Spuntando l'opzione <strong>"Avvisa se non più risolvibile"</strong> (in basso a sinistra), il gioco ti avviser&agrave; tempestivamente se una mossa sbagliata rende la partita irrisolvibile, permettendoti di usare subito <strong>↩️ Annulla</strong> o di ricorrere a <strong>🔀 Rimescola</strong>.</li>
 			</ul>
 
-			<h2>5. Strategie per Vincere</h2>
+			<h2>5. Come vengono calcolati i Punti</h2>
+			<p>Il punteggio di <strong>Mahjong Luciano</strong> premia sia la <strong>rapidit&agrave;</strong> nel trovare le coppie sia la capacit&agrave; di liberare le tessere sui <strong>livelli pi&ugrave; alti</strong> della piramide:</p>
+			<ul>
+				<li><strong>Punteggio base:</strong> ogni coppia rimossa vale <strong>100 punti</strong>.</li>
+				<li><strong>Moltiplicatore Combo (velocit&agrave;):</strong> il conteggio dei <strong>4 secondi</strong> riparte da zero ad ogni coppia eliminata. Se continui a trovare coppie ciascuna entro 4 secondi dalla precedente, il moltiplicatore sale di +1 ad ogni mossa: 2&ordf; coppia <strong>&times;2</strong> (200 pt), 3&ordf; coppia <strong>&times;3</strong> (300 pt), 4&ordf; coppia <strong>&times;4</strong> (400 pt), dalla 5&ordf; coppia in poi <strong>&times;5</strong> (500 pt ciascuna, finch&eacute; mantieni il ritmo). Appena passano 4 o pi&ugrave; secondi tra una coppia e la successiva, la serie si interrompe e il moltiplicatore riparte da &times;1.</li>
+				<li><strong>Bonus altezza (livelli):</strong> oltre al punteggio base, si aggiungono <strong>+25 punti per ogni livello di quota</strong> di ciascuna delle due tessere abbinate (Livello 0 = 0 pt, Livello 1 = +25 pt, Livello 2 = +50 pt, Livello 3 = +75 pt, Livello 4 = +100 pt). Ad esempio, abbinare una tessera al livello 2 con una al livello 3 aggiunge 50 + 75 = <strong>+125 punti extra</strong>.</li>
+				<li><strong>💡 Suggerimento:</strong> l'uso di un suggerimento comporta una penalit&agrave; di <strong>&minus;300 punti</strong> e interrompe l'eventuale serie Combo in corso (il punteggio non scende mai sotto lo zero).</li>
+				<li><strong>↩️ Annulla:</strong> annullare una mossa sottrae esattamente i punti guadagnati con quella coppia e interrompe la serie Combo.</li>
+				<li><strong>🔀 Rimescola:</strong> rimescolare le tessere rimaste comporta una penalit&agrave; di <strong>&minus;500 punti</strong> e interrompe la serie Combo (il punteggio non scende mai sotto lo zero).</li>
+			</ul>
+			<p>Al termine di ogni partita vinta, il punteggio aggiorna automaticamente il pannello <strong>🏆 Record Punti</strong> in alto a sinistra, che tiene traccia del tuo miglior risultato <strong>Giornaliero</strong>, <strong>Settimanale</strong> e <strong>Assoluto</strong> (ognuno azzerabile singolarmente con un doppio clic sull'icona &#10226;).</p>
+
+			<h2>6. Strategie per Vincere</h2>
 			<ul>
 				<li><strong>Parti dall'alto:</strong> Le tessere sui livelli pi&ugrave; alti bloccano l'accesso a intere sezioni sottostanti; dagli sempre la precedenza.</li>
 				<li><strong>Sblocca le file orizzontali lunghe:</strong> Le tessere al centro delle file lunghe sono le pi&ugrave; difficili da liberare: apri i varchi alle estremit&agrave; esterne il prima possibile.</li>

@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Luciano Mahjong (Shanghai) online for free: match pairs of free 3D tiles, use hints and undo, and clear the entire Turtle board!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.9" />
+    <link rel="stylesheet" href="mahjong.css?v=2.11" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -64,11 +64,17 @@
                 </div>
 
                 <div class="header-right">
-                    <button id="btn-hint" class="btn-azione-top" title="Suggest a valid move (H)">💡 Hint</button>
+                    <button id="btn-hint" class="btn-azione-top btn-has-penalty"
+                        title="Suggest a valid move (H) — Penalty: -300 points"><span>💡 Hint</span><span
+                            class="btn-penalty">-300 pts</span></button>
                     <button id="btn-undo" class="btn-azione-top" title="Undo last move (Z)" disabled>↩️ Undo</button>
-                    <button id="btn-shuffle" class="btn-azione-top" title="Shuffle remaining tiles (S)">🔀 Shuffle</button>
-                    <button id="btn-highlight" class="btn-azione-top" title="Highlight playable free tiles">👁️ Free</button>
-                    <button id="btn-new-game" class="btn-azione-top" style="border-color: #ffd700; color: #ffd700;">New</button>
+                    <button id="btn-shuffle" class="btn-azione-top btn-has-penalty"
+                        title="Shuffle remaining tiles (S) — Penalty: -500 points"><span>🔀 Shuffle</span><span
+                            class="btn-penalty">-500 pts</span></button>
+                    <button id="btn-highlight" class="btn-azione-top" title="Highlight playable free tiles">👁️
+                        Free</button>
+                    <button id="btn-new-game" class="btn-azione-top"
+                        style="border-color: #ffd700; color: #ffd700;">New</button>
 
                     <!-- Selettore delle lingue e audio, nella forma comune del sito -->
                     <div id="lang-switcher">
@@ -83,6 +89,31 @@
             <div id="area-tavolo">
                 <div id="board-container"></div>
 
+                <!-- Daily / Weekly / All-Time Records Panel -->
+                <div id="pannello-record" aria-label="High scores">
+                    <div class="record-header"><span>🏆 HIGH SCORES</span></div>
+                    <div class="record-righe">
+                        <div class="record-riga">
+                            <span class="record-label">Today</span>
+                            <span class="record-valore" id="record-oggi">--</span>
+                            <button class="btn-reset-record" data-tipo="daily"
+                                title="Reset today's record">&#10226;</button>
+                        </div>
+                        <div class="record-riga">
+                            <span class="record-label">Week</span>
+                            <span class="record-valore" id="record-settimana">--</span>
+                            <button class="btn-reset-record" data-tipo="weekly"
+                                title="Reset weekly record">&#10226;</button>
+                        </div>
+                        <div class="record-riga">
+                            <span class="record-label">All-Time</span>
+                            <span class="record-valore" id="record-assoluto">--</span>
+                            <button class="btn-reset-record" data-tipo="all"
+                                title="Reset all-time record">&#10226;</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Banner descrittivo della tessera selezionata -->
                 <div id="tile-info-banner" class="tile-info-banner" aria-live="polite">
                     <span id="tile-info-icon" class="tile-info-icon">🀄</span>
@@ -93,7 +124,8 @@
                 </div>
 
                 <!-- Checkbox sempre visibile per rilevamento risolvibilità -->
-                <label class="control-toggle-solvability" id="lbl-check-risolvibile" title="Warn immediately if a move makes the game unsolvable">
+                <label class="control-toggle-solvability" id="lbl-check-risolvibile"
+                    title="Warn immediately if a move makes the game unsolvable">
                     <input type="checkbox" id="check-alert-unsolvable">
                     <span>Warn if no longer solvable</span>
                 </label>
@@ -112,7 +144,8 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Luciano Mahjong</div>
 
-                <div style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
+                <div
+                    style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
                     The Turtle &bull; Classic 144 Tiles
                 </div>
 
@@ -124,9 +157,12 @@
                     </div>
                 </div>
 
-                <button onclick="confermaEAvviaPartita()" class="btn-continua" style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">PLAY NOW 🀄</button>
+                <button onclick="confermaEAvviaPartita()" class="btn-continua"
+                    style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">PLAY NOW
+                    🀄</button>
 
-                <p style="font-size: 11px; color: #cde8cd; text-align: center; margin: 0 auto 6px auto; max-width: 380px; line-height: 1.4;">
+                <p
+                    style="font-size: 11px; color: #cde8cd; text-align: center; margin: 0 auto 6px auto; max-width: 380px; line-height: 1.4;">
                     Match 2 identical free tiles to remove them from the board.<br>
                     A tile is free if it has no tiles above it and either its left or right side is open.
                 </p>
@@ -143,29 +179,42 @@
             <!-- 2. Modale Vittoria -->
             <div id="haivinto" class="form-calcolo modale-vittoria">
                 <div class="confirm-message" style="margin: 0 0 6px 0; line-height: 1.3;">CONGRATULATIONS!</div>
-                <div id="vittoria-dettagli" style="color: #ffd700; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 16px; text-shadow: 1px 1px 2px #000;">
-                    Board cleared! &bull; Time: <span id="vit-tempo">00:00</span> &bull; Score: <span id="vit-punti">0</span>
+                <div id="vittoria-record"></div>
+                <div id="vittoria-dettagli"
+                    style="color: #ffd700; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 16px; text-shadow: 1px 1px 2px #000;">
+                    Board cleared! &bull; Time: <span id="vit-tempo">00:00</span> &bull; Score: <span
+                        id="vit-punti">0</span>
                 </div>
                 <div class="conferma-bottoni">
-                    <button onclick="ricaricaPerNuovaPartita()" class="btn-continua" style="width: 240px; height: 44px; font-size: 15px;">NEW GAME</button>
+                    <button onclick="ricaricaPerNuovaPartita()" class="btn-continua"
+                        style="width: 240px; height: 44px; font-size: 15px;">NEW GAME</button>
                 </div>
             </div>
 
             <!-- 3. Modale Conferma Abbandono Partita -->
             <div id="confermatermina" class="form-calcolo modale-conferma">
-                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Do you really want to abandon the current game?</div>
+                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Do you
+                    really want to abandon the current game?</div>
                 <div class="conferma-bottoni">
-                    <button id="btn-no-continua" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUE</button>
-                    <button id="btn-si-termina" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px; background-color: #cc0c39; color: white; border-color: #990022;">YES, NEW GAME</button>
+                    <button id="btn-no-continua" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUE</button>
+                    <button id="btn-si-termina" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px; background-color: #cc0c39; color: white; border-color: #990022;">YES,
+                        NEW GAME</button>
                 </div>
             </div>
 
             <!-- 4. Modale Conferma Rimescolamento Tessere -->
             <div id="confermarimescola" class="form-calcolo modale-conferma">
-                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">There are still valid moves available on the board.<br>Do you want to shuffle anyway?</div>
+                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">There are
+                    still valid moves available on the board.<br>Do you want to shuffle anyway?<br><span
+                        style="font-size: 14px; color: #ffb3a7; font-weight: bold;">(Penalty: −500 points)</span></div>
                 <div class="conferma-bottoni">
-                    <button id="btn-no-rimescola" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUE</button>
-                    <button id="btn-si-rimescola" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px; background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%); color: #11291b; border-color: #fff;">YES, SHUFFLE</button>
+                    <button id="btn-no-rimescola" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUE</button>
+                    <button id="btn-si-rimescola" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px; background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%); color: #11291b; border-color: #fff;">YES,
+                        SHUFFLE</button>
                 </div>
             </div>
 
@@ -175,8 +224,10 @@
                 <span class="sep">•</span>
                 <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)">Cookie Settings</a>
                 <span class="sep">•</span>
-                <a href="regole-mahjong-en.html" target="_blank" id="btn-regole-mahjong" class="pulsante-link-calcolo">RULES</a>
-                <a href="aboutme-en.html" target="_blank" id="btn-scrivetemi-mahjong" class="pulsante-link-calcolo">Write to me</a>
+                <a href="regole-mahjong-en.html" target="_blank" id="btn-regole-mahjong"
+                    class="pulsante-link-calcolo">RULES</a>
+                <a href="aboutme-en.html" target="_blank" id="btn-scrivetemi-mahjong"
+                    class="pulsante-link-calcolo">Write to me</a>
             </div>
 
             <div class="link-giochi-calcolo">
@@ -194,7 +245,7 @@
     </div>
 
     <!-- Mahjong logic -->
-    <script src="mahjong.js?v=2.11"></script>
+    <script src="mahjong.js?v=2.13"></script>
 </body>
 
 </html>

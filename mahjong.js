@@ -26,7 +26,11 @@
         unsolvableWarning: isEn ? '⚠️ Warning: the board is no longer solvable! Use Undo or Shuffle.' : '⚠️ Attenzione: il gioco non è più risolvibile! Usa Annulla o Rimescola.',
         flowerBadge: isEn ? 'FLOWER' : 'FIORE',
         seasonBadge: isEn ? 'SEASON' : 'STAGIONE',
-        treasureBadge: isEn ? 'GEM' : 'GEMMA'
+        treasureBadge: isEn ? 'GEM' : 'GEMMA',
+        resetChiedi: isEn ? 'Sure?' : 'Sicuro?',
+        recordAll: isEn ? '🏆 NEW ALL-TIME RECORD!' : '🏆 NUOVO RECORD ASSOLUTO!',
+        recordWeekly: isEn ? '🏆 WEEKLY RECORD!' : '🏆 RECORD DELLA SETTIMANA!',
+        recordDaily: isEn ? '🏆 TODAY\'S RECORD!' : '🏆 RECORD DI OGGI!'
     };
 
     // Tema grafico delle tessere ('classic' | 'medieval')
@@ -247,33 +251,33 @@
         }
         if (val === 4) {
             return dot(13, 16, 5.5, C_BLUE) + dot(31, 16, 5.5, C_GREEN) +
-                   dot(13, 38, 5.5, C_GREEN) + dot(31, 38, 5.5, C_BLUE);
+                dot(13, 38, 5.5, C_GREEN) + dot(31, 38, 5.5, C_BLUE);
         }
         if (val === 5) {
             return dot(12, 15, 5, C_BLUE) + dot(32, 15, 5, C_GREEN) +
-                   dot(22, 27, 5.5, C_RED) +
-                   dot(12, 39, 5, C_GREEN) + dot(32, 39, 5, C_BLUE);
+                dot(22, 27, 5.5, C_RED) +
+                dot(12, 39, 5, C_GREEN) + dot(32, 39, 5, C_BLUE);
         }
         if (val === 6) {
             return dot(13, 14, 4.5, C_GREEN) + dot(31, 14, 4.5, C_GREEN) +
-                   dot(13, 27, 4.5, C_RED) + dot(31, 27, 4.5, C_RED) +
-                   dot(13, 40, 4.5, C_RED) + dot(31, 40, 4.5, C_RED);
+                dot(13, 27, 4.5, C_RED) + dot(31, 27, 4.5, C_RED) +
+                dot(13, 40, 4.5, C_RED) + dot(31, 40, 4.5, C_RED);
         }
         if (val === 7) {
             return dot(10, 13, 4, C_GREEN) + dot(22, 17, 4, C_GREEN) + dot(34, 21, 4, C_GREEN) +
-                   dot(14, 33, 4.5, C_RED) + dot(30, 33, 4.5, C_RED) +
-                   dot(14, 43, 4.5, C_RED) + dot(30, 43, 4.5, C_RED);
+                dot(14, 33, 4.5, C_RED) + dot(30, 33, 4.5, C_RED) +
+                dot(14, 43, 4.5, C_RED) + dot(30, 43, 4.5, C_RED);
         }
         if (val === 8) {
             return dot(13, 12, 4, C_BLUE) + dot(31, 12, 4, C_BLUE) +
-                   dot(13, 22, 4, C_BLUE) + dot(31, 22, 4, C_BLUE) +
-                   dot(13, 32, 4, C_BLUE) + dot(31, 32, 4, C_BLUE) +
-                   dot(13, 42, 4, C_BLUE) + dot(31, 42, 4, C_BLUE);
+                dot(13, 22, 4, C_BLUE) + dot(31, 22, 4, C_BLUE) +
+                dot(13, 32, 4, C_BLUE) + dot(31, 32, 4, C_BLUE) +
+                dot(13, 42, 4, C_BLUE) + dot(31, 42, 4, C_BLUE);
         }
         if (val === 9) {
             return dot(11, 13, 4.5, C_GREEN) + dot(22, 13, 4.5, C_BLUE) + dot(33, 13, 4.5, C_RED) +
-                   dot(11, 27, 4.5, C_GREEN) + dot(22, 27, 4.5, C_BLUE) + dot(33, 27, 4.5, C_RED) +
-                   dot(11, 41, 4.5, C_GREEN) + dot(22, 41, 4.5, C_BLUE) + dot(33, 41, 4.5, C_RED);
+                dot(11, 27, 4.5, C_GREEN) + dot(22, 27, 4.5, C_BLUE) + dot(33, 27, 4.5, C_RED) +
+                dot(11, 41, 4.5, C_GREEN) + dot(22, 41, 4.5, C_BLUE) + dot(33, 41, 4.5, C_RED);
         }
         return '';
     }
@@ -286,7 +290,7 @@
 
         function stick(x, y, w, h, fill) {
             return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="#09381c" stroke-width="0.6"/>
-                    <line x1="${x}" y1="${y + h/2}" x2="${x + w}" y2="${y + h/2}" stroke="#fff" stroke-width="0.8"/>`;
+                    <line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#fff" stroke-width="0.8"/>`;
         }
 
         if (val === 1) {
@@ -307,21 +311,21 @@
         }
         if (val === 4) {
             return stick(13, 10, 5.5, 15, C_BLUE) + stick(25, 10, 5.5, 15, C_GREEN) +
-                   stick(13, 29, 5.5, 15, C_GREEN) + stick(25, 29, 5.5, 15, C_BLUE);
+                stick(13, 29, 5.5, 15, C_GREEN) + stick(25, 29, 5.5, 15, C_BLUE);
         }
         if (val === 5) {
             return stick(12, 10, 5, 14, C_GREEN) + stick(27, 10, 5, 14, C_BLUE) +
-                   stick(19.5, 20, 5, 14, C_RED) +
-                   stick(12, 30, 5, 14, C_BLUE) + stick(27, 30, 5, 14, C_GREEN);
+                stick(19.5, 20, 5, 14, C_RED) +
+                stick(12, 30, 5, 14, C_BLUE) + stick(27, 30, 5, 14, C_GREEN);
         }
         if (val === 6) {
             return stick(11, 10, 5, 14, C_GREEN) + stick(19.5, 10, 5, 14, C_GREEN) + stick(28, 10, 5, 14, C_GREEN) +
-                   stick(11, 30, 5, 14, C_BLUE) + stick(19.5, 30, 5, 14, C_BLUE) + stick(28, 30, 5, 14, C_BLUE);
+                stick(11, 30, 5, 14, C_BLUE) + stick(19.5, 30, 5, 14, C_BLUE) + stick(28, 30, 5, 14, C_BLUE);
         }
         if (val === 7) {
             return stick(19.5, 8, 5, 12, C_RED) +
-                   stick(11, 22, 5, 12, C_GREEN) + stick(19.5, 22, 5, 12, C_GREEN) + stick(28, 22, 5, 12, C_GREEN) +
-                   stick(11, 36, 5, 12, C_BLUE) + stick(19.5, 36, 5, 12, C_BLUE) + stick(28, 36, 5, 12, C_BLUE);
+                stick(11, 22, 5, 12, C_GREEN) + stick(19.5, 22, 5, 12, C_GREEN) + stick(28, 22, 5, 12, C_GREEN) +
+                stick(11, 36, 5, 12, C_BLUE) + stick(19.5, 36, 5, 12, C_BLUE) + stick(28, 36, 5, 12, C_BLUE);
         }
         if (val === 8) {
             return `<g transform="translate(4, 2)">
@@ -332,8 +336,8 @@
         }
         if (val === 9) {
             return stick(11, 9, 5, 11, C_RED) + stick(19.5, 9, 5, 11, C_BLUE) + stick(28, 9, 5, 11, C_GREEN) +
-                   stick(11, 22, 5, 11, C_RED) + stick(19.5, 22, 5, 11, C_BLUE) + stick(28, 22, 5, 11, C_GREEN) +
-                   stick(11, 35, 5, 11, C_RED) + stick(19.5, 35, 5, 11, C_BLUE) + stick(28, 35, 5, 11, C_GREEN);
+                stick(11, 22, 5, 11, C_RED) + stick(19.5, 22, 5, 11, C_BLUE) + stick(28, 22, 5, 11, C_GREEN) +
+                stick(11, 35, 5, 11, C_RED) + stick(19.5, 35, 5, 11, C_BLUE) + stick(28, 35, 5, 11, C_GREEN);
         }
         return '';
     }
@@ -783,7 +787,7 @@
         turtle: function () {
             // Classica Tartaruga di Shanghai (144 tessere)
             const slots = [];
-            
+
             // Livello 0 (Base - 87 tessere)
             // Riga centrale estesa a sinistra e destra (ali)
             slots.push({ x: 0, y: 7, z: 0 }); // Estrema sinistra
@@ -1222,6 +1226,12 @@
             }
         });
 
+        // Penalità di 500 punti per il rimescolamento e azzeramento combo
+        gameScore = Math.max(0, gameScore - 500);
+        comboMultiplier = 1;
+        lastMatchTime = 0;
+        showPenaltySprite('btn-shuffle', 500);
+
         // Pulisci selezioni ed evidenziazioni
         clearSelection();
         clearHint();
@@ -1310,12 +1320,12 @@
 
         let remInfo = '';
         if (isEn) {
-            remInfo = activeMatches.length === 1 
-                ? `1 other on board${freeCount > 0 ? ' (FREE!)' : ''}` 
+            remInfo = activeMatches.length === 1
+                ? `1 other on board${freeCount > 0 ? ' (FREE!)' : ''}`
                 : `${activeMatches.length} others on board${freeCount > 0 ? ` (${freeCount} free)` : ''}`;
         } else {
-            remInfo = activeMatches.length === 1 
-                ? `1 altra sul tavolo${freeCount > 0 ? ' (LIBERA!)' : ''}` 
+            remInfo = activeMatches.length === 1
+                ? `1 altra sul tavolo${freeCount > 0 ? ' (LIBERA!)' : ''}`
                 : `${activeMatches.length} altre sul tavolo${freeCount > 0 ? ` (${freeCount} libere)` : ''}`;
         }
 
@@ -1421,48 +1431,48 @@
         } else if (def.type === 'pin') {
             icon = '⚪';
             title = `${def.value} ${isEn ? 'Dots' : 'Pallini'}`;
-            desc = isEn 
+            desc = isEn
                 ? `Dots Suit • Match with identical ${def.value} Dots • ${remInfo}`
                 : `Seme dei Pallini • Si abbina con un altro ${def.value} Pallini • ${remInfo}`;
         } else if (def.type === 'sou') {
             icon = '🎋';
             title = `${def.value} ${isEn ? 'Bamboo' : 'Bambù'}`;
-            desc = isEn 
+            desc = isEn
                 ? `Bamboo Suit • Match with identical ${def.value} Bamboo • ${remInfo}`
                 : `Seme del Bambù • Si abbina con un altro ${def.value} Bambù • ${remInfo}`;
         } else if (def.type === 'man') {
             icon = '萬';
             const ch = CHINESE_NUMS[def.value] || '';
             title = `${def.value} ${isEn ? 'Characters' : 'Caratteri'} (${ch}萬)`;
-            desc = isEn 
+            desc = isEn
                 ? `Characters Suit • Match with identical ${def.value} Characters • ${remInfo}`
                 : `Seme dei Caratteri • Si abbina con un altro ${def.value} Caratteri • ${remInfo}`;
         } else if (def.type === 'wind') {
             icon = '🧭';
             const ch = CHINESE_WINDS[def.value] || '';
             title = `${def.name} (${ch})`;
-            desc = isEn 
+            desc = isEn
                 ? `Honours (Winds) • Match with identical ${def.name} • ${remInfo}`
                 : `Onori (I 4 Venti) • Si abbina con un altro ${def.name} • ${remInfo}`;
         } else if (def.type === 'dragon') {
             icon = '🐉';
             const ch = CHINESE_DRAGONS[def.value] || '白';
             title = `${def.name} (${ch})`;
-            desc = isEn 
+            desc = isEn
                 ? `Superior Honours (Dragons) • Match with identical ${def.name} • ${remInfo}`
                 : `Onori Supremi (I 3 Draghi) • Si abbina con un altro ${def.name} • ${remInfo}`;
         } else if (def.type === 'flower') {
             icon = '🌸';
             const ch = CHINESE_FLOWERS[def.value] || '';
             title = `${def.name} (${ch})`;
-            desc = isEn 
+            desc = isEn
                 ? `Special Flowers • Matches with ANY other Flower • ${remInfo}`
                 : `Fiori Speciali • Si abbina con QUALSIASI altro Fiore • ${remInfo}`;
         } else if (def.type === 'season') {
             icon = '🍂';
             const ch = CHINESE_SEASONS[def.value] || '';
             title = `${def.name} (${ch})`;
-            desc = isEn 
+            desc = isEn
                 ? `Special Seasons • Matches with ANY other Season • ${remInfo}`
                 : `Stagioni Speciali • Si abbina con QUALSIASI altra Stagione • ${remInfo}`;
         }
@@ -1494,6 +1504,11 @@
         const points = 100 * comboMultiplier + (t1.z + t2.z) * 25;
         gameScore += points;
         pairsRemoved++;
+
+        // Quando scatta il moltiplicatore (x2..x5), lancia lo sprite volante sulla tessera
+        if (comboMultiplier >= 2 && t2.el) {
+            showComboSprite(t2.el, comboMultiplier, points);
+        }
 
         // Salva mossa per Undo
         moveHistory.push({
@@ -1540,6 +1555,8 @@
             }
             gameScore = Math.max(0, gameScore - lastMove.points);
             pairsRemoved = Math.max(0, pairsRemoved - 1);
+            comboMultiplier = 1;
+            lastMatchTime = 0;
             clearSelection();
             clearHint();
             updateBoardStateUI();
@@ -1714,8 +1731,11 @@
             if (btnHint) btnHint.classList.add('active');
             playSound('select');
 
-            // Penalità minima di 30 punti per il suggerimento
-            gameScore = Math.max(0, gameScore - 30);
+            // Penalità di 300 punti per il suggerimento e azzeramento combo
+            gameScore = Math.max(0, gameScore - 300);
+            comboMultiplier = 1;
+            lastMatchTime = 0;
+            showPenaltySprite('btn-hint', 300);
             updateBoardStateUI();
         } else {
             showToast(TXT.noMoves);
@@ -1835,21 +1855,38 @@
             }
             saveGlobalStats();
 
+            // Aggiorna record giornaliero, settimanale e assoluto
+            const battuti = aggiornaRecords(gameScore);
+            const recordTipo = battuti.all ? 'all' : (battuti.weekly ? 'weekly' : (battuti.daily ? 'daily' : null));
+
             if (window.sitoPartita) window.sitoPartita.fine('won', { dettagli: dettagliGA() });
 
             // Mostra modale vittoria
-            showVictoryModal();
+            showVictoryModal(recordTipo);
         }
     }
 
-    function showVictoryModal() {
+    function showVictoryModal(recordTipo) {
         const schermo = document.getElementById('schermo');
         const modale = document.getElementById('haivinto');
         const dettTempo = document.getElementById('vit-tempo');
         const dettPunti = document.getElementById('vit-punti');
+        const elRecord = document.getElementById('vittoria-record');
 
         if (dettTempo) dettTempo.textContent = formatTime(secondsElapsed);
         if (dettPunti) dettPunti.textContent = gameScore;
+
+        if (elRecord) {
+            if (recordTipo) {
+                elRecord.textContent = recordTipo === 'all' ? TXT.recordAll
+                    : (recordTipo === 'weekly' ? TXT.recordWeekly : TXT.recordDaily);
+                elRecord.style.display = 'inline-block';
+                if (modale) modale.classList.add('con-record');
+            } else {
+                elRecord.style.display = 'none';
+                if (modale) modale.classList.remove('con-record');
+            }
+        }
 
         if (schermo) schermo.style.display = 'block';
         if (modale) {
@@ -2064,6 +2101,132 @@
         }, 2200);
     }
 
+    // === SPRITE VOLANTI (COMBO MOLTIPLICATORE & PENALITÀ, stile Calcolo Enigmatico) ===
+    function showComboSprite(tileEl, mult, points) {
+        if (!tileEl) return;
+        const r = tileEl.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const sprite = document.createElement('div');
+        sprite.className = 'combo-volante combo-x' + mult;
+        sprite.innerHTML = `<span class="combo-volante-mult">COMBO &times;${mult}!</span><span class="combo-volante-pts">+${points}</span>`;
+        sprite.style.left = x + 'px';
+        sprite.style.top = y + 'px';
+        document.body.appendChild(sprite);
+        setTimeout(() => sprite.remove(), 1700);
+    }
+
+    function showPenaltySprite(btnId, amount) {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height;
+        const sprite = document.createElement('div');
+        sprite.className = 'penalita-volante';
+        sprite.textContent = '-' + amount;
+        sprite.style.left = x + 'px';
+        sprite.style.top = y + 'px';
+        document.body.appendChild(sprite);
+        setTimeout(() => sprite.remove(), 1800);
+    }
+
+    // === RECORD GIORNALIERO / SETTIMANALE / ASSOLUTO (su punteggio) ===
+    let records = {};
+
+    function chiaveGiorno(d) {
+        return d.getFullYear() + '-' +
+            String(d.getMonth() + 1).padStart(2, '0') + '-' +
+            String(d.getDate()).padStart(2, '0');
+    }
+
+    function chiaveOggi() {
+        return chiaveGiorno(new Date());
+    }
+
+    // Lunedì della settimana corrente, come chiave della settimana
+    function chiaveSettimana() {
+        const d = new Date();
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return chiaveGiorno(d);
+    }
+
+    function caricaRecords() {
+        try {
+            records = JSON.parse(localStorage.getItem('mahjong_records') || '{}') || {};
+        } catch (e) {
+            records = {};
+        }
+    }
+
+    function salvaRecords() {
+        try {
+            localStorage.setItem('mahjong_records', JSON.stringify(records));
+        } catch (e) { }
+    }
+
+    // Aggiorna i record col punteggio di vittoria (più alto = migliore).
+    // Come in Calcolo Enigmatico: daily e weekly si annunciano solo se battono
+    // un record precedente dello stesso periodo; l'assoluto vale anche alla 1a vittoria.
+    function aggiornaRecords(score) {
+        const oggi = chiaveOggi();
+        const settimana = chiaveSettimana();
+
+        const battuti = {
+            all: !records.all || score > records.all.score,
+            weekly: !!(records.weekly && records.weekly.key === settimana && score > records.weekly.score),
+            daily: !!(records.daily && records.daily.key === oggi && score > records.daily.score)
+        };
+
+        if (!records.daily || records.daily.key !== oggi || score > records.daily.score) {
+            records.daily = { key: oggi, score: score };
+        }
+        if (!records.weekly || records.weekly.key !== settimana || score > records.weekly.score) {
+            records.weekly = { key: settimana, score: score };
+        }
+        if (!records.all || score > records.all.score) {
+            records.all = { score: score, date: oggi };
+        }
+
+        salvaRecords();
+        renderRecord();
+        return battuti;
+    }
+
+    function renderRecord() {
+        const oggi = chiaveOggi();
+        const settimana = chiaveSettimana();
+        const elOggi = document.getElementById('record-oggi');
+        const elSett = document.getElementById('record-settimana');
+        const elAss = document.getElementById('record-assoluto');
+        if (elOggi) elOggi.textContent = (records.daily && records.daily.key === oggi) ? records.daily.score : '--';
+        if (elSett) elSett.textContent = (records.weekly && records.weekly.key === settimana) ? records.weekly.score : '--';
+        if (elAss) elAss.textContent = records.all ? records.all.score : '--';
+    }
+
+    // Azzeramento a due passi del singolo record (daily/weekly/all)
+    function azzeraRecordSingolo(e) {
+        const btn = e.currentTarget;
+        const tipo = btn.dataset.tipo;
+        if (!btn._timerConferma) {
+            btn.textContent = TXT.resetChiedi;
+            btn.classList.add('conferma');
+            btn._timerConferma = setTimeout(() => {
+                btn.textContent = '⟲';
+                btn.classList.remove('conferma');
+                btn._timerConferma = null;
+            }, 3000);
+        } else {
+            clearTimeout(btn._timerConferma);
+            btn._timerConferma = null;
+            delete records[tipo];
+            salvaRecords();
+            renderRecord();
+            btn.textContent = '⟲';
+            btn.classList.remove('conferma');
+        }
+    }
+
     // === SALVATAGGIO & CARICAMENTO STATISTICHE ===
     function loadGlobalStats() {
         try {
@@ -2085,6 +2248,13 @@
     // === INIZIALIZZAZIONE EVENTI & CONTROLLI ===
     function initEvents() {
         loadGlobalStats();
+        caricaRecords();
+        renderRecord();
+
+        // Pulsanti reset singolo record (a due passi come in Calcolo Enigmatico)
+        document.querySelectorAll('.btn-reset-record').forEach(btn => {
+            btn.addEventListener('click', azzeraRecordSingolo);
+        });
 
         // Tasto Audio (sincronizzato globalmente via site.js con gli altri giochi)
         if (typeof window.initAudioToggle === 'function') {

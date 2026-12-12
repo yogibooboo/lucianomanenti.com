@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis online a Mahjong Luciano (Shanghai): abbina le coppie di tessere libere 3D, sfrutta i suggerimenti e ripulisci l'intero tavolo della Tartaruga!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.9" />
+    <link rel="stylesheet" href="mahjong.css?v=2.11" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -64,11 +64,18 @@
                 </div>
 
                 <div class="header-right">
-                    <button id="btn-hint" class="btn-azione-top" title="Suggerisci una mossa valida (H)">💡 Suggerimento</button>
-                    <button id="btn-undo" class="btn-azione-top" title="Annulla l'ultima mossa (Z)" disabled>↩️ Annulla</button>
-                    <button id="btn-shuffle" class="btn-azione-top" title="Rimescola le tessere rimaste (S)">🔀 Rimescola</button>
-                    <button id="btn-highlight" class="btn-azione-top" title="Evidenzia le tessere attualmente giocabili">👁️ Libere</button>
-                    <button id="btn-new-game" class="btn-azione-top" style="border-color: #ffd700; color: #ffd700;">Nuova</button>
+                    <button id="btn-hint" class="btn-azione-top btn-has-penalty"
+                        title="Suggerisci una mossa valida (H) — Penalità: -300 punti"><span>💡 Suggerimento</span><span
+                            class="btn-penalty">-300 pt</span></button>
+                    <button id="btn-undo" class="btn-azione-top" title="Annulla l'ultima mossa (Z)" disabled>↩️
+                        Annulla</button>
+                    <button id="btn-shuffle" class="btn-azione-top btn-has-penalty"
+                        title="Rimescola le tessere rimaste (S) — Penalità: -500 punti"><span>🔀 Rimescola</span><span
+                            class="btn-penalty">-500 pt</span></button>
+                    <button id="btn-highlight" class="btn-azione-top"
+                        title="Evidenzia le tessere attualmente giocabili">👁️ Libere</button>
+                    <button id="btn-new-game" class="btn-azione-top"
+                        style="border-color: #ffd700; color: #ffd700;">Nuova</button>
 
                     <!-- Selettore delle lingue e audio, nella forma comune del sito -->
                     <div id="lang-switcher">
@@ -83,6 +90,31 @@
             <div id="area-tavolo">
                 <div id="board-container"></div>
 
+                <!-- Pannello Record Giornaliero / Settimanale / Assoluto -->
+                <div id="pannello-record" aria-label="Record punteggi">
+                    <div class="record-header"><span>🏆 RECORD PUNTI</span></div>
+                    <div class="record-righe">
+                        <div class="record-riga">
+                            <span class="record-label">Oggi</span>
+                            <span class="record-valore" id="record-oggi">--</span>
+                            <button class="btn-reset-record" data-tipo="daily"
+                                title="Azzera il record di oggi">&#10226;</button>
+                        </div>
+                        <div class="record-riga">
+                            <span class="record-label">Settimana</span>
+                            <span class="record-valore" id="record-settimana">--</span>
+                            <button class="btn-reset-record" data-tipo="weekly"
+                                title="Azzera il record della settimana">&#10226;</button>
+                        </div>
+                        <div class="record-riga">
+                            <span class="record-label">Assoluto</span>
+                            <span class="record-valore" id="record-assoluto">--</span>
+                            <button class="btn-reset-record" data-tipo="all"
+                                title="Azzera il record assoluto">&#10226;</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Banner descrittivo della tessera selezionata -->
                 <div id="tile-info-banner" class="tile-info-banner" aria-live="polite">
                     <span id="tile-info-icon" class="tile-info-icon">🀄</span>
@@ -93,7 +125,8 @@
                 </div>
 
                 <!-- Checkbox sempre visibile per rilevamento risolvibilità -->
-                <label class="control-toggle-solvability" id="lbl-check-risolvibile" title="Avvisa immediatamente se una mossa rende la partita impossibile da vincere">
+                <label class="control-toggle-solvability" id="lbl-check-risolvibile"
+                    title="Avvisa immediatamente se una mossa rende la partita impossibile da vincere">
                     <input type="checkbox" id="check-alert-unsolvable">
                     <span>Avvisa se non più risolvibile</span>
                 </label>
@@ -112,21 +145,26 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Mahjong Luciano</div>
 
-                <div style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
+                <div
+                    style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
                     La Tartaruga &bull; Classico a 144 tessere
                 </div>
 
                 <div class="modal-theme-picker">
                     <span class="modal-theme-label">Stile tessere:</span>
                     <div class="modal-theme-buttons">
-                        <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄 Classico</button>
+                        <button type="button" class="btn-theme-opt active" data-tile-theme="classic">🀄
+                            Classico</button>
                         <button type="button" class="btn-theme-opt" data-tile-theme="medieval">🛡️ Medievale</button>
                     </div>
                 </div>
 
-                <button onclick="confermaEAvviaPartita()" class="btn-continua" style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">INIZIA A GIOCARE 🀄</button>
+                <button onclick="confermaEAvviaPartita()" class="btn-continua"
+                    style="width: 100%; max-width: 250px; margin: 0 auto 15px auto; display: block;">INIZIA A GIOCARE
+                    🀄</button>
 
-                <p style="font-size: 11px; color: #cde8cd; text-align: center; margin: 0 auto 6px auto; max-width: 380px; line-height: 1.4;">
+                <p
+                    style="font-size: 11px; color: #cde8cd; text-align: center; margin: 0 auto 6px auto; max-width: 380px; line-height: 1.4;">
                     Abbina 2 tessere libere uguali per rimuoverle dal tavolo.<br>
                     Una tessera è libera se non è coperta e ha il lato sinistro o destro sgombro.
                 </p>
@@ -143,29 +181,42 @@
             <!-- 2. Modale Vittoria -->
             <div id="haivinto" class="form-calcolo modale-vittoria">
                 <div class="confirm-message" style="margin: 0 0 6px 0; line-height: 1.3;">COMPLIMENTI!</div>
-                <div id="vittoria-dettagli" style="color: #ffd700; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 16px; text-shadow: 1px 1px 2px #000;">
-                    Tavolo completato! &bull; Tempo: <span id="vit-tempo">00:00</span> &bull; Punti: <span id="vit-punti">0</span>
+                <div id="vittoria-record"></div>
+                <div id="vittoria-dettagli"
+                    style="color: #ffd700; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 16px; text-shadow: 1px 1px 2px #000;">
+                    Tavolo completato! &bull; Tempo: <span id="vit-tempo">00:00</span> &bull; Punti: <span
+                        id="vit-punti">0</span>
                 </div>
                 <div class="conferma-bottoni">
-                    <button onclick="ricaricaPerNuovaPartita()" class="btn-continua" style="width: 240px; height: 44px; font-size: 15px;">NUOVA PARTITA</button>
+                    <button onclick="ricaricaPerNuovaPartita()" class="btn-continua"
+                        style="width: 240px; height: 44px; font-size: 15px;">NUOVA PARTITA</button>
                 </div>
             </div>
 
             <!-- 3. Modale Conferma Abbandono Partita -->
             <div id="confermatermina" class="form-calcolo modale-conferma">
-                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Vuoi davvero abbandonare la partita in corso?</div>
+                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Vuoi davvero
+                    abbandonare la partita in corso?</div>
                 <div class="conferma-bottoni">
-                    <button id="btn-no-continua" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUA</button>
-                    <button id="btn-si-termina" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px; background-color: #cc0c39; color: white; border-color: #990022;">SÌ, NUOVA PARTITA</button>
+                    <button id="btn-no-continua" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUA</button>
+                    <button id="btn-si-termina" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px; background-color: #cc0c39; color: white; border-color: #990022;">SÌ,
+                        NUOVA PARTITA</button>
                 </div>
             </div>
 
             <!-- 4. Modale Conferma Rimescolamento Tessere -->
             <div id="confermarimescola" class="form-calcolo modale-conferma">
-                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Ci sono ancora mosse disponibili sul tavolo.<br>Vuoi rimescolare comunque?</div>
+                <div class="confirm-message" style="margin: 0 0 18px 0; line-height: 1.4; font-size: 20px;">Ci sono
+                    ancora mosse disponibili sul tavolo.<br>Vuoi rimescolare comunque?<br><span
+                        style="font-size: 14px; color: #ffb3a7; font-weight: bold;">(Penalità: −500 punti)</span></div>
                 <div class="conferma-bottoni">
-                    <button id="btn-no-rimescola" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUA</button>
-                    <button id="btn-si-rimescola" class="btn-continua" style="width: 240px; height: 42px; font-size: 15px; background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%); color: #11291b; border-color: #fff;">SÌ, RIMESCOLA</button>
+                    <button id="btn-no-rimescola" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px;">NO, CONTINUA</button>
+                    <button id="btn-si-rimescola" class="btn-continua"
+                        style="width: 240px; height: 42px; font-size: 15px; background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%); color: #11291b; border-color: #fff;">SÌ,
+                        RIMESCOLA</button>
                 </div>
             </div>
 
@@ -175,8 +226,10 @@
                 <span class="sep">•</span>
                 <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)">Gestisci Cookie</a>
                 <span class="sep">•</span>
-                <a href="regole-mahjong.html" target="_blank" id="btn-regole-mahjong" class="pulsante-link-calcolo">REGOLE</a>
-                <a href="aboutme.html" target="_blank" id="btn-scrivetemi-mahjong" class="pulsante-link-calcolo">Scrivetemi</a>
+                <a href="regole-mahjong.html" target="_blank" id="btn-regole-mahjong"
+                    class="pulsante-link-calcolo">REGOLE</a>
+                <a href="aboutme.html" target="_blank" id="btn-scrivetemi-mahjong"
+                    class="pulsante-link-calcolo">Scrivetemi</a>
             </div>
 
             <div class="link-giochi-calcolo">
@@ -194,7 +247,7 @@
     </div>
 
     <!-- Logica del Mahjong -->
-    <script src="mahjong.js?v=2.11"></script>
+    <script src="mahjong.js?v=2.13"></script>
 </body>
 
 </html>
