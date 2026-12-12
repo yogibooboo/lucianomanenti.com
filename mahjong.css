@@ -109,11 +109,22 @@ html, body {
     background: rgba(184, 134, 11, 0.35);
     border: 1px solid #ffd700;
     color: #fff;
-    padding: 2px 5px;
+    padding: 2px 6px;
     border-radius: 8px;
     text-shadow: none;
     letter-spacing: 0;
     white-space: nowrap;
+}
+
+#titolo-gioco span.badge-schema-btn {
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+#titolo-gioco span.badge-schema-btn:hover {
+    background: #ffd700;
+    color: #142b1d;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
 }
 
 /* Indicatori Info (Tempo, Tessere, Coppie, Punti) */
@@ -397,6 +408,207 @@ html, body {
     padding: 5px 12px;
 }
 
+/* Riassunto schema selezionato nella modale iniziale */
+.modal-current-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 auto 14px auto;
+    width: 100%;
+    max-width: 380px;
+    box-sizing: border-box;
+}
+
+.modal-current-preview {
+    width: 112px;
+    height: 82px;
+    background: rgba(12, 55, 28, 0.85);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 7px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.modal-current-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    flex: 1;
+}
+
+.modal-current-kicker {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9eccaa;
+    font-weight: 600;
+}
+
+.modal-current-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffd700;
+    line-height: 1.15;
+}
+
+.modal-current-meta {
+    font-size: 11px;
+    color: #d8f0df;
+    margin-bottom: 4px;
+}
+
+.btn-scegli-schema {
+    background: linear-gradient(180deg, #2b6a4b 0%, #17422c 100%);
+    border: 1px solid #ffd700;
+    border-radius: 6px;
+    color: #fff6c2;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-scegli-schema:hover {
+    background: linear-gradient(180deg, #ffd700 0%, #d49b00 100%);
+    color: #142b1d;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* === MODALE GALLERIA SELEZIONE SCHEMI (20 card in griglia 5x4 con anteprima SVG) === */
+#modale-schemi.modale-schemi {
+    width: 880px;
+    left: 72px;
+    top: 44px;
+    max-height: 660px;
+    padding: 14px 18px 16px 18px;
+    z-index: 30010;
+}
+
+.schemi-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.schemi-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffd700;
+    letter-spacing: 0.4px;
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.btn-chiudi-schemi {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    color: #ffd700;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.btn-chiudi-schemi:hover {
+    background: #cc0c39;
+    border-color: #ff6b81;
+    color: #fff;
+}
+
+.griglia-schemi {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: 100%;
+    overflow-y: auto;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+.schema-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(8, 32, 18, 0.85);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 6px 6px 5px 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.schema-card:hover {
+    border-color: #ffd700;
+    background: rgba(20, 68, 38, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+}
+
+.schema-card.active {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, rgba(255, 215, 0, 0.24) 0%, rgba(16, 56, 30, 0.95) 100%);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.55);
+}
+
+.schema-card-preview {
+    width: 100%;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(14, 72, 34, 0.72);
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 4px;
+    box-sizing: border-box;
+}
+
+.layout-preview-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.schema-card-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.schema-card.active .schema-card-name {
+    color: #ffd700;
+}
+
+.schema-card-meta {
+    font-size: 10px;
+    color: #a7d4b4;
+    margin-top: 2px;
+}
+
 /* === PANNELLO RECORD (Giornaliero / Settimanale / Assoluto, stile Calcolo Enigmatico) === */
 #pannello-record {
     position: absolute;
@@ -415,14 +627,26 @@ html, body {
 }
 
 .record-header {
-    font-size: 10.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
     font-weight: bold;
     color: #ffd700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     margin-bottom: 5px;
     padding-bottom: 3px;
     border-bottom: 1px solid rgba(255, 215, 0, 0.25);
-    text-align: center;
+}
+
+#record-schema {
+    color: #cde8cd;
+    font-weight: 600;
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .record-righe {
@@ -479,6 +703,92 @@ html, body {
     border-color: #990022;
     font-weight: bold;
     font-size: 9px;
+}
+
+/* === PANNELLO VISTA (Slider Colori Livelli & Oscura Bloccate, simmetrico a #pannello-record) === */
+#pannello-vista {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 174px;
+    z-index: 20;
+    background: rgba(10, 30, 20, 0.78);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 8px;
+    padding: 7px 9px;
+    box-sizing: border-box;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    color: #fff;
+}
+
+.vista-header {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffd700;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+    text-align: center;
+}
+
+.vista-controllo {
+    margin-bottom: 6px;
+}
+
+.vista-controllo:last-child {
+    margin-bottom: 0;
+}
+
+.vista-riga-lbl {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #cde8cd;
+    margin-bottom: 2px;
+}
+
+.vista-riga-lbl label {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vista-val {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffd700;
+    font-variant-numeric: tabular-nums;
+}
+
+.vista-riga-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vista-chk {
+    accent-color: #ffd700;
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.vista-slider {
+    width: 100%;
+    height: 5px;
+    accent-color: #ffd700;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+    transition: opacity 0.15s ease;
+}
+
+.vista-slider.spento {
+    opacity: 0.4;
 }
 
 /* Fascia dorata record battuto nella modale vittoria */
@@ -663,17 +973,30 @@ html, body {
 .mahjong-tile[data-layer="0"] .mahjong-tile-inner {
     background: linear-gradient(135deg, #f7f3ea 0%, #ebe2ce 50%, #dfd4be 100%);
 }
-.mahjong-tile[data-layer="1"] .mahjong-tile-inner {
-    background: linear-gradient(135deg, #faf7f0 0%, #f1ead9 50%, #e6dcc7 100%);
-}
-.mahjong-tile[data-layer="2"] .mahjong-tile-inner {
-    background: linear-gradient(135deg, #fcfaf4 0%, #f6efe0 50%, #ece2cd 100%);
-}
-.mahjong-tile[data-layer="3"] .mahjong-tile-inner {
-    background: linear-gradient(135deg, #ffffff 0%, #faf5ea 50%, #f2e9d6 100%);
-}
+.mahjong-tile[data-layer="1"] .mahjong-tile-inner,
+.mahjong-tile[data-layer="2"] .mahjong-tile-inner,
+.mahjong-tile[data-layer="3"] .mahjong-tile-inner,
 .mahjong-tile[data-layer="4"] .mahjong-tile-inner {
-    background: linear-gradient(135deg, #ffffff 0%, #fffbf2 50%, #f7eedb 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #faf6ee 50%, #efe6d4 100%);
+    overflow: hidden;
+}
+
+/* Tinta di sfondo del livello regolabile via slider (--lvl-tint da 0 a 0.36) */
+.mahjong-tile:not([data-layer="0"]) .mahjong-tile-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--lvl-color);
+    opacity: var(--lvl-tint, 0.14);
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+}
+
+.mahjong-tile .tile-face {
+    position: relative;
+    z-index: 1;
+}
     box-shadow: 
         inset 1px 1px 2px rgba(255, 255, 255, 1),
         inset -1px -1px 2px rgba(160, 140, 100, 0.25),
@@ -703,10 +1026,10 @@ html, body {
 }
 
 /* Palette cromatica per il perimetro esterno di ciascun livello sopraelevato */
-.mahjong-tile[data-layer="1"] { --lvl-color: #1ea751; } /* Verde Smeraldo brillante e visibile */
-.mahjong-tile[data-layer="2"] { --lvl-color: #1976d2; } /* Blu Zaffiro vivo */
-.mahjong-tile[data-layer="3"] { --lvl-color: #d81b60; } /* Rubino / Magenta vivo */
-.mahjong-tile[data-layer="4"] { --lvl-color: #f57f17; } /* Oro Imperiale */
+.mahjong-tile[data-layer="1"] { --lvl-color: #1ea751; } /* Verde Smeraldo */
+.mahjong-tile[data-layer="2"] { --lvl-color: #d81b60; } /* Rosso / Rubino */
+.mahjong-tile[data-layer="3"] { --lvl-color: #1976d2; } /* Blu / Azzurro Zaffiro */
+.mahjong-tile[data-layer="4"] { --lvl-color: #f57f17; } /* Arancio / Oro Imperiale */
 
 /* Bordi perimetrali esterni del blocco di ciascun livello (spessore 3.5px per massima chiarezza) */
 .mahjong-tile:not([data-layer="0"]).no-top-border .mahjong-tile-inner {
@@ -730,9 +1053,14 @@ html, body {
         0 0 0 2px rgba(255, 215, 0, 0.75);
 }
 
-/* Tessere bloccate (leggermente oscurate quando l'evidenziazione è attiva o al passaggio mouse) */
+/* Tessere bloccate (oscuramento regolabile via slider --blocked-brightness / --blocked-saturate) */
+.dim-blocked-active .mahjong-tile.tile-blocked {
+    filter: brightness(var(--blocked-brightness, 0.72)) saturate(var(--blocked-saturate, 0.85));
+    cursor: not-allowed;
+}
+
 .highlight-free .mahjong-tile.tile-blocked {
-    filter: brightness(0.72) saturate(0.85);
+    filter: brightness(var(--blocked-brightness, 0.72)) saturate(var(--blocked-saturate, 0.85));
     cursor: not-allowed;
 }
 

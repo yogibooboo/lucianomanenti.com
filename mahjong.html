@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis online a Mahjong Luciano (Shanghai): abbina le coppie di tessere libere 3D, sfrutta i suggerimenti e ripulisci l'intero tavolo della Tartaruga!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.11" />
+    <link rel="stylesheet" href="mahjong.css?v=2.16" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -40,7 +40,7 @@
             <div id="header-mahjong">
                 <div class="header-left">
                     <div id="titolo-gioco">
-                        🀄 Mahjong Luciano <span class="badge-schema" id="schema-badge">La Tartaruga</span>
+                        🀄 Mahjong Luciano <span class="badge-schema badge-schema-btn" id="schema-badge" title="Clicca per cambiare schema di gioco" role="button" tabindex="0">La Tartaruga</span>
                     </div>
                 </div>
 
@@ -92,7 +92,7 @@
 
                 <!-- Pannello Record Giornaliero / Settimanale / Assoluto -->
                 <div id="pannello-record" aria-label="Record punteggi">
-                    <div class="record-header"><span>🏆 RECORD PUNTI</span></div>
+                    <div class="record-header"><span>🏆 RECORD</span><span id="record-schema">La Tartaruga</span></div>
                     <div class="record-righe">
                         <div class="record-riga">
                             <span class="record-label">Oggi</span>
@@ -111,6 +111,31 @@
                             <span class="record-valore" id="record-assoluto">--</span>
                             <button class="btn-reset-record" data-tipo="all"
                                 title="Azzera il record assoluto">&#10226;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pannello Vista: checkbox + slider per Colore Livelli e Oscuramento Bloccate -->
+                <div id="pannello-vista" aria-label="Impostazioni visive">
+                    <div class="vista-header">🎨 VISTA</div>
+                    <div class="vista-controllo">
+                        <div class="vista-riga-lbl">
+                            <label for="chk-lvl-color">Colori sfondo livelli</label>
+                            <span id="val-lvl-color" class="vista-val">50%</span>
+                        </div>
+                        <div class="vista-riga-input">
+                            <input type="checkbox" id="chk-lvl-color" class="vista-chk" checked title="Attiva o disattiva il colore di sfondo dei livelli">
+                            <input type="range" id="slider-lvl-color" class="vista-slider" min="5" max="100" step="5" value="50">
+                        </div>
+                    </div>
+                    <div class="vista-controllo">
+                        <div class="vista-riga-lbl">
+                            <label for="chk-dim-blocked">Oscura bloccate</label>
+                            <span id="val-dim-blocked" class="vista-val">50%</span>
+                        </div>
+                        <div class="vista-riga-input">
+                            <input type="checkbox" id="chk-dim-blocked" class="vista-chk" title="Attiva o disattiva l'oscuramento delle tessere bloccate">
+                            <input type="range" id="slider-dim-blocked" class="vista-slider" min="5" max="100" step="5" value="50">
                         </div>
                     </div>
                 </div>
@@ -145,9 +170,14 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Mahjong Luciano</div>
 
-                <div
-                    style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
-                    La Tartaruga &bull; Classico a 144 tessere
+                <div class="modal-current-layout">
+                    <div id="modal-current-preview" class="modal-current-preview"></div>
+                    <div class="modal-current-info">
+                        <div class="modal-current-kicker">Schema selezionato</div>
+                        <div id="modal-current-name" class="modal-current-name">La Tartaruga</div>
+                        <div id="modal-current-meta" class="modal-current-meta">118 tessere</div>
+                        <button type="button" id="btn-apri-schemi" class="btn-scegli-schema">🗺️ Scegli lo schema (20)</button>
+                    </div>
                 </div>
 
                 <div class="modal-theme-picker">
@@ -176,6 +206,15 @@
                 <a href="regole-mahjong.html" target="_blank" id="btn-regole-modale"
                     class="btn-angolo-modale sinistra">REGOLE</a>
                 <a href="index.html" id="btn-home-modale" class="btn-angolo-modale destra home">TUTTI I GIOCHI</a>
+            </div>
+
+            <!-- 1b. Modale Galleria Selezione Schema (12 Schemi con Anteprima Visiva) -->
+            <div id="modale-schemi" class="form-calcolo modale-schemi" aria-label="Scegli lo schema di gioco">
+                <div class="schemi-header">
+                    <div class="schemi-title">Scegli lo Schema di Gioco</div>
+                    <button type="button" id="btn-chiudi-schemi" class="btn-chiudi-schemi" title="Chiudi">&times;</button>
+                </div>
+                <div id="griglia-schemi" class="griglia-schemi"></div>
             </div>
 
             <!-- 2. Modale Vittoria -->
@@ -247,7 +286,7 @@
     </div>
 
     <!-- Logica del Mahjong -->
-    <script src="mahjong.js?v=2.13"></script>
+    <script src="mahjong.js?v=2.20"></script>
 </body>
 
 </html>

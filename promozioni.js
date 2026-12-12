@@ -201,8 +201,8 @@
         },
         mahjong: {
             immagini: 2, inLingua: { en: [1, 2] }, regole: 'regole-mahjong',
-            it: { nome: 'Mahjong', testo: 'Il solitario cinese delle tessere: togli le coppie libere fino a smontare tutta la figura. NUOVA OPZIONE tessere in stile medievale gentilmente richieste dal giocatore Antonio.' },
-            en: { nome: 'Mahjong', testo: 'The Chinese tile solitaire: remove the free pairs until the whole layout is gone. NEW OPTION: medieval-style tiles, kindly requested by player Antonio.' }
+            it: { nome: 'Mahjong', testo: 'Il solitario cinese delle tessere: 20 schemi di gioco (richiesti da Manuela), tessere Classiche o Medievali (richieste da Antonio) e record giornaliero, settimanale e assoluto.' },
+            en: { nome: 'Mahjong', testo: 'The Chinese tile solitaire: 20 board layouts (requested by Manuela), Classic or Medieval tiles (requested by Antonio), plus daily, weekly and all-time records.' }
         },
         domino: {
             immagini: 1, inLingua: { en: [1] }, regole: 'regole-domino',
@@ -313,6 +313,38 @@
         { id: 'scale',            tipo: 'gioco', gioco: 'scale',            peso: 3, dove: ['colonne', 'fine'] },
         { id: 'metronome',        tipo: 'gioco', gioco: 'metronome',        peso: 3, dove: ['colonne', 'fine'] },
         {
+            id: 'mahjong-schemi', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'], nonSu: ['mahjong'],
+            immagine: 'mahjong-schemi.svg',
+            link: '/mahjong.html',
+            regole: '/regole-mahjong.html',
+            it: {
+                titolo: 'Mahjong: 20 Schemi!',
+                testo: 'NOVITÀ! Gentilmente richiesti da Manuela: ora Mahjong offre 20 schemi di gioco con galleria visiva, record separati per schema, livelli colorati regolabili e tessere Classiche o Medievali. Provali!',
+                pulsante: 'GIOCA'
+            },
+            en: {
+                titolo: 'Mahjong: 20 Layouts!',
+                testo: 'NEW! Kindly requested by Manuela: Mahjong now offers 20 board layouts with a visual gallery, per-layout records, adjustable layer colors and Classic or Medieval tiles. Try them!',
+                pulsante: 'PLAY'
+            }
+        },
+        {
+            id: 'scopa-quindici', tipo: 'testo', peso: 5, dove: ['colonne', 'fine'], nonSu: ['scopa'],
+            immagine: 'scopa-quindici.svg',
+            link: '/scopa.html',
+            regole: '/regole-scopa.html',
+            it: {
+                titolo: 'Scopa a 15',
+                testo: 'NUOVA! Gentilmente richiesta dal giocatore Valerio. La variante della Scopa in cui si prende solo formando somma 15, con Primiera classica, in 2 o 4 giocatori. Provatela!',
+                pulsante: 'PROVA'
+            },
+            en: {
+                titolo: 'Scopa a 15',
+                testo: 'NEW! Kindly requested by player Valerio. The Scopa variant where you capture only by summing to 15, with classic Primiera, for 2 or 4 players. Give it a try!',
+                pulsante: 'TRY IT'
+            }
+        },
+        {
             id: 'burraco-1vs1', tipo: 'testo', peso: 4, dove: ['colonne', 'fine'], nonSu: ['burraco'],
             immagine: 'burraco-1vs1.svg',
             link: '/burraco.html',
@@ -398,7 +430,7 @@
             }
         },
         {
-            id: 'natale-canada', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'], spento: true,
+            id: 'natale-canada', tipo: 'testo', peso: 8, dove: ['colonne', 'fine'],
             immagine: 'natale-canada.svg',
             it: {
                 titolo: 'Buon Natale dal Canada',

@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Luciano Mahjong (Shanghai) online for free: match pairs of free 3D tiles, use hints and undo, and clear the entire Turtle board!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.11" />
+    <link rel="stylesheet" href="mahjong.css?v=2.16" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -40,7 +40,7 @@
             <div id="header-mahjong">
                 <div class="header-left">
                     <div id="titolo-gioco">
-                        🀄 Luciano Mahjong <span class="badge-schema" id="schema-badge">The Turtle</span>
+                        🀄 Luciano Mahjong <span class="badge-schema badge-schema-btn" id="schema-badge" title="Click to change board layout" role="button" tabindex="0">The Turtle</span>
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@
 
                 <!-- Daily / Weekly / All-Time Records Panel -->
                 <div id="pannello-record" aria-label="High scores">
-                    <div class="record-header"><span>🏆 HIGH SCORES</span></div>
+                    <div class="record-header"><span>🏆 RECORDS</span><span id="record-schema">The Turtle</span></div>
                     <div class="record-righe">
                         <div class="record-riga">
                             <span class="record-label">Today</span>
@@ -110,6 +110,31 @@
                             <span class="record-valore" id="record-assoluto">--</span>
                             <button class="btn-reset-record" data-tipo="all"
                                 title="Reset all-time record">&#10226;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Panel: checkboxes + sliders for Layer Colors and Dim Blocked Tiles -->
+                <div id="pannello-vista" aria-label="Display settings">
+                    <div class="vista-header">🎨 DISPLAY</div>
+                    <div class="vista-controllo">
+                        <div class="vista-riga-lbl">
+                            <label for="chk-lvl-color">Layer bg colors</label>
+                            <span id="val-lvl-color" class="vista-val">50%</span>
+                        </div>
+                        <div class="vista-riga-input">
+                            <input type="checkbox" id="chk-lvl-color" class="vista-chk" checked title="Toggle layer background tint">
+                            <input type="range" id="slider-lvl-color" class="vista-slider" min="5" max="100" step="5" value="50">
+                        </div>
+                    </div>
+                    <div class="vista-controllo">
+                        <div class="vista-riga-lbl">
+                            <label for="chk-dim-blocked">Dim blocked</label>
+                            <span id="val-dim-blocked" class="vista-val">50%</span>
+                        </div>
+                        <div class="vista-riga-input">
+                            <input type="checkbox" id="chk-dim-blocked" class="vista-chk" title="Toggle dimming of blocked tiles">
+                            <input type="range" id="slider-dim-blocked" class="vista-slider" min="5" max="100" step="5" value="50">
                         </div>
                     </div>
                 </div>
@@ -144,9 +169,14 @@
             <div id="modale-inizio" class="form-calcolo">
                 <div class="form-calcolo-title">Luciano Mahjong</div>
 
-                <div
-                    style="font-size: 14px; font-weight: bold; margin-bottom: 14px; color: #ffd700; text-transform: uppercase;">
-                    The Turtle &bull; Classic 144 Tiles
+                <div class="modal-current-layout">
+                    <div id="modal-current-preview" class="modal-current-preview"></div>
+                    <div class="modal-current-info">
+                        <div class="modal-current-kicker">Selected layout</div>
+                        <div id="modal-current-name" class="modal-current-name">The Turtle</div>
+                        <div id="modal-current-meta" class="modal-current-meta">118 tiles</div>
+                        <button type="button" id="btn-apri-schemi" class="btn-scegli-schema">🗺️ Choose layout (20)</button>
+                    </div>
                 </div>
 
                 <div class="modal-theme-picker">
@@ -174,6 +204,15 @@
                 <a href="regole-mahjong-en.html" target="_blank" id="btn-regole-modale"
                     class="btn-angolo-modale sinistra">RULES</a>
                 <a href="index-en.html" id="btn-home-modale" class="btn-angolo-modale destra home">ALL GAMES</a>
+            </div>
+
+            <!-- 1b. Layout Selection Gallery Modal (12 Layouts with Visual Previews) -->
+            <div id="modale-schemi" class="form-calcolo modale-schemi" aria-label="Choose board layout">
+                <div class="schemi-header">
+                    <div class="schemi-title">Choose Board Layout</div>
+                    <button type="button" id="btn-chiudi-schemi" class="btn-chiudi-schemi" title="Close">&times;</button>
+                </div>
+                <div id="griglia-schemi" class="griglia-schemi"></div>
             </div>
 
             <!-- 2. Modale Vittoria -->
@@ -245,7 +284,7 @@
     </div>
 
     <!-- Mahjong logic -->
-    <script src="mahjong.js?v=2.13"></script>
+    <script src="mahjong.js?v=2.20"></script>
 </body>
 
 </html>

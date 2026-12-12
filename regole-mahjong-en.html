@@ -107,8 +107,8 @@
 		}
 		.layer-0 { background: #7f8c8d; }
 		.layer-1 { background: #1ea751; }
-		.layer-2 { background: #1976d2; }
-		.layer-3 { background: #d81b60; }
+		.layer-2 { background: #d81b60; }
+		.layer-3 { background: #1976d2; }
 		.layer-4 { background: #f57f17; }
 	</style>
 </head>
@@ -280,21 +280,38 @@
 				</tbody>
 			</table>
 
-			<h2>3. The Game Board Layout: The Turtle</h2>
+			<h2>3. Game Board Layouts (20 Layouts)</h2>
+			<p style="margin-top: -8px; font-style: italic; color: #555; font-size: 0.95em;">Kindly requested by Manuela</p>
 			<p>
-				<strong>Luciano Mahjong</strong> features the iconic, time-honored <strong>Shanghai Turtle</strong> configuration, built with 144 tiles arranged across 5 tiered vertical layers to form a majestic stepped pyramid.
+				<strong>Luciano Mahjong</strong> features <strong>20 original board layouts</strong>, all guaranteed 100% solvable and each tracking its own Daily, Weekly, and All-Time records:
+			</p>
+			<p>
+				<strong>The Turtle</strong> (118 tiles), <strong>The Pyramid</strong> (138), <strong>The Fortress</strong> (128), <strong>The Bridge</strong> (124), <strong>The Arena</strong> (118), <strong>The Cross</strong> (118), <strong>The Diamond</strong> (116), <strong>Twin Towers</strong> (134), <strong>The Hourglass</strong> (118), <strong>The Temple</strong> (134), <strong>The Butterfly</strong> (122), <strong>The Crown</strong> (120), <strong>The Cathedral</strong> (124), <strong>The Spider</strong> (118), <strong>The Star</strong> (116), <strong>The Gate</strong> (124), <strong>The Heart</strong> (106), <strong>The Dragon</strong> (116), <strong>The Stadium</strong> (128), and <strong>The Well</strong> (136).
 			</p>
 
-			<h3>Instant Layer Perception (Colored Perimeter Contours)</h3>
+			<h3>How to Choose or Switch a Layout</h3>
+			<ul>
+				<li><strong>Before playing:</strong> the start screen displays the currently selected layout with its preview; click <strong>"🗺️ Choose layout (20)"</strong> to open the visual gallery showing all 20 color-coded miniature layouts (along with your best score on each). Simply click any layout preview to select it.</li>
+				<li><strong>During a game:</strong> you can switch layouts at any time by clicking the <strong>layout name badge</strong> in the top bar (next to <em>Luciano Mahjong</em>) to open the same gallery and start a new game on the chosen layout right away.</li>
+			</ul>
+
+			<h3>Layer Recognition &amp; 🎨 DISPLAY Panel</h3>
 			<p>
-				To provide immediate visual clarity and layer depth without eye strain, each elevated tier is framed by a distinctive <strong>colored perimeter line</strong> along its exposed outer step:
+				Tiles can stack up to <strong>5 elevation levels</strong>. To make depth immediately legible without eye strain, each elevated tier is framed by an <strong>always-visible colored perimeter border</strong> alternating cool and warm hues:
 			</p>
 			<ul>
-				<li><span class="layer-tag layer-0">Layer 0 (Table Base)</span>: 87 tiles resting flat on the table, featuring natural ivory edges.</li>
-				<li><span class="layer-tag layer-1">Layer 1 (1st Step)</span>: Central 6&times;6 block (36 tiles), outlined by a high-contrast <strong>Emerald Green</strong> border.</li>
-				<li><span class="layer-tag layer-2">Layer 2 (2nd Step)</span>: Middle 4&times;4 block (16 tiles), outlined by a crisp <strong>Sapphire Blue</strong> border.</li>
-				<li><span class="layer-tag layer-3">Layer 3 (3rd Step)</span>: Upper 2&times;2 block (4 tiles), outlined by a vivid <strong>Ruby / Magenta</strong> border.</li>
-				<li><span class="layer-tag layer-4">Layer 4 (Peak)</span>: The single tile crowning the pyramid summit, encircled by an <strong>Imperial Gold</strong> border.</li>
+				<li><span class="layer-tag layer-0">Layer 0 (Table Base)</span>: tiles resting flat on the table, featuring natural ivory.</li>
+				<li><span class="layer-tag layer-1">Layer 1 (1st Step)</span>: <strong>Emerald Green</strong> border and subtle mint tint.</li>
+				<li><span class="layer-tag layer-2">Layer 2 (2nd Step)</span>: <strong>Ruby Red</strong> border and subtle rose tint.</li>
+				<li><span class="layer-tag layer-3">Layer 3 (3rd Step)</span>: <strong>Sapphire Blue</strong> border and subtle sky tint.</li>
+				<li><span class="layer-tag layer-4">Layer 4 (Peak)</span>: <strong>Imperial Gold / Orange</strong> border and subtle warm cream tint.</li>
+			</ul>
+			<p>
+				In the <strong>🎨 DISPLAY</strong> panel at the top right, you can fine-tune two visual options in real time (saved automatically):
+			</p>
+			<ul>
+				<li><strong>Layer bg colors (checkbox + slider):</strong> toggles and adjusts the intensity of the pastel background tint for each layer (even when unchecked, the colored perimeter borders remain visible).</li>
+				<li><strong>Dim blocked (checkbox + slider):</strong> gradually dims non-playable tiles to your preferred intensity, synchronized with the quick <strong>👁️ Free</strong> button in the top bar.</li>
 			</ul>
 
 			<div class="highlight-box">
@@ -319,7 +336,7 @@
 				<li><strong>↩️ Undo:</strong> undoing a move subtracts the exact points earned by that pair and resets the Combo streak.</li>
 				<li><strong>🔀 Shuffle:</strong> shuffling the remaining tiles deducts <strong>&minus;500 points</strong> and resets the Combo streak (the score never drops below zero).</li>
 			</ul>
-			<p>Whenever you clear the board, your final score automatically updates the <strong>🏆 High Scores</strong> panel in the top-left corner, tracking your <strong>Daily</strong>, <strong>Weekly</strong>, and <strong>All-Time</strong> best scores (each individually resettable with a two-step click on &#10226;).</p>
+			<p>Whenever you clear the board, your final score automatically updates the <strong>🏆 RECORDS</strong> panel in the top-left corner, tracking your <strong>Daily</strong>, <strong>Weekly</strong>, and <strong>All-Time</strong> best scores separately for each of the 20 layouts (each individually resettable with a two-step click on &#10226;).</p>
 
 			<h2>6. Winning Strategies</h2>
 			<ul>
@@ -549,15 +566,15 @@
 
 			function renderMedievalWindowSVG(val) {
 				const palettes = {
-					1: { main: '#ef4444', dark: '#991b1b', accent: '#fde047' },
-					2: { main: '#2563eb', dark: '#1e3a8a', accent: '#93c5fd' },
-					3: { main: '#22c55e', dark: '#166534', accent: '#bbf7d0' },
-					4: { main: '#facc15', dark: '#a16207', accent: '#fef08a' },
+					1: { main: '#dc2626', dark: '#7f1d1d', accent: '#fde047' },
+					2: { main: '#1d4ed8', dark: '#1e3a8a', accent: '#93c5fd' },
+					3: { main: '#16a34a', dark: '#14532d', accent: '#bbf7d0' },
+					4: { main: '#facc15', dark: '#a16207', accent: '#fef9c3' },
 					5: { main: '#7e22ce', dark: '#3b0764', accent: '#facc15' },
-					6: { main: '#f97316', dark: '#9a3412', accent: '#fed7aa' },
-					7: { main: '#06b6d4', dark: '#155e75', accent: '#e0f2fe' },
-					8: { main: '#ec4899', dark: '#9d174d', accent: '#fbcfe8' },
-					9: { main: '#f8fafc', dark: '#94a3b8', accent: '#ef4444' }
+					6: { main: '#18181b', dark: '#000000', accent: '#facc15' },
+					7: { main: '#38bdf8', dark: '#0369a1', accent: '#e0f2fe' },
+					8: { main: '#94a3b8', dark: '#475569', accent: '#f1f5f9' },
+					9: { main: '#ffffff', dark: '#cbd5e1', accent: '#dc2626' }
 				};
 				const p = palettes[val] || palettes[1];
 				const arch = 'M 8 47 L 8 24 C 8 15 15 9 22 6 C 29 9 36 15 36 24 L 36 47 Z';

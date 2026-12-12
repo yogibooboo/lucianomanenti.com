@@ -11,9 +11,27 @@
     // === TRADUZIONI & TESTI ===
     const TXT = {
         turtle: isEn ? 'The Turtle' : 'La Tartaruga',
-        pyramid: isEn ? 'Pyramid' : 'Piramide',
-        castle: isEn ? 'Fortress' : 'Fortezza',
-        arena: isEn ? 'Arena' : 'Arena',
+        pyramid: isEn ? 'The Pyramid' : 'La Piramide',
+        castle: isEn ? 'The Fortress' : 'La Fortezza',
+        bridge: isEn ? 'The Bridge' : 'Il Ponte',
+        arena: isEn ? 'The Arena' : 'L’Arena',
+        cross: isEn ? 'The Cross' : 'La Croce',
+        diamond: isEn ? 'The Diamond' : 'Il Diamante',
+        twinTowers: isEn ? 'Twin Towers' : 'Torri Gemelle',
+        hourglass: isEn ? 'The Hourglass' : 'La Clessidra',
+        temple: isEn ? 'The Temple' : 'Il Tempio',
+        butterfly: isEn ? 'The Butterfly' : 'La Farfalla',
+        crown: isEn ? 'The Crown' : 'La Corona',
+        cathedral: isEn ? 'The Cathedral' : 'La Cattedrale',
+        spider: isEn ? 'The Spider' : 'Il Ragno',
+        star: isEn ? 'The Star' : 'La Stella',
+        gate: isEn ? 'The Gate' : 'Il Portale',
+        heart: isEn ? 'The Heart' : 'Il Cuore',
+        dragon: isEn ? 'The Dragon' : 'Il Drago',
+        stadium: isEn ? 'The Stadium' : 'Lo Stadio',
+        well: isEn ? 'The Well' : 'Il Pozzo',
+        tilesUnit: isEn ? 'tiles' : 'tessere',
+        bestShort: isEn ? 'Best' : 'Record',
         pairsLeft: isEn ? 'Pairs Available' : 'Coppie Disponibili',
         tilesLeft: isEn ? 'Tiles Left' : 'Tessere Rimaste',
         time: isEn ? 'Time' : 'Tempo',
@@ -592,15 +610,15 @@
     // 9 Vetrate Gotiche Colorate (Seme 2 - Sou)
     function renderMedievalWindowSVG(val) {
         const palettes = {
-            1: { main: '#ef4444', dark: '#991b1b', accent: '#fde047' }, // Rosso Rubino
-            2: { main: '#2563eb', dark: '#1e3a8a', accent: '#93c5fd' }, // Blu Zaffiro
-            3: { main: '#22c55e', dark: '#166534', accent: '#bbf7d0' }, // Verde Smeraldo
-            4: { main: '#facc15', dark: '#a16207', accent: '#fef08a' }, // Giallo Oro
+            1: { main: '#dc2626', dark: '#7f1d1d', accent: '#fde047' }, // Rosso Rubino
+            2: { main: '#1d4ed8', dark: '#1e3a8a', accent: '#93c5fd' }, // Blu Zaffiro
+            3: { main: '#16a34a', dark: '#14532d', accent: '#bbf7d0' }, // Verde Smeraldo
+            4: { main: '#facc15', dark: '#a16207', accent: '#fef9c3' }, // Giallo Oro
             5: { main: '#7e22ce', dark: '#3b0764', accent: '#facc15' }, // Viola Ametista
-            6: { main: '#f97316', dark: '#9a3412', accent: '#fed7aa' }, // Arancio Fuoco
-            7: { main: '#06b6d4', dark: '#155e75', accent: '#e0f2fe' }, // Ciano Ghiaccio
-            8: { main: '#ec4899', dark: '#9d174d', accent: '#fbcfe8' }, // Rosa Magenta
-            9: { main: '#f8fafc', dark: '#94a3b8', accent: '#ef4444' }  // Cristallo Bianco
+            6: { main: '#18181b', dark: '#000000', accent: '#facc15' }, // Nero Ossidiana & Oro
+            7: { main: '#38bdf8', dark: '#0369a1', accent: '#e0f2fe' }, // Azzurro Ghiaccio
+            8: { main: '#94a3b8', dark: '#475569', accent: '#f1f5f9' }, // Grigio Argento
+            9: { main: '#ffffff', dark: '#cbd5e1', accent: '#dc2626' }  // Cristallo Bianco
         };
         const p = palettes[val] || palettes[1];
         const arch = 'M 8 47 L 8 24 C 8 15 15 9 22 6 C 29 9 36 15 36 24 L 36 47 Z';
@@ -838,8 +856,521 @@
             slots.push({ x: 13, y: 7, z: 4 });
 
             return slots.slice(0, 144);
+        },
+
+        pyramid: function () {
+            // La Piramide a gradoni concentrici (138 tessere, 5 livelli)
+            const slots = [];
+            // Livello 0: 10x7 = 70 tessere
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 2; x <= 20; x += 2) {
+                    slots.push({ x, y, z: 0 });
+                }
+            }
+            // Livello 1: 8x5 = 40 tessere
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 4; x <= 18; x += 2) {
+                    slots.push({ x, y, z: 1 });
+                }
+            }
+            // Livello 2: 6x3 = 18 tessere
+            for (let y = 4; y <= 8; y += 2) {
+                for (let x = 6; x <= 16; x += 2) {
+                    slots.push({ x, y, z: 2 });
+                }
+            }
+            // Livello 3: 4x2 = 8 tessere
+            for (let y = 5; y <= 7; y += 2) {
+                for (let x = 8; x <= 14; x += 2) {
+                    slots.push({ x, y, z: 3 });
+                }
+            }
+            // Livello 4: 2x1 = 2 tessere al vertice
+            slots.push({ x: 10, y: 6, z: 4 });
+            slots.push({ x: 12, y: 6, z: 4 });
+            return slots;
+        },
+
+        castle: function () {
+            // La Fortezza: 4 torri d'angolo + mastio centrale (128 tessere, 4 livelli)
+            const slots = [];
+            // Livello 0: base 10x7 = 70 tessere
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 18; x += 2) {
+                    slots.push({ x, y, z: 0 });
+                }
+            }
+            // Livello 1: 4 bastioni d'angolo 3x2 (24) + mastio centrale 4x3 (12) = 36 tessere
+            const cornerX1 = [[0, 2, 4], [14, 16, 18]];
+            const cornerY1 = [[0, 2], [10, 12]];
+            cornerY1.forEach(ys => {
+                cornerX1.forEach(xs => {
+                    ys.forEach(y => xs.forEach(x => slots.push({ x, y, z: 1 })));
+                });
+            });
+            for (let y = 4; y <= 8; y += 2) {
+                for (let x = 6; x <= 12; x += 2) {
+                    slots.push({ x, y, z: 1 });
+                }
+            }
+            // Livello 2: 4 torri d'angolo 2x2 (16) + cima mastio 2x1 (2) = 18 tessere
+            const cornerX2 = [[0, 2], [16, 18]];
+            const cornerY2 = [[0, 2], [10, 12]];
+            cornerY2.forEach(ys => {
+                cornerX2.forEach(xs => {
+                    ys.forEach(y => xs.forEach(x => slots.push({ x, y, z: 2 })));
+                });
+            });
+            slots.push({ x: 8, y: 6, z: 2 });
+            slots.push({ x: 10, y: 6, z: 2 });
+            // Livello 3: 4 guglie sulle torri = 4 tessere
+            slots.push({ x: 1, y: 1, z: 3 });
+            slots.push({ x: 17, y: 1, z: 3 });
+            slots.push({ x: 1, y: 11, z: 3 });
+            slots.push({ x: 17, y: 11, z: 3 });
+            return slots;
+        },
+
+        bridge: function () {
+            // Il Ponte: due pilastri laterali uniti da un arco a 5 livelli (124 tessere)
+            const slots = [];
+            // Livello 0: pilastro sx 4x7 (28) + pilastro dx 4x7 (28) + campata 4x3 (12) = 68 tessere
+            for (let y = 0; y <= 12; y += 2) {
+                [0, 2, 4, 6, 16, 18, 20, 22].forEach(x => slots.push({ x, y, z: 0 }));
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 0 }));
+            }
+            // Livello 1: pilastri 2x5 (20) + campata 6x3 (18) = 38 tessere
+            for (let y = 2; y <= 10; y += 2) {
+                [2, 4, 18, 20].forEach(x => slots.push({ x, y, z: 1 }));
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                [6, 8, 10, 12, 14, 16].forEach(x => slots.push({ x, y, z: 1 }));
+            }
+            // Livello 2: arco 6x2 = 12 tessere
+            for (let y = 5; y <= 7; y += 2) {
+                [6, 8, 10, 12, 14, 16].forEach(x => slots.push({ x, y, z: 2 }));
+            }
+            // Livello 3: colmo arco 4x1 = 4 tessere
+            [8, 10, 12, 14].forEach(x => slots.push({ x, y: 6, z: 3 }));
+            // Livello 4: chiave di volta 2x1 = 2 tessere
+            slots.push({ x: 10, y: 6, z: 4 });
+            slots.push({ x: 12, y: 6, z: 4 });
+            return slots;
+        },
+
+        arena: function () {
+            // L'Arena: grande anfiteatro con cortile centrale vuoto (118 tessere, 4 livelli)
+            const slots = [];
+            const isCenter = (x, y) => x >= 6 && x <= 12 && y >= 4 && y <= 8;
+            // Livello 0: anello 10x7 meno centro 4x3 = 58
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 18; x += 2) {
+                    if (!isCenter(x, y)) slots.push({ x, y, z: 0 });
+                }
+            }
+            // Livello 1: anello 8x5 meno centro 4x3 = 28
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 2; x <= 16; x += 2) {
+                    if (!isCenter(x, y)) slots.push({ x, y, z: 1 });
+                }
+            }
+            // Livello 2: cornice superiore = 22
+            for (let y = 2; y <= 10; y += 2) {
+                slots.push({ x: 2, y, z: 2 });
+                slots.push({ x: 16, y, z: 2 });
+            }
+            for (let x = 4; x <= 14; x += 2) {
+                slots.push({ x, y: 2, z: 2 });
+                slots.push({ x, y: 10, z: 2 });
+            }
+            // Livello 3: 4 angoli + 4 logge centrali nord/sud + 2 logge est/ovest = 10
+            [[2, 2], [16, 2], [2, 10], [16, 10], [8, 2], [10, 2], [8, 10], [10, 10], [2, 6], [16, 6]].forEach(([x, y]) => {
+                slots.push({ x, y, z: 3 });
+            });
+            return slots;
+        },
+
+        cross: function () {
+            // La Croce: croce celtica a 5 livelli (118 tessere)
+            const slots = [];
+            // Livello 0: 4x7 verticale (28) + bracci orizzontali (24) = 52
+            for (let y = 0; y <= 12; y += 2) {
+                [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 0 }));
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                [0, 2, 4, 6, 16, 18, 20, 22].forEach(x => slots.push({ x, y, z: 0 }));
+            }
+            // Livello 1: 4x5 verticale (20) + bracci orizzontali (18) = 38
+            for (let y = 2; y <= 10; y += 2) {
+                [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 1 }));
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                [2, 4, 6, 16, 18, 20].forEach(x => slots.push({ x, y, z: 1 }));
+            }
+            // Livello 2: centro 4x3 (12) + 4 estremita nord/sud + 2 est/ovest = 18
+            for (let y = 4; y <= 8; y += 2) {
+                [8, 10, 12, 14].forEach(x => slots.push({ x, y, z: 2 }));
+            }
+            [[10, 2], [12, 2], [10, 10], [12, 10], [4, 6], [18, 6]].forEach(([x, y]) => slots.push({ x, y, z: 2 }));
+            // Livello 3: croce centrale = 8
+            [[8, 6], [10, 6], [12, 6], [14, 6], [10, 4], [12, 4], [10, 8], [12, 8]].forEach(([x, y]) => slots.push({ x, y, z: 3 }));
+            // Livello 4: cuore = 2
+            slots.push({ x: 10, y: 6, z: 4 });
+            slots.push({ x: 12, y: 6, z: 4 });
+            return slots;
+        },
+
+        diamond: function () {
+            // Il Diamante: rombo concentrico a 5 livelli (116 tessere)
+            const slots = [];
+            const addRows = (z, rows) => {
+                rows.forEach(([y, xStart, xEnd]) => {
+                    for (let x = xStart; x <= xEnd; x += 2) slots.push({ x, y, z });
+                });
+            };
+            addRows(0, [[0, 8, 14], [2, 4, 18], [4, 2, 20], [6, 0, 22], [8, 2, 20], [10, 4, 18], [12, 8, 14]]); // 56
+            addRows(1, [[2, 8, 14], [4, 4, 18], [6, 2, 20], [8, 4, 18], [10, 8, 14]]); // 34
+            addRows(2, [[4, 8, 14], [6, 4, 18], [8, 8, 14]]); // 16
+            addRows(3, [[5, 8, 14], [7, 8, 14]]); // 8
+            addRows(4, [[6, 10, 12]]); // 2
+            return slots;
+        },
+
+        twinTowers: function () {
+            // Torri Gemelle: due piramidi gemelle affiancate (134 tessere, 5 livelli)
+            const slots = [];
+            const addTwin = (z, xsLeft, xsRight, ys) => {
+                ys.forEach(y => {
+                    xsLeft.forEach(x => slots.push({ x, y, z }));
+                    xsRight.forEach(x => slots.push({ x, y, z }));
+                });
+            };
+            addTwin(0, [0, 2, 4, 6, 8], [12, 14, 16, 18, 20], [0, 2, 4, 6, 8, 10]); // 60
+            addTwin(1, [1, 3, 5, 7], [13, 15, 17, 19], [1, 3, 5, 7, 9]); // 40
+            addTwin(2, [2, 4, 6], [14, 16, 18], [2, 4, 6, 8]); // 24
+            addTwin(3, [3, 5], [15, 17], [4, 6]); // 8
+            slots.push({ x: 4, y: 5, z: 4 });
+            slots.push({ x: 16, y: 5, z: 4 }); // 2
+            return slots;
+        },
+
+        hourglass: function () {
+            // La Clessidra: ampia alle basi, stretta al centro (118 tessere, 4 livelli)
+            const slots = [];
+            const addRows = (z, rows) => {
+                rows.forEach(([y, xStart, xEnd]) => {
+                    for (let x = xStart; x <= xEnd; x += 2) slots.push({ x, y, z });
+                });
+            };
+            addRows(0, [[0, 0, 18], [2, 2, 16], [4, 4, 14], [6, 6, 12], [8, 4, 14], [10, 2, 16], [12, 0, 18]]); // 52
+            addRows(1, [[0, 2, 16], [2, 4, 14], [4, 6, 12], [6, 8, 10], [8, 6, 12], [10, 4, 14], [12, 2, 16]]); // 38
+            addRows(2, [[0, 4, 14], [2, 6, 12], [10, 6, 12], [12, 4, 14]]); // 20
+            addRows(3, [[0, 6, 12], [12, 6, 12]]); // 8
+            return slots;
+        },
+
+        temple: function () {
+            // Il Tempio: frontone, 3 colonne e basamento (134 tessere, 4 livelli)
+            const slots = [];
+            // Livello 0 = 58
+            for (let x = 0; x <= 18; x += 2) {
+                [0, 2, 10, 12].forEach(y => slots.push({ x, y, z: 0 }));
+            }
+            [4, 6, 8].forEach(y => [0, 2, 8, 10, 16, 18].forEach(x => slots.push({ x, y, z: 0 })));
+            // Livello 1 = 44
+            for (let x = 2; x <= 16; x += 2) {
+                [0, 2, 10, 12].forEach(y => slots.push({ x, y, z: 1 }));
+            }
+            [4, 6, 8].forEach(y => [2, 8, 10, 16].forEach(x => slots.push({ x, y, z: 1 })));
+            // Livello 2 = 26
+            [4, 6, 8, 10, 12, 14].forEach(x => { slots.push({ x, y: 0, z: 2 }); slots.push({ x, y: 12, z: 2 }); });
+            [6, 8, 10, 12].forEach(x => { slots.push({ x, y: 2, z: 2 }); slots.push({ x, y: 10, z: 2 }); });
+            [4, 6, 8].forEach(y => [8, 10].forEach(x => slots.push({ x, y, z: 2 })));
+            // Livello 3 = 6
+            [0, 6, 12].forEach(y => [8, 10].forEach(x => slots.push({ x, y, z: 3 })));
+            return slots;
+        },
+
+        butterfly: function () {
+            // La Farfalla: ali spiegate e corpo centrale (122 tessere, 5 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            // Livello 0 = 60
+            addCols(0, 0, [0, 2, 4, 18, 20, 22]);
+            addCols(0, 2, [0, 2, 4, 6, 8, 14, 16, 18, 20, 22]);
+            addCols(0, 4, [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+            addCols(0, 6, [4, 6, 8, 10, 12, 14, 16, 18]);
+            addCols(0, 8, [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+            addCols(0, 10, [0, 2, 4, 6, 8, 14, 16, 18, 20, 22]);
+            addCols(0, 12, [0, 2, 4, 18, 20, 22]);
+            // Livello 1 = 34
+            addCols(1, 2, [2, 4, 6, 16, 18, 20]);
+            addCols(1, 4, [4, 6, 8, 10, 12, 14, 16, 18]);
+            addCols(1, 6, [6, 8, 10, 12, 14, 16]);
+            addCols(1, 8, [4, 6, 8, 10, 12, 14, 16, 18]);
+            addCols(1, 10, [2, 4, 6, 16, 18, 20]);
+            // Livello 2 = 20
+            addCols(2, 2, [4, 18]);
+            addCols(2, 4, [6, 8, 10, 12, 14, 16]);
+            addCols(2, 6, [8, 10, 12, 14]);
+            addCols(2, 8, [6, 8, 10, 12, 14, 16]);
+            addCols(2, 10, [4, 18]);
+            // Livello 3 = 6
+            [4, 6, 8].forEach(y => addCols(3, y, [10, 12]));
+            // Livello 4 = 2
+            addCols(4, 6, [10, 12]);
+            return slots;
+        },
+
+        crown: function () {
+            // La Corona: corona reale a 3 punte (120 tessere, 4 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            // Livello 0 = 64
+            addCols(0, 0, [0, 2, 8, 10, 16, 18]);
+            addCols(0, 2, [0, 2, 4, 8, 10, 14, 16, 18]);
+            for (let y = 4; y <= 12; y += 2) {
+                for (let x = 0; x <= 18; x += 2) slots.push({ x, y, z: 0 });
+            }
+            // Livello 1 = 36
+            addCols(1, 2, [2, 8, 10, 16]);
+            for (let y = 4; y <= 10; y += 2) {
+                for (let x = 2; x <= 16; x += 2) slots.push({ x, y, z: 1 });
+            }
+            // Livello 2 = 14
+            addCols(2, 4, [8, 10]);
+            addCols(2, 6, [4, 6, 8, 10, 12, 14]);
+            addCols(2, 8, [4, 6, 8, 10, 12, 14]);
+            // Livello 3 = 6
+            addCols(3, 6, [8, 10]);
+            addCols(3, 8, [8, 10]);
+            addCols(3, 7, [4, 14]);
+            return slots;
+        },
+
+        cathedral: function () {
+            // La Cattedrale: pianta a croce latina con abside e facciata (124 tessere, 5 livelli)
+            const slots = [];
+            const addRows = (z, rows) => rows.forEach(([y, xs]) => xs.forEach(x => slots.push({ x, y, z })));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addRows(0, [[0, range(6, 12)], [2, range(4, 14)], [4, range(0, 18)], [6, range(0, 18)], [8, range(2, 16)], [10, range(4, 14)], [12, range(0, 18)]]); // 54
+            addRows(1, [[2, range(6, 12)], [4, range(2, 16)], [6, range(2, 16)], [8, range(4, 14)], [10, range(6, 12)], [12, range(2, 16)]]); // 38
+            addRows(2, [[4, range(4, 14)], [6, range(4, 14)], [8, range(6, 12)], [12, range(4, 14)]]); // 22
+            addRows(3, [[4, [8, 10]], [6, range(6, 12)], [12, [8, 10]]]); // 8
+            addRows(4, [[6, [8, 10]]]); // 2
+            return slots;
+        },
+
+        spider: function () {
+            // Il Ragno: corpo centrale rialzato e 8 zampe simmetriche (118 tessere, 5 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addCols(0, 0, [0, 2, 20, 22]);
+            addCols(0, 2, [2, 4, 8, 10, 12, 14, 18, 20]);
+            addCols(0, 4, range(0, 22));
+            addCols(0, 6, range(4, 18));
+            addCols(0, 8, range(0, 22));
+            addCols(0, 10, [2, 4, 8, 10, 12, 14, 18, 20]);
+            addCols(0, 12, [0, 2, 20, 22]); // 56
+            for (let y = 2; y <= 10; y += 2) addCols(1, y, range(6, 16));
+            addCols(1, 4, [4, 18]);
+            addCols(1, 8, [4, 18]); // 34
+            [4, 6, 8].forEach(y => addCols(2, y, range(6, 16))); // 18
+            [5, 7].forEach(y => addCols(3, y, range(8, 14))); // 8
+            addCols(4, 6, [10, 12]); // 2
+            return slots;
+        },
+
+        star: function () {
+            // La Stella: stella a 8 punte concentrica (116 tessere, 5 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addCols(0, 0, [10, 12]);
+            addCols(0, 2, [2, 4, 8, 10, 12, 14, 18, 20]);
+            addCols(0, 4, range(4, 18));
+            addCols(0, 6, range(0, 22));
+            addCols(0, 8, range(4, 18));
+            addCols(0, 10, [2, 4, 8, 10, 12, 14, 18, 20]);
+            addCols(0, 12, [10, 12]); // 48
+            addCols(1, 2, range(8, 14));
+            addCols(1, 4, range(4, 18));
+            addCols(1, 6, range(2, 20));
+            addCols(1, 8, range(4, 18));
+            addCols(1, 10, range(8, 14)); // 34
+            addCols(2, 4, range(6, 16));
+            addCols(2, 6, range(4, 18));
+            addCols(2, 8, range(6, 16)); // 20
+            addCols(3, 4, [10, 12]);
+            addCols(3, 6, range(6, 16));
+            addCols(3, 8, [10, 12]); // 10
+            addCols(4, 6, [8, 10, 12, 14]); // 4
+            return slots;
+        },
+
+        gate: function () {
+            // Il Portale: arco Torii orientale con doppia architrave e colonne (124 tessere, 5 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addCols(0, 0, range(0, 22));
+            addCols(0, 2, range(2, 20));
+            addCols(0, 4, range(4, 18));
+            [6, 8, 10].forEach(y => addCols(0, y, [4, 6, 16, 18]));
+            addCols(0, 12, [2, 4, 6, 8, 14, 16, 18, 20]); // 50
+            addCols(1, 0, range(2, 20));
+            addCols(1, 2, range(4, 18));
+            addCols(1, 4, [4, 6, 10, 12, 16, 18]);
+            [6, 8, 10, 12].forEach(y => addCols(1, y, [4, 6, 16, 18])); // 40
+            addCols(2, 0, range(4, 18));
+            addCols(2, 2, range(6, 16));
+            [6, 8, 10, 12].forEach(y => addCols(2, y, [5, 17])); // 22
+            addCols(3, 0, range(6, 16));
+            addCols(3, 2, [10, 12]);
+            addCols(3, 8, [5, 17]); // 10
+            addCols(4, 0, [10, 12]); // 2
+            return slots;
+        },
+
+        heart: function () {
+            // Il Cuore: sagoma romantica a 5 livelli (106 tessere)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addCols(0, 0, [2, 4, 6, 12, 14, 16]);
+            addCols(0, 2, range(0, 18));
+            addCols(0, 4, range(0, 18));
+            addCols(0, 6, range(2, 16));
+            addCols(0, 8, range(4, 14));
+            addCols(0, 10, range(6, 12));
+            addCols(0, 12, [8, 10]); // 46
+            addCols(1, 0, [4, 6, 12, 14]);
+            addCols(1, 2, range(2, 16));
+            addCols(1, 4, range(2, 16));
+            addCols(1, 6, range(4, 14));
+            addCols(1, 8, range(6, 12));
+            addCols(1, 10, [8, 10]); // 32
+            addCols(2, 2, range(4, 14));
+            addCols(2, 4, range(4, 14));
+            addCols(2, 6, range(6, 12));
+            addCols(2, 8, [8, 10]); // 18
+            addCols(3, 2, [4, 14]);
+            addCols(3, 4, range(6, 12));
+            addCols(3, 6, [8, 10]); // 8
+            addCols(4, 4, [8, 10]); // 2
+            return slots;
+        },
+
+        dragon: function () {
+            // Il Drago: corpo serpeggiante a doppia onda con cresta (116 tessere, 4 livelli)
+            const slots = [];
+            const addCols = (z, y, xs) => xs.forEach(x => slots.push({ x, y, z }));
+            const range = (a, b) => { const r = []; for (let x = a; x <= b; x += 2) r.push(x); return r; };
+            addCols(0, 0, range(0, 10));
+            addCols(0, 2, range(0, 14));
+            addCols(0, 4, range(6, 20));
+            addCols(0, 6, range(4, 18));
+            addCols(0, 8, range(0, 14));
+            addCols(0, 10, range(6, 20));
+            addCols(0, 12, range(10, 20)); // 52
+            addCols(1, 0, range(2, 8));
+            addCols(1, 2, range(2, 12));
+            addCols(1, 4, range(8, 18));
+            addCols(1, 6, range(6, 16));
+            addCols(1, 8, range(2, 12));
+            addCols(1, 10, range(8, 18));
+            addCols(1, 12, range(12, 18)); // 38
+            addCols(2, 2, range(4, 10));
+            addCols(2, 4, range(10, 16));
+            addCols(2, 6, range(8, 14));
+            addCols(2, 8, range(4, 10));
+            addCols(2, 10, range(10, 16)); // 20
+            addCols(3, 2, [6, 8]);
+            addCols(3, 6, [10, 12]);
+            addCols(3, 10, [12, 14]); // 6
+            return slots;
+        },
+
+        stadium: function () {
+            // Lo Stadio: 4 grandi tribune simmetriche divise a croce (128 tessere, 5 livelli)
+            const slots = [];
+            const addQuad = (z, xsL, xsR, ysT, ysB) => {
+                [ysT, ysB].forEach(ys => ys.forEach(y => {
+                    xsL.forEach(x => slots.push({ x, y, z }));
+                    xsR.forEach(x => slots.push({ x, y, z }));
+                }));
+            };
+            addQuad(0, [0, 2, 4, 6, 8], [12, 14, 16, 18, 20], [0, 2, 4], [8, 10, 12]); // 60
+            addQuad(1, [1, 3, 5, 7], [13, 15, 17, 19], [1, 3], [9, 11]); // 32
+            addQuad(2, [2, 4, 6], [14, 16, 18], [1, 3], [9, 11]); // 24
+            addQuad(3, [3, 5], [15, 17], [2], [10]); // 8
+            addQuad(4, [4], [16], [2], [10]); // 4
+            return slots;
+        },
+
+        well: function () {
+            // Il Pozzo: piramide a 5 livelli con pozzo aperto al centro (136 tessere)
+            const slots = [];
+            const isHole = (x, y) => (x === 8 || x === 10) && y === 6;
+            for (let y = 0; y <= 12; y += 2) {
+                for (let x = 0; x <= 18; x += 2) if (!isHole(x, y)) slots.push({ x, y, z: 0 }); // 68
+            }
+            for (let y = 2; y <= 10; y += 2) {
+                for (let x = 2; x <= 16; x += 2) if (!isHole(x, y)) slots.push({ x, y, z: 1 }); // 38
+            }
+            for (let y = 4; y <= 8; y += 2) {
+                for (let x = 4; x <= 14; x += 2) if (!isHole(x, y)) slots.push({ x, y, z: 2 }); // 16
+            }
+            [[6, 4], [8, 4], [10, 4], [12, 4], [6, 6], [12, 6], [6, 8], [8, 8], [10, 8], [12, 8]].forEach(([x, y]) => {
+                slots.push({ x, y, z: 3 }); // 10
+            });
+            [[6, 4], [12, 4], [6, 8], [12, 8]].forEach(([x, y]) => slots.push({ x, y, z: 4 })); // 4
+            return slots;
         }
     };
+
+    const LAYOUT_ORDER = [
+        'turtle', 'pyramid', 'castle', 'bridge', 'arena',
+        'cross', 'diamond', 'twinTowers', 'hourglass', 'temple',
+        'butterfly', 'crown', 'cathedral', 'spider', 'star',
+        'gate', 'heart', 'dragon', 'stadium', 'well'
+    ];
+
+    // Genera un'anteprima SVG miniaturizzata fedele dello schema (colorata per livello)
+    function renderLayoutPreviewSVG(layoutKey) {
+        const builder = LAYOUT_BUILDERS[layoutKey] || LAYOUT_BUILDERS.turtle;
+        const slots = builder().slice().sort((a, b) => (a.z - b.z) || (a.y - b.y) || (a.x - b.x));
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        slots.forEach(s => {
+            if (s.x < minX) minX = s.x;
+            if (s.x + 2 > maxX) maxX = s.x + 2;
+            if (s.y < minY) minY = s.y;
+            if (s.y + 2 > maxY) maxY = s.y + 2;
+        });
+
+        const cellW = 5.5, cellH = 7;
+        const pad = 4;
+        const w = (maxX - minX) * cellW + pad * 2;
+        const h = (maxY - minY) * cellH + pad * 2;
+
+        const fills = ['#efe7d4', '#ccf0da', '#f9cddb', '#c9e2fb', '#fde59f'];
+        const strokes = ['#8c7d5e', '#1ea751', '#d81b60', '#1976d2', '#f57f17'];
+
+        let rects = '';
+        slots.forEach(s => {
+            const rx = pad + (s.x - minX) * cellW;
+            const ry = pad + (s.y - minY) * cellH;
+            const f = fills[s.z] || fills[0];
+            const st = strokes[s.z] || strokes[0];
+            const sw = s.z === 0 ? 0.65 : 1.05;
+            rects += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${(cellW * 2 - 0.6).toFixed(1)}" height="${(cellH * 2 - 0.6).toFixed(1)}" rx="1.6" fill="${f}" stroke="${st}" stroke-width="${sw}"/>`;
+        });
+
+        return `<svg class="layout-preview-svg" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet">${rects}</svg>`;
+    }
 
     // === STATO DEL GIOCO ===
     let activeLayout = 'turtle';
@@ -1354,9 +1885,9 @@
                     3: isEn ? 'Emerald Stained Glass' : 'Vetrata Verde Smeraldo',
                     4: isEn ? 'Golden Stained Glass' : 'Vetrata Giallo Oro',
                     5: isEn ? 'Amethyst Stained Glass' : 'Vetrata Viola Ametista',
-                    6: isEn ? 'Amber Stained Glass' : 'Vetrata Arancio Fuoco',
-                    7: isEn ? 'Ice Cyan Stained Glass' : 'Vetrata Azzurro Ghiaccio',
-                    8: isEn ? 'Rose Stained Glass' : 'Vetrata Rosa Magenta',
+                    6: isEn ? 'Obsidian & Gold Stained Glass' : 'Vetrata Nero & Oro',
+                    7: isEn ? 'Ice Blue Stained Glass' : 'Vetrata Azzurro Ghiaccio',
+                    8: isEn ? 'Silver Grey Stained Glass' : 'Vetrata Grigio Argento',
                     9: isEn ? 'Crystal White Stained Glass' : 'Vetrata Bianca di Cristallo'
                 };
                 icon = '🪟';
@@ -2012,9 +2543,10 @@
         pairsRemoved = 0;
         comboMultiplier = 1;
 
-        // Aggiorna badge titolo
+        // Aggiorna badge titolo e pannello record dello schema attivo
         const badge = document.getElementById('schema-badge');
         if (badge) badge.textContent = TXT[activeLayout] || activeLayout;
+        renderRecord();
 
         // Genera layout e crea tavolo garantito risolvibile
         const builder = LAYOUT_BUILDERS[activeLayout] || LAYOUT_BUILDERS.turtle;
@@ -2051,19 +2583,102 @@
         const modaleVinto = document.getElementById('haivinto');
         const modaleConferma = document.getElementById('confermatermina');
         const modaleRimescola = document.getElementById('confermarimescola');
+        const modaleSchemi = document.getElementById('modale-schemi');
         if (modaleVinto) modaleVinto.style.display = 'none';
         if (modaleConferma) modaleConferma.style.display = 'none';
         if (modaleRimescola) modaleRimescola.style.display = 'none';
+        if (modaleSchemi) modaleSchemi.style.display = 'none';
+        aggiornaRiassuntoSchemaModale();
         if (schermo) schermo.style.display = 'block';
         if (modale) modale.style.display = 'flex';
     };
 
-    window.selezionaSchema = function () {
-        activeLayout = 'turtle';
+    let schemiApertiDaGioco = false;
+
+    function aggiornaRiassuntoSchemaModale() {
+        const prev = document.getElementById('modal-current-preview');
+        const nameEl = document.getElementById('modal-current-name');
+        const metaEl = document.getElementById('modal-current-meta');
+        const builder = LAYOUT_BUILDERS[activeLayout] || LAYOUT_BUILDERS.turtle;
+        const count = builder().length;
+        if (prev) prev.innerHTML = renderLayoutPreviewSVG(activeLayout);
+        if (nameEl) nameEl.textContent = TXT[activeLayout] || activeLayout;
+        if (metaEl) metaEl.textContent = `${count} ${TXT.tilesUnit}`;
+    }
+
+    function popolaGalleriaSchemi() {
+        const griglia = document.getElementById('griglia-schemi');
+        if (!griglia) return;
+        let html = '';
+        LAYOUT_ORDER.forEach(key => {
+            const builder = LAYOUT_BUILDERS[key];
+            if (!builder) return;
+            const count = builder().length;
+            const rec = records[key] && records[key].all ? ` • 🏆 ${records[key].all.score}` : '';
+            const isActive = (key === activeLayout) ? ' active' : '';
+            html += `
+                <button type="button" class="schema-card${isActive}" data-schema-key="${key}">
+                    <div class="schema-card-preview">${renderLayoutPreviewSVG(key)}</div>
+                    <div class="schema-card-name">${TXT[key] || key}</div>
+                    <div class="schema-card-meta">${count} ${TXT.tilesUnit}${rec}</div>
+                </button>
+            `;
+        });
+        griglia.innerHTML = html;
+        griglia.querySelectorAll('.schema-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const chosen = card.getAttribute('data-schema-key');
+                window.selezionaSchema(chosen);
+                playSound('select');
+                const modaleSchemi = document.getElementById('modale-schemi');
+                if (modaleSchemi) modaleSchemi.style.display = 'none';
+                if (schemiApertiDaGioco) {
+                    const schermo = document.getElementById('schermo');
+                    if (schermo) schermo.style.display = 'none';
+                    startNewGame(chosen);
+                } else {
+                    const modaleInizio = document.getElementById('modale-inizio');
+                    if (modaleInizio) modaleInizio.style.display = 'flex';
+                }
+            });
+        });
+    }
+
+    window.apriModaleSchemi = function (fromGame) {
+        schemiApertiDaGioco = !!fromGame;
+        popolaGalleriaSchemi();
+        const schermo = document.getElementById('schermo');
+        const modaleInizio = document.getElementById('modale-inizio');
+        const modaleSchemi = document.getElementById('modale-schemi');
+        if (modaleInizio) modaleInizio.style.display = 'none';
+        if (schermo) schermo.style.display = 'block';
+        if (modaleSchemi) modaleSchemi.style.display = 'flex';
+    };
+
+    window.chiudiModaleSchemi = function () {
+        const schermo = document.getElementById('schermo');
+        const modaleInizio = document.getElementById('modale-inizio');
+        const modaleSchemi = document.getElementById('modale-schemi');
+        if (modaleSchemi) modaleSchemi.style.display = 'none';
+        if (schemiApertiDaGioco) {
+            if (schermo) schermo.style.display = 'none';
+        } else {
+            if (modaleInizio) modaleInizio.style.display = 'flex';
+        }
+    };
+
+    window.selezionaSchema = function (layoutKey) {
+        if (!layoutKey || !LAYOUT_BUILDERS[layoutKey]) return;
+        activeLayout = layoutKey;
+        try {
+            localStorage.setItem('mahjong_selected_layout', activeLayout);
+        } catch (e) { }
+        aggiornaRiassuntoSchemaModale();
+        renderRecord();
     };
 
     window.confermaEAvviaPartita = function () {
-        startNewGame('turtle');
+        startNewGame(activeLayout);
     };
 
     window.chiediNuovaPartita = function () {
@@ -2153,7 +2768,14 @@
 
     function caricaRecords() {
         try {
-            records = JSON.parse(localStorage.getItem('mahjong_records') || '{}') || {};
+            const raw = JSON.parse(localStorage.getItem('mahjong_records') || '{}') || {};
+            // Migrazione retrocompatibile: se era nel formato piatto { daily, weekly, all }, spostalo sotto turtle
+            if (raw.daily || raw.weekly || raw.all) {
+                records = { turtle: { daily: raw.daily, weekly: raw.weekly, all: raw.all } };
+                salvaRecords();
+            } else {
+                records = raw;
+            }
         } catch (e) {
             records = {};
         }
@@ -2165,27 +2787,26 @@
         } catch (e) { }
     }
 
-    // Aggiorna i record col punteggio di vittoria (più alto = migliore).
-    // Come in Calcolo Enigmatico: daily e weekly si annunciano solo se battono
-    // un record precedente dello stesso periodo; l'assoluto vale anche alla 1a vittoria.
+    // Aggiorna i record dello schema attivo col punteggio di vittoria (più alto = migliore).
     function aggiornaRecords(score) {
+        const r = records[activeLayout] || (records[activeLayout] = {});
         const oggi = chiaveOggi();
         const settimana = chiaveSettimana();
 
         const battuti = {
-            all: !records.all || score > records.all.score,
-            weekly: !!(records.weekly && records.weekly.key === settimana && score > records.weekly.score),
-            daily: !!(records.daily && records.daily.key === oggi && score > records.daily.score)
+            all: !r.all || score > r.all.score,
+            weekly: !!(r.weekly && r.weekly.key === settimana && score > r.weekly.score),
+            daily: !!(r.daily && r.daily.key === oggi && score > r.daily.score)
         };
 
-        if (!records.daily || records.daily.key !== oggi || score > records.daily.score) {
-            records.daily = { key: oggi, score: score };
+        if (!r.daily || r.daily.key !== oggi || score > r.daily.score) {
+            r.daily = { key: oggi, score: score };
         }
-        if (!records.weekly || records.weekly.key !== settimana || score > records.weekly.score) {
-            records.weekly = { key: settimana, score: score };
+        if (!r.weekly || r.weekly.key !== settimana || score > r.weekly.score) {
+            r.weekly = { key: settimana, score: score };
         }
-        if (!records.all || score > records.all.score) {
-            records.all = { score: score, date: oggi };
+        if (!r.all || score > r.all.score) {
+            r.all = { score: score, date: oggi };
         }
 
         salvaRecords();
@@ -2194,17 +2815,20 @@
     }
 
     function renderRecord() {
+        const r = records[activeLayout] || {};
         const oggi = chiaveOggi();
         const settimana = chiaveSettimana();
+        const elSchema = document.getElementById('record-schema');
         const elOggi = document.getElementById('record-oggi');
         const elSett = document.getElementById('record-settimana');
         const elAss = document.getElementById('record-assoluto');
-        if (elOggi) elOggi.textContent = (records.daily && records.daily.key === oggi) ? records.daily.score : '--';
-        if (elSett) elSett.textContent = (records.weekly && records.weekly.key === settimana) ? records.weekly.score : '--';
-        if (elAss) elAss.textContent = records.all ? records.all.score : '--';
+        if (elSchema) elSchema.textContent = TXT[activeLayout] || activeLayout;
+        if (elOggi) elOggi.textContent = (r.daily && r.daily.key === oggi) ? r.daily.score : '--';
+        if (elSett) elSett.textContent = (r.weekly && r.weekly.key === settimana) ? r.weekly.score : '--';
+        if (elAss) elAss.textContent = r.all ? r.all.score : '--';
     }
 
-    // Azzeramento a due passi del singolo record (daily/weekly/all)
+    // Azzeramento a due passi del singolo record (daily/weekly/all) dello schema attivo
     function azzeraRecordSingolo(e) {
         const btn = e.currentTarget;
         const tipo = btn.dataset.tipo;
@@ -2219,7 +2843,7 @@
         } else {
             clearTimeout(btn._timerConferma);
             btn._timerConferma = null;
-            delete records[tipo];
+            if (records[activeLayout]) delete records[activeLayout][tipo];
             salvaRecords();
             renderRecord();
             btn.textContent = '⟲';
@@ -2310,14 +2934,106 @@
         const btnShuffle = document.getElementById('btn-shuffle');
         if (btnShuffle) btnShuffle.addEventListener('click', onShuffleButtonClick);
 
-        // Tasto Evidenzia Libere (Highlight Free)
+        // Controlli Vista: checkbox + slider (Colori livelli e Oscura bloccate) sincronizzati con Libere
+        const campogiocoEl = document.getElementById('campogioco');
+        const chkLvlColor = document.getElementById('chk-lvl-color');
+        const sliderLvlColor = document.getElementById('slider-lvl-color');
+        const valLvlColor = document.getElementById('val-lvl-color');
+        const chkDimBlocked = document.getElementById('chk-dim-blocked');
+        const sliderDimBlocked = document.getElementById('slider-dim-blocked');
+        const valDimBlocked = document.getElementById('val-dim-blocked');
         const btnHighlight = document.getElementById('btn-highlight');
+
+        function applyLevelColorState(enabled, pct) {
+            const clamped = Math.max(5, Math.min(100, Number(pct) || 50));
+            const on = !!enabled;
+            if (chkLvlColor) chkLvlColor.checked = on;
+            if (sliderLvlColor) {
+                sliderLvlColor.value = clamped;
+                sliderLvlColor.classList.toggle('spento', !on);
+            }
+            if (valLvlColor) valLvlColor.textContent = on ? (clamped + '%') : 'OFF';
+            if (campogiocoEl) {
+                const alpha = on ? (clamped / 100) * 0.34 : 0;
+                campogiocoEl.style.setProperty('--lvl-tint', alpha.toFixed(3));
+                campogiocoEl.classList.toggle('no-level-colors', !on);
+            }
+            try {
+                localStorage.setItem('mahjong_lvl_color_on', on ? '1' : '0');
+                localStorage.setItem('mahjong_lvl_color', String(clamped));
+            } catch (e) { }
+        }
+
+        function applyDimBlockedState(enabled, pct) {
+            const clamped = Math.max(5, Math.min(100, Number(pct) || 50));
+            const on = !!enabled;
+            if (chkDimBlocked) chkDimBlocked.checked = on;
+            if (sliderDimBlocked) {
+                sliderDimBlocked.value = clamped;
+                sliderDimBlocked.classList.toggle('spento', !on);
+            }
+            if (valDimBlocked) valDimBlocked.textContent = on ? (clamped + '%') : 'OFF';
+            highlightFree = on;
+            if (btnHighlight) btnHighlight.classList.toggle('active-toggle', on);
+            if (campogiocoEl) {
+                const bright = on ? (1 - (clamped / 100) * 0.58) : 1;
+                const sat = on ? (1 - (clamped / 100) * 0.35) : 1;
+                campogiocoEl.style.setProperty('--blocked-brightness', bright.toFixed(3));
+                campogiocoEl.style.setProperty('--blocked-saturate', sat.toFixed(3));
+                campogiocoEl.classList.toggle('dim-blocked-active', on);
+                campogiocoEl.classList.toggle('highlight-free', on);
+            }
+            try {
+                localStorage.setItem('mahjong_dim_blocked_on', on ? '1' : '0');
+                localStorage.setItem('mahjong_dim_blocked', String(clamped));
+            } catch (e) { }
+        }
+
+        // Carica preferenze salvate (default: Colori livelli ON 50%, Oscura bloccate OFF 50%)
+        let savedLvlOn = true, savedLvlPct = 50;
+        let savedDimOn = false, savedDimPct = 50;
+        try {
+            const rawLvlOn = localStorage.getItem('mahjong_lvl_color_on');
+            if (rawLvlOn !== null) savedLvlOn = (rawLvlOn === '1');
+            const rawLvl = localStorage.getItem('mahjong_lvl_color');
+            if (rawLvl !== null && Number(rawLvl) >= 5) savedLvlPct = Number(rawLvl);
+
+            const rawDimOn = localStorage.getItem('mahjong_dim_blocked_on');
+            if (rawDimOn !== null) savedDimOn = (rawDimOn === '1');
+            const rawDim = localStorage.getItem('mahjong_dim_blocked');
+            if (rawDim !== null && Number(rawDim) >= 5) savedDimPct = Number(rawDim);
+        } catch (e) { }
+        applyLevelColorState(savedLvlOn, savedLvlPct);
+        applyDimBlockedState(savedDimOn, savedDimPct);
+
+        if (chkLvlColor) {
+            chkLvlColor.addEventListener('change', () => {
+                applyLevelColorState(chkLvlColor.checked, sliderLvlColor ? sliderLvlColor.value : 50);
+                playSound('select');
+            });
+        }
+        if (sliderLvlColor) {
+            sliderLvlColor.addEventListener('input', () => {
+                applyLevelColorState(true, sliderLvlColor.value);
+            });
+        }
+        if (chkDimBlocked) {
+            chkDimBlocked.addEventListener('change', () => {
+                applyDimBlockedState(chkDimBlocked.checked, sliderDimBlocked ? sliderDimBlocked.value : 50);
+                playSound('select');
+            });
+        }
+        if (sliderDimBlocked) {
+            sliderDimBlocked.addEventListener('input', () => {
+                applyDimBlockedState(true, sliderDimBlocked.value);
+            });
+        }
+
+        // Tasto Evidenzia Libere (sincronizzato con la checkbox Oscura bloccate)
         if (btnHighlight) {
             btnHighlight.addEventListener('click', () => {
-                highlightFree = !highlightFree;
-                btnHighlight.classList.toggle('active-toggle', highlightFree);
-                const campogioco = document.getElementById('campogioco');
-                if (campogioco) campogioco.classList.toggle('highlight-free', highlightFree);
+                const nextOn = chkDimBlocked ? !chkDimBlocked.checked : !highlightFree;
+                applyDimBlockedState(nextOn, sliderDimBlocked ? sliderDimBlocked.value : 50);
                 playSound('select');
             });
         }
@@ -2379,6 +3095,40 @@
                     }
                 }
                 playSound('select');
+            });
+        }
+
+        // Pulsante "Scegli lo schema" nella modale iniziale
+        const btnApriSchemi = document.getElementById('btn-apri-schemi');
+        if (btnApriSchemi) {
+            btnApriSchemi.addEventListener('click', () => {
+                window.apriModaleSchemi(false);
+                playSound('select');
+            });
+        }
+
+        // Pulsante chiudi galleria schemi
+        const btnChiudiSchemi = document.getElementById('btn-chiudi-schemi');
+        if (btnChiudiSchemi) {
+            btnChiudiSchemi.addEventListener('click', () => {
+                window.chiudiModaleSchemi();
+                playSound('select');
+            });
+        }
+
+        // Label schema cliccabile nella barra superiore durante il gioco
+        const schemaBadge = document.getElementById('schema-badge');
+        if (schemaBadge) {
+            const openFromHeader = () => {
+                window.apriModaleSchemi(true);
+                playSound('select');
+            };
+            schemaBadge.addEventListener('click', openFromHeader);
+            schemaBadge.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openFromHeader();
+                }
             });
         }
 
