@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis online a Mahjong Luciano (Shanghai): abbina le coppie di tessere libere 3D, sfrutta i suggerimenti e ripulisci l'intero tavolo della Tartaruga!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.18" />
+    <link rel="stylesheet" href="mahjong.css?v=2.19" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -137,6 +137,17 @@
                             <input type="checkbox" id="chk-dim-blocked" class="vista-chk" title="Attiva o disattiva l'oscuramento delle tessere bloccate">
                             <input type="range" id="slider-dim-blocked" class="vista-slider" min="5" max="100" step="5" value="50">
                         </div>
+                    </div>
+                </div>
+
+                <!-- Cronometro conto alla rovescia Combo (5 secondi) -->
+                <div id="pannello-combo" class="pannello-combo" aria-live="off">
+                    <div class="combo-riga-top">
+                        <span class="combo-lbl">⚡ COMBO <strong id="combo-next-val">+200</strong></span>
+                        <span id="combo-timer-sec" class="combo-sec">5.0s</span>
+                    </div>
+                    <div class="combo-bar-track">
+                        <div id="combo-bar-fill" class="combo-bar-fill"></div>
                     </div>
                 </div>
 
@@ -286,7 +297,7 @@
     </div>
 
     <!-- Logica del Mahjong -->
-    <script src="mahjong.js?v=2.23"></script>
+    <script src="mahjong.js?v=2.24"></script>
 </body>
 
 </html>

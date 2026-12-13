@@ -42,6 +42,7 @@
         time: isEn ? 'Time' : 'Tempo',
         score: isEn ? 'Score' : 'Punteggio',
         noMoves: isEn ? 'No more available moves! Shuffle or Undo.' : 'Nessuna mossa disponibile! Rimescola o Annulla.',
+        stackedDeadlock: isEn ? '⚠️ Deadlock: remaining tiles are stacked on top of each other! Use ↩️ Undo.' : '⚠️ Partita bloccata: le tessere rimaste sono impilate una sopra l\'altra! Usa ↩️ Annulla.',
         shuffled: isEn ? 'Board shuffled!' : 'Tavolo rimescolato!',
         victoryTitle: isEn ? 'VICTORY! BOARD CLEARED!' : 'VITTORIA! TAVOLO COMPLETATO!',
         victoryMsg: isEn ? 'Congratulations! You cleared all 144 tiles.' : 'Complimenti! Hai rimosso tutte le 144 tessere.',
@@ -1498,6 +1499,8 @@
     let pairsRemoved = 0;
     let comboMultiplier = 1;
     let lastMatchTime = 0;
+    const COMBO_WINDOW_MS = 5000;
+    let comboBarInterval = null;
     let isGameOver = false;
 
     // Statistiche globali salvate in localStorage
@@ -1850,28 +1853,44 @@
         // Raccogli tutte le tileDef rimaste
         const remainingDefs = remainingTiles.map(t => t.tileDef);
 
-        // Mescola le definizioni finché non troviamo almeno una mossa valida (max 50 tentativi)
+        // Mescola le definizioni finché troviamo mosse valide e (se possibile) zero coppie gemelle impilate
         let attempts = 0;
         let valid = false;
+        let bestDefs = null;
 
-        while (attempts < 50 && !valid) {
+        while (attempts < 60 && !valid) {
             attempts++;
-            // Shuffle array
             for (let i = remainingDefs.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [remainingDefs[i], remainingDefs[j]] = [remainingDefs[j], remainingDefs[i]];
             }
 
-            // Assegna temporaneamente
             remainingTiles.forEach((t, idx) => {
                 t.tileDef = remainingDefs[idx];
             });
 
-            // Controlla se ci sono coppie giocabili
             const pairs = findAvailablePairs();
             if (pairs.length > 0) {
-                valid = true;
+                if (!bestDefs) bestDefs = [...remainingDefs];
+                let hasStackedTwin = false;
+                for (let a = 0; a < remainingTiles.length && !hasStackedTwin; a++) {
+                    for (let b = a + 1; b < remainingTiles.length; b++) {
+                        const ta = remainingTiles[a], tb = remainingTiles[b];
+                        if (ta.tileDef.matchGroup === tb.tileDef.matchGroup &&
+                            Math.abs(ta.x - tb.x) < 2 && Math.abs(ta.y - tb.y) < 2) {
+                            hasStackedTwin = true;
+                            break;
+                        }
+                    }
+                }
+                if (!hasStackedTwin) {
+                    valid = true;
+                }
             }
+        }
+
+        if (!valid && bestDefs) {
+            remainingTiles.forEach((t, idx) => { t.tileDef = bestDefs[idx]; });
         }
 
         // Ridisegna il contenuto delle tessere
@@ -1884,8 +1903,7 @@
 
         // Penalità di 500 punti per il rimescolamento e azzeramento combo
         gameScore = Math.max(0, gameScore - 500);
-        comboMultiplier = 1;
-        lastMatchTime = 0;
+        resetComboState();
         showPenaltySprite('btn-shuffle', 500);
 
         // Pulisci selezioni ed evidenziazioni
@@ -1973,9 +1991,14 @@
         // Conta le tessere gemelle/compatibili ancora sul tavolo
         const activeMatches = boardTiles.filter(t => !t.removed && t.id !== tile.id && t.tileDef.matchGroup === def.matchGroup);
         const freeCount = activeMatches.filter(t => isTileFree(t, boardTiles)).length;
+        const hiddenUnderThis = activeMatches.filter(t => t.z < tile.z && Math.abs(t.x - tile.x) < 2 && Math.abs(t.y - tile.y) < 2).length;
 
         let remInfo = '';
-        if (isEn) {
+        if (activeMatches.length === 1 && hiddenUnderThis === 1) {
+            remInfo = isEn
+                ? '⚠️ The matching tile is hidden directly underneath this one! Use ↩️ Undo.'
+                : '⚠️ L\'altra tessera è nascosta esattamente sotto questa! Usa ↩️ Annulla.';
+        } else if (isEn) {
             remInfo = activeMatches.length === 1
                 ? `1 other on board${freeCount > 0 ? ' (FREE!)' : ''}`
                 : `${activeMatches.length} others on board${freeCount > 0 ? ` (${freeCount} free)` : ''}`;
@@ -2148,14 +2171,15 @@
         playSound('match');
         hideTileDescription();
 
-        // Calcola combo e punteggio
+        // Calcola combo e punteggio (finestra 5 secondi)
         const now = Date.now();
-        if (now - lastMatchTime < 4000) {
+        if (lastMatchTime > 0 && (now - lastMatchTime) < COMBO_WINDOW_MS) {
             comboMultiplier = Math.min(comboMultiplier + 1, 5);
         } else {
             comboMultiplier = 1;
         }
         lastMatchTime = now;
+        startComboCountdown();
 
         const points = 100 * comboMultiplier + (t1.z + t2.z) * 25;
         gameScore += points;
@@ -2211,8 +2235,7 @@
             }
             gameScore = Math.max(0, gameScore - lastMove.points);
             pairsRemoved = Math.max(0, pairsRemoved - 1);
-            comboMultiplier = 1;
-            lastMatchTime = 0;
+            resetComboState();
             clearSelection();
             clearHint();
             updateBoardStateUI();
@@ -2389,8 +2412,7 @@
 
             // Penalità di 300 punti per il suggerimento e azzeramento combo
             gameScore = Math.max(0, gameScore - 300);
-            comboMultiplier = 1;
-            lastMatchTime = 0;
+            resetComboState();
             showPenaltySprite('btn-hint', 300);
             updateBoardStateUI();
         } else {
@@ -2482,10 +2504,12 @@
             }
         }
 
-        // Se non ci sono mosse e rimangono tessere, avvisa
+        // Se non ci sono mosse e rimangono tessere, avvisa (distinguendo se sono impilate)
         if (remainingTiles.length > 0 && pairs.length === 0 && !isGameOver) {
+            const freeNow = remainingTiles.filter(t => isTileFree(t, boardTiles));
+            const msg = (freeNow.length < 2) ? TXT.stackedDeadlock : TXT.noMoves;
             setTimeout(() => {
-                showToast(TXT.noMoves);
+                showToast(msg);
             }, 500);
         }
     }
@@ -2498,6 +2522,7 @@
             // VITTORIA!
             isGameOver = true;
             stopTimer();
+            resetComboState();
             playSound('victory');
 
             // Salva statistiche
@@ -2666,7 +2691,7 @@
         moveHistory = [];
         gameScore = 0;
         pairsRemoved = 0;
-        comboMultiplier = 1;
+        resetComboState();
 
         // Aggiorna badge titolo e pannello record dello schema attivo
         const badge = document.getElementById('schema-badge');
@@ -2842,6 +2867,44 @@
         setTimeout(() => {
             toast.classList.remove('visibile');
         }, 2200);
+    }
+
+    // === CRONOMETRO COMBO (5 SECONDI) ===
+    function resetComboState() {
+        comboMultiplier = 1;
+        lastMatchTime = 0;
+        if (comboBarInterval) {
+            clearInterval(comboBarInterval);
+            comboBarInterval = null;
+        }
+        const panel = document.getElementById('pannello-combo');
+        if (panel) panel.classList.remove('visibile');
+    }
+
+    function startComboCountdown() {
+        const panel = document.getElementById('pannello-combo');
+        const nextLbl = document.getElementById('combo-next-val');
+        const secEl = document.getElementById('combo-timer-sec');
+        const fillEl = document.getElementById('combo-bar-fill');
+        if (!panel) return;
+
+        const nextMult = Math.min(comboMultiplier + 1, 5);
+        if (nextLbl) nextLbl.textContent = `+${nextMult * 100}`;
+        panel.classList.add('visibile');
+
+        if (comboBarInterval) clearInterval(comboBarInterval);
+        const update = () => {
+            const elapsed = Date.now() - lastMatchTime;
+            const rem = Math.max(0, COMBO_WINDOW_MS - elapsed);
+            const pct = (rem / COMBO_WINDOW_MS) * 100;
+            if (secEl) secEl.textContent = (rem / 1000).toFixed(1) + 's';
+            if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+            if (rem <= 0) {
+                resetComboState();
+            }
+        };
+        update();
+        comboBarInterval = setInterval(update, 50);
     }
 
     // === SPRITE VOLANTI (COMBO MOLTIPLICATORE & PENALITÀ, stile Calcolo Enigmatico) ===
