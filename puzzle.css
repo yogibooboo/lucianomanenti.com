@@ -1,0 +1,899 @@
+/* ============================================================
+   PUZZLE (INCASTRO & SCAMBIO) - Stylesheet
+   Campo di gioco 1024x750
+   ============================================================ */
+
+/* ============================================================
+   PARTE COMUNE -- punto 11.2 della forma canonica
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #1a5f2a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.sidebar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+#sidebar-left  { left: 0; }
+#sidebar-right { right: 0; }
+
+#campogioco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1024px;
+    height: 750px;
+    background: linear-gradient(135deg, #1a5f2a 0%, #0f4a1c 50%, #145524 100%);
+    background-image: url(images/scala40/tappetoverde.png);
+    transform-origin: center center;
+    border-radius: 10px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+#schermo {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 750px;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 30000;
+}
+
+/* --- Pulsanti sul campo --- */
+
+.pulsante2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #4a7c59 0%, #2d5a3d 100%);
+    border: 2px solid #6b9b7a;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    user-select: none;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.pulsante2:hover {
+    background: linear-gradient(180deg, #5a8c69 0%, #3d6a4d 100%);
+    transform: scale(1.05);
+}
+
+.pulsante2:active { transform: scale(0.95); }
+
+/* --- Fila dei link agli altri giochi --- */
+
+.link-giochi a { text-decoration: none; }
+
+.pulsante-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #888;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.pulsante-link:hover { transform: scale(1.1); }
+
+.pulsante-home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    color: #fff;
+    letter-spacing: 0;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.pulsante-home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+
+#btn-scrivetemi { background-color: #3a3a5a; }
+
+/* --- Selettore delle lingue e audio --- */
+
+#lang-switcher {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    z-index: 2000;
+}
+
+.btn-lang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-lang.active { background: #ffd700; color: #1a1a2e; border-color: #b8860b; }
+.btn-lang:hover:not(.active) { background: rgba(255, 255, 255, 0.3); }
+
+.btn-audio-game {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.65' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/></svg>");
+    background-size: 18px;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+}
+
+.btn-audio-game:hover { background-color: rgba(255, 255, 255, 0.25); }
+
+.btn-audio-game.muted {
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' fill-opacity='0.45' d='M3 9v6h4l5 5V4L7 9H3z'/><path fill='white' fill-opacity='0.2' d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.73 2.5-2.25 2.5-4.03z'/><path fill='white' fill-opacity='0.2' d='M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/><line x1='3' y1='21' x2='21' y2='3' stroke='%23ee1111' stroke-width='2.5' stroke-linecap='round'/></svg>");
+}
+
+/* --- Link legali --- */
+
+.legal-links-text {
+    position: absolute;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+}
+
+.legal-links-text a { color: inherit; text-decoration: none; }
+.legal-links-text a:hover { color: rgba(255, 255, 255, 0.7); }
+
+/* --- Finestre modali --- */
+
+.modal {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 340px;
+    max-width: 460px;
+    padding: 20px 30px;
+    background: linear-gradient(135deg, #1a3a2a, #0f2a1c);
+    border: 1px solid #4a7a5a;
+    border-radius: 10px;
+    color: #fff;
+    text-align: left;
+    z-index: 31000;
+}
+
+.modal h2 {
+    margin-bottom: 14px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    text-align: center;
+    color: #ffd700;
+}
+
+.modal-content {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #ccc;
+    margin-bottom: 14px;
+}
+
+.modal-content p { margin-bottom: 6px; }
+.modal-content label { cursor: pointer; }
+.modal-content input[type="radio"] { margin-right: 4px; accent-color: #ffd700; }
+
+.modal-sep {
+    border: 0;
+    border-top: 1px solid rgba(107, 155, 122, 0.6);
+    margin: 10px 0;
+}
+
+.btn-modal {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #3a7a4a, #2a5a3a);
+    border: 1px solid #6b9b7a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+}
+
+.btn-modal:hover { background: linear-gradient(180deg, #4a8a5a, #3a6a4a); }
+.btn-modal.preferito { background: #ffd700; border-color: #ffd700; color: #2c3e50; }
+.btn-modal.preferito:hover { background: #ffe44d; border-color: #ffe44d; }
+
+.btn-modal.secondario {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: #555;
+    font-size: 13px;
+    padding: 7px;
+    margin-top: 4px;
+}
+
+.btn-modal.secondario:hover { background: rgba(0, 0, 0, 0.5); }
+
+.lang-switch-modale {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    z-index: 1;
+}
+
+.lang-switch-modale a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0 9px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.lang-switch-modale a.active { background: #ffd700; color: #1a1a2e; border-color: #b8860b; }
+.lang-switch-modale a:hover:not(.active) { background: rgba(255, 255, 255, 0.3); }
+
+.btn-angolo-modale {
+    position: absolute;
+    bottom: 12px;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #6b9b7a;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-angolo-modale:hover { background: rgba(0, 60, 20, 0.7); border-color: rgba(255, 255, 255, 0.5); }
+.btn-angolo-modale.sinistra { left: 14px; }
+.btn-angolo-modale.destra   { right: 14px; }
+
+.btn-angolo-modale.home {
+    background: linear-gradient(135deg, #c9720f, #8a4a08);
+    border-color: #ffd700;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
+}
+
+.btn-angolo-modale.home:hover {
+    background: linear-gradient(135deg, #e08514, #a3580a);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+
+.modal-content.centrato { text-align: center; }
+
+#modal-fine,
+#modal-conferma {
+    top: 375px;
+    transform: translateX(-50%);
+    width: 400px;
+    min-width: 0;
+}
+
+/* ============================================================
+   PARTE DEL GIOCO -- PUZZLE RETTANGOLARE 720x480
+   ============================================================ */
+
+#titolo {
+    position: absolute;
+    top: 6px;
+    line-height: 1.05;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: #ffd700;
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+#titolo-firma {
+    display: block;
+    font-size: 17px;
+    letter-spacing: 6px;
+}
+
+#messaggio {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    min-height: 20px;
+    color: #e6f2e6;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+#campogioco.modo-incastro #messaggio {
+    left: 278px;
+    width: 732px;
+}
+
+/* === VASSOIO PEZZI A TUTTA ALTEZZA A SINISTRA (solo Incastro) === */
+
+.pannello {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #6b9b7a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    font-size: 13px;
+}
+
+.pannello-titolo {
+    font-weight: bold;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-size: 12px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#pannello-vassoio {
+    display: none;
+    position: absolute;
+    top: 52px;
+    bottom: 14px;
+    left: 14px;
+    width: 252px;
+    flex-direction: column;
+    padding: 8px 6px 6px;
+    z-index: 10;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+#pannello-vassoio.drop-attivo {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.14);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
+}
+
+.pezzo-fantasma {
+    position: absolute;
+    pointer-events: none;
+    z-index: 25000;
+    filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.65));
+}
+
+#campogioco.modo-incastro #pannello-vassoio {
+    display: flex;
+}
+
+.vassoio-testa {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 0 4px;
+    flex-shrink: 0;
+}
+
+.vassoio-titolo {
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffd700;
+}
+
+.btn-filtro {
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: bold;
+    font-family: inherit;
+    color: #e6f2e6;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(107, 155, 122, 0.8);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-filtro:hover {
+    border-color: #ffd700;
+}
+
+.btn-filtro.attivo {
+    background: #ffd700;
+    color: #1a2a1e;
+    border-color: #ffd700;
+}
+
+/* Pezzi a grandezza reale 1:1 (ritagliati sul loro ingombro effettivo) */
+#vassoio-griglia {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-content: flex-start;
+    gap: 6px;
+    padding: 4px 2px;
+}
+
+.pezzo-vassoio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(107, 155, 122, 0.3);
+    border-radius: 6px;
+    cursor: grab;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.pezzo-vassoio:hover {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.12);
+    transform: scale(1.03);
+}
+
+.pezzo-vassoio canvas {
+    display: block;
+    pointer-events: none;
+}
+
+/* === TAVOLO PRINCIPALE RETTANGOLARE (720x480 interni) === */
+
+#tavolo-puzzle {
+    position: absolute;
+    top: 86px;
+    left: 146px;
+    width: 732px;
+    height: 492px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.38);
+    border: 2px solid #6b9b7a;
+    border-radius: 12px;
+    box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+#campogioco.modo-incastro #tavolo-puzzle {
+    left: 278px;
+}
+
+#canvas-jigsaw {
+    display: block;
+    width: 720px;
+    height: 480px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    touch-action: none;
+    cursor: grab;
+}
+
+#canvas-jigsaw.trascinando {
+    cursor: grabbing;
+}
+
+#griglia-scambio {
+    display: none;
+    width: 720px;
+    height: 480px;
+    gap: 1px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+#griglia-scambio.risolto {
+    gap: 0;
+}
+
+.tessera-scambio {
+    position: relative;
+    background-repeat: no-repeat;
+    cursor: grab;
+    touch-action: none;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    transition: filter 0.12s, box-shadow 0.15s;
+}
+
+.tessera-scambio.origine-drag {
+    opacity: 0.35;
+}
+
+.tessera-fantasma-scambio {
+    position: absolute;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    z-index: 25000;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.tessera-scambio:hover:not(.bloccata):not(.selezionata) {
+    filter: brightness(1.1);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    z-index: 2;
+}
+
+.tessera-scambio.selezionata,
+.tessera-scambio.selezionata:hover {
+    box-shadow: inset 0 0 0 2px #ffd700;
+    filter: brightness(1.08);
+    z-index: 4;
+}
+
+.tessera-scambio.corretta {
+    box-shadow: inset 0 0 0 1px rgba(255, 215, 0, 0.55);
+}
+
+.tessera-scambio.bloccata {
+    cursor: default;
+}
+
+.tessera-scambio.drag-over {
+    box-shadow: inset 0 0 0 3px #ffd700;
+    filter: brightness(1.15);
+}
+
+#griglia-scambio.risolto .tessera-scambio {
+    box-shadow: none;
+    cursor: default;
+}
+
+/* === IMMAGINE DI RIFERIMENTO INGRANDITA (222x148, tutta l'altezza disponibile) === */
+
+#anteprima-box {
+    position: absolute;
+    top: 586px;
+    left: 146px;
+    width: 222px;
+    height: 148px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #6b9b7a;
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+#campogioco.modo-incastro #anteprima-box {
+    left: 278px;
+}
+
+#anteprima-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* === PANNELLO INFO & AIUTI A FIANCO DELL'ANTEPRIMA (sopra barra-azioni) === */
+
+#barra-sotto {
+    position: absolute;
+    top: 586px;
+    left: 380px;
+    width: 498px;
+    height: 102px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    z-index: 10;
+}
+
+#campogioco.modo-incastro #barra-sotto {
+    left: 512px;
+    width: 498px;
+}
+
+#anteprima-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    max-width: 138px;
+    min-width: 112px;
+}
+
+.chk-aiuto {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #e6f2e6;
+    white-space: nowrap;
+}
+
+.chk-aiuto input {
+    cursor: pointer;
+    accent-color: #ffd700;
+}
+
+.barra-divisore {
+    width: 1px;
+    height: 66px;
+    background: rgba(107, 155, 122, 0.55);
+    flex-shrink: 0;
+}
+
+.info-griglia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(92px, auto));
+    gap: 8px 14px;
+}
+
+.sessione-compatta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 104px;
+}
+
+.info-voce {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.info-voce span { color: #c8e0cc; }
+.info-voce strong { color: #ffd700; font-size: 13px; }
+
+/* === BARRA INFERIORE DESTRA (NUOVA PARTITA, REGOLE, TUTTI I GIOCHI, Scrivetemi) === */
+
+#barra-azioni {
+    position: absolute;
+    top: 700px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+}
+
+.btn-azione {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.8px;
+}
+
+.btn-azione-link {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 11px;
+}
+
+.legal-links-text {
+    top: 20px;
+    left: 124px;
+    gap: 10px;
+}
+
+/* === FINESTRA NUOVO PUZZLE (780px, 5 colonne 3:2) === */
+
+#modal-nuova {
+    width: 780px;
+    max-width: 800px;
+    padding: 16px 22px 46px;
+}
+
+#modal-nuova h2 {
+    margin-bottom: 10px;
+}
+
+.galleria-immagini {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 6px 0 4px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.stile-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 2px solid rgba(107, 155, 122, 0.5);
+    border-radius: 8px;
+    color: #e6f2e6;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.stile-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 215, 0, 0.65);
+    transform: translateY(-1px);
+}
+
+.stile-card.selezionato {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.14);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+}
+
+.stile-thumb {
+    width: 114px;
+    height: 76px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 5px;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stile-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.stile-thumb.upload-mini {
+    border: 2px dashed rgba(107, 155, 122, 0.8);
+    color: #ffd700;
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.stile-nome {
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.2;
+    color: #fff;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stile-autore {
+    font-size: 10px;
+    line-height: 1.2;
+    color: #b8d4be;
+    margin-top: 1px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.btn-rimuovi-foto {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 16px;
+    font-family: inherit;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-rimuovi-foto:hover {
+    background: #c83e32;
+    border-color: #ffd700;
+}
+
+.opzioni-riga {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.opzioni-colonna p {
+    margin-bottom: 4px;
+}
+
+.scelte-inline {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.scelte-inline label {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+}

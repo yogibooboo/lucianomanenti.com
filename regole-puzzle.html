@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole del Puzzle - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-puzzle.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-puzzle.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-puzzle-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-puzzle.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole e istruzioni per giocare a Puzzle online gratis: tessere sagomate ad incastro o tessere quadrate a scambio, da 24, 54 o 96 pezzi, con quadri famosi o le tue foto.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="puzzle.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-puzzle.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-puzzle-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole del Puzzle</h1>
+
+		<p>Un grande tavolo rettangolare (formato 3:2) per ricomporre quadri famosi, fotografie o le tue immagini
+			personali, scegliendo tra <strong>24</strong> (6&times;4), <strong>54</strong> (9&times;6) o
+			<strong>96</strong> (12&times;8) pezzi e due modalit&agrave; di gioco diverse.</p>
+
+		<h2>Modalit&agrave; Incastro (tessere sagomate)</h2>
+		<p>&Egrave; il classico puzzle con tessere sagomate ad incastro e bordi esterni dritti:</p>
+		<ul>
+			<li><strong>Vassoio laterale</strong> &mdash; tutti i pezzi partono ordinati nel vassoio a sinistra. Clicca
+				su un pezzo per portarlo sul tavolo. Il pulsante <strong>Solo bordi</strong> filtra subito i pezzi della
+				cornice per iniziare come in un vero puzzle.</li>
+			<li><strong>Aggancio magnetico</strong> &mdash; trascina i pezzi liberamente sul tavolo. Quando avvicini un
+				pezzo alla sua posizione esatta si aggancia con un leggero lampo dorato e si blocca; quando avvicini due
+				pezzi adiacenti compatibili si <strong>incastrano insieme</strong> e da quel momento si muovono come un
+				blocco unico.</li>
+			<li><strong>Guida sfondo</strong> &mdash; la casella sotto l'anteprima permette di mostrare o nascondere
+				l'immagine semitrasparente sul fondo del tavolo per orientarti meglio.</li>
+		</ul>
+
+		<h2>Modalit&agrave; Scambio (tessere quadrate)</h2>
+		<p>Tutte le tessere sono gi&agrave; visibili sulla griglia, senza buchi e senza vassoio:</p>
+		<ul>
+			<li><strong>Come si scambiano</strong> &mdash; clicca una tessera per selezionarla e poi clicca la seconda
+				per scambiarle, oppure trascinane direttamente una sopra l'altra.</li>
+			<li><strong>Blocca a posto</strong> &mdash; con questa opzione attiva, ogni tessera che arriva nella sua
+				casella definitiva si blocca e non pu&ograve; pi&ugrave; essere spostata per sbaglio.</li>
+		</ul>
+
+		<h2>Quadri e foto personali</h2>
+		<p>Nella finestra di avvio puoi scegliere fra i quadri e le fotografie inclusi oppure premere <strong>Aggiungi
+				foto</strong> per caricare una o pi&ugrave; immagini dal tuo dispositivo (fino a 12). Le tue foto
+			vengono ritagliate automaticamente in formato 3:2 e salvate solo nel tuo browser, senza mai essere inviate
+			al server; puoi rimuoverle in qualunque momento con il pulsante <strong>&times;</strong>.</p>
+
+		<p>Il cronometro parte alla prima mossa: prenditi tutto il tempo che vuoi per osservare l'immagine prima di
+			iniziare.</p>
+
+		<p style="text-align: center;"><a href="puzzle.html" onclick="goBack(); return false;"
+				class="play-btn">Chiudi</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'puzzle.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

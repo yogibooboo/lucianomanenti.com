@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, riquadro di consenso -->
+    <script src="site.js"></script>
+
+    <title>Play Free Swap &amp; Jigsaw Puzzle Online - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/puzzle-en.html">
+    <link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/puzzle.html">
+    <link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/puzzle-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/puzzle.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description" content="Play free swap and jigsaw puzzles online with famous paintings or your own photos. Choose square swap tiles or interlocking jigsaw pieces in 24, 54 or 96 pieces. No sign-up required.">
+
+    <link rel="stylesheet" href="puzzle.css?v=1.9" />
+
+    <script>
+        window.gameConfig = { gaPrefix: 'PUZZLE_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <div id="campogioco" class="modo-scambio">
+
+            <!-- Selettore delle lingue e audio: in alto a sinistra -->
+            <div id="lang-switcher">
+                <a href="puzzle.html" class="btn-lang" id="btn-lang-it" title="Italiano">IT</a>
+                <a href="puzzle-en.html" class="btn-lang active" id="btn-lang-en" title="English">EN</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio"></div>
+            </div>
+
+            <div id="titolo">PUZZLE<span id="titolo-firma">LUCIANO</span></div>
+
+            <div id="messaggio"></div>
+
+            <!-- Full-height piece tray on the left (visible only in Jigsaw mode) -->
+            <div class="pannello" id="pannello-vassoio">
+                <div class="vassoio-testa">
+                    <span class="vassoio-titolo">Pieces (<span id="vassoio-conteggio">0</span>)</span>
+                    <button type="button" class="btn-filtro" id="btn-solo-bordi">Edges only</button>
+                </div>
+                <div id="vassoio-griglia"></div>
+            </div>
+
+            <!-- Main rectangular board 720x480 (3:2) -->
+            <div id="tavolo-puzzle">
+                <canvas id="canvas-jigsaw" width="720" height="480"></canvas>
+                <div id="griglia-scambio"></div>
+            </div>
+
+            <!-- Full-height reference image under the board (222x148) -->
+            <div id="anteprima-box">
+                <img id="anteprima-img" alt="Preview" />
+            </div>
+
+            <!-- Compact info & helpers panel next to the preview -->
+            <div class="pannello" id="barra-sotto">
+                <div id="anteprima-meta">
+                    <div class="pannello-titolo" id="anteprima-titolo"></div>
+                    <label class="chk-aiuto" id="wrap-sfondo">
+                        <input type="checkbox" id="chk-sfondo" checked>
+                        <span>Ghost guide</span>
+                    </label>
+                    <label class="chk-aiuto" id="wrap-blocca">
+                        <input type="checkbox" id="chk-blocca" checked>
+                        <span>Lock in place</span>
+                    </label>
+                </div>
+
+                <div class="barra-divisore"></div>
+
+                <div class="info-griglia">
+                    <div class="info-voce"><span>Pieces</span><strong id="valore-pezzi">24</strong></div>
+                    <div class="info-voce"><span>Placed</span><strong id="valore-aposto">0 / 24</strong></div>
+                    <div class="info-voce"><span>Moves</span><strong id="valore-mosse">0</strong></div>
+                    <div class="info-voce"><span>Time</span><strong id="valore-tempo">0:00</strong></div>
+                </div>
+
+                <div class="barra-divisore"></div>
+
+                <div class="sessione-compatta">
+                    <div class="info-voce"><span>Solved</span><strong id="punti-risolti">0</strong></div>
+                    <div class="info-voce"><span>Best time</span><strong id="record-tempo">&mdash;</strong></div>
+                </div>
+            </div>
+
+            <!-- Bottom-right action bar -->
+            <div id="barra-azioni">
+                <button class="pulsante2 btn-azione" id="btn-nuova">NEW GAME</button>
+                <a class="pulsante2 btn-azione" id="btn-regole" href="regole-puzzle-en.html" target="_blank">RULES</a>
+                <a href="index-en.html" class="pulsante-link pulsante-home btn-azione-link">ALL GAMES</a>
+                <a href="aboutme-en.html" target="_blank" id="btn-scrivetemi" class="pulsante-link btn-azione-link">Write to me</a>
+            </div>
+
+            <div class="legal-links-text">
+                <a href="privacy-en.html" target="_blank" id="label-privacy">Privacy Policy</a>
+                <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)"
+                    id="label-gestisci-cookie">Manage Cookies</a>
+            </div>
+
+            <!-- ── Modals ─────────────────────────────────────────────── -->
+
+            <div id="schermo"></div>
+
+            <div class="modal" id="modal-conferma">
+                <h2>Game in progress</h2>
+                <div class="modal-content centrato">
+                    <p>Do you want to abandon this puzzle and start a new one?</p>
+                </div>
+                <button class="btn-modal preferito" id="btn-conferma-si">YES, NEW GAME</button>
+                <button class="btn-modal secondario" id="btn-conferma-no">KEEP PLAYING</button>
+            </div>
+
+            <div class="modal" id="modal-nuova">
+                <h2>New puzzle</h2>
+
+                <div class="modal-content">
+                    <p><strong>Choose a picture</strong></p>
+                    <div id="galleria-immagini" class="galleria-immagini"></div>
+                    <input type="file" id="input-foto" accept="image/*" multiple hidden>
+
+                    <hr class="modal-sep">
+
+                    <div class="opzioni-riga">
+                        <div class="opzioni-colonna">
+                            <p><strong>Piece style</strong></p>
+                            <div class="scelte-inline">
+                                <label><input type="radio" name="tipo" value="scambio" checked> Swap (square tiles)</label>
+                                <label><input type="radio" name="tipo" value="incastro"> Jigsaw (interlocking)</label>
+                            </div>
+                        </div>
+                        <div class="opzioni-colonna">
+                            <p><strong>Number of pieces</strong></p>
+                            <div class="scelte-inline">
+                                <label><input type="radio" name="livello" value="facile" checked> 24 (6&times;4)</label>
+                                <label><input type="radio" name="livello" value="normale"> 54 (9&times;6)</label>
+                                <label><input type="radio" name="livello" value="difficile"> 96 (12&times;8)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-modal preferito" id="btn-inizia">START</button>
+
+                <!-- Escape links while modal is open -->
+                <div class="lang-switch-modale">
+                    <a href="puzzle.html" id="btn-lang-it-modale" title="Italiano">IT</a>
+                    <a href="puzzle-en.html" class="active" id="btn-lang-en-modale" title="English">EN</a>
+                </div>
+                <a href="regole-puzzle-en.html" target="_blank" id="btn-regole-modale"
+                    class="btn-angolo-modale sinistra">RULES</a>
+                <a href="index-en.html" id="btn-home-modale" class="btn-angolo-modale destra home">ALL GAMES</a>
+            </div>
+
+            <div class="modal" id="modal-fine">
+                <h2 id="fine-titolo">Completed!</h2>
+
+                <div class="modal-content centrato">
+                    <p id="fine-testo"></p>
+                </div>
+
+                <button class="btn-modal preferito" id="btn-rigioca">PLAY AGAIN</button>
+                <button class="btn-modal secondario" id="btn-cambia">CHANGE PUZZLE</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Sounds ────────────────────────────────────────────────────── -->
+    <audio id="snd-mossa" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
+    <audio id="snd-vinta" src="sounds/scala40/tada.mp3" preload="auto"></audio>
+
+    <script src="puzzle.js?v=1.6"></script>
+    <script>
+        window.initAudioToggle('#btn-audio');
+    </script>
+
+</body>
+
+</html>

@@ -146,8 +146,13 @@
         },
         quindici: {
             immagini: 1, inLingua: { en: [1] }, regole: 'regole-quindici',
-            it: { nome: 'Gioco del 15', testo: 'Un semplice classico passatempo. Fai scorrere le tessere nel vuoto e rimettile in ordine da 1 a 15, con meno mosse che puoi.' },
-            en: { nome: '15 Puzzle', testo: 'A simple classic pastime. Slide the tiles into the gap and put them back in order from 1 to 15, in as few moves as you can.' }
+            it: { nome: 'Gioco del 15', testo: 'Un semplice classico passatempo. Fai scorrere le tessere nel vuoto e rimettile in ordine da 1 a 15, con meno mosse che puoi. Ora si può giocare anche con le immagini!' },
+            en: { nome: '15 Puzzle', testo: 'A simple classic pastime. Slide the tiles into the gap and put them back in order from 1 to 15, in as few moves as you can. Now you can also play with pictures!' }
+        },
+        puzzle: {
+            immagini: 1, regole: 'regole-puzzle',
+            it: { nome: 'Puzzle', testo: 'NUOVO! Ricomponi quadri famosi, fotografie o le tue foto personali su un grande tavolo 3:2. Scegli tra tessere quadrate a scambio o tessere sagomate ad incastro, da 24, 54 o 96 pezzi.' },
+            en: { nome: 'Puzzle', testo: 'NEW! Assemble famous paintings, photographs or your own pictures on a wide 3:2 board. Choose between square swap tiles or interlocking jigsaw pieces, with 24, 54 or 96 pieces.' }
         },
         backgammon: {
             immagini: 1, inLingua: { en: [1] }, regole: 'regole-backgammon',
@@ -291,7 +296,8 @@
         { id: 'briscola',         tipo: 'gioco', gioco: 'briscola',         peso: 3, dove: ['colonne', 'fine'] },
         { id: 'tressette',        tipo: 'gioco', gioco: 'tressette',        peso: 2, dove: ['colonne', 'fine'] },
         { id: 'woowoo',           tipo: 'gioco', gioco: 'woowoo',           peso: 6, dove: ['colonne', 'fine'] },
-        { id: 'quindici',         tipo: 'gioco', gioco: 'quindici',         peso: 2, dove: ['colonne', 'fine'] },
+        { id: 'quindici',         tipo: 'gioco', gioco: 'quindici',         peso: 4, dove: ['colonne', 'fine'] },
+        { id: 'puzzle',           tipo: 'gioco', gioco: 'puzzle',           peso: 8, dove: ['colonne', 'fine'] },
         { id: 'backgammon',       tipo: 'gioco', gioco: 'backgammon',       peso: 5, dove: ['colonne', 'fine'] },
         { id: 'sudoku',           tipo: 'gioco', gioco: 'sudoku',           peso: 5, dove: ['colonne', 'fine'] },
         { id: 'calcolo',          tipo: 'gioco', gioco: 'calcolo',          peso: 4, dove: ['colonne', 'fine'] },
@@ -326,22 +332,6 @@
                 titolo: 'Mahjong: 25 Layouts!',
                 testo: 'NEW! Kindly requested by Manuela: Mahjong now offers 25 board layouts (including 5 complex 144-tile challenges!) with a visual gallery, per-layout records, adjustable layer colors and Classic or Medieval tiles. Try them!',
                 pulsante: 'PLAY'
-            }
-        },
-        {
-            id: 'quindici-puzzle', tipo: 'testo', peso: 5, dove: ['colonne', 'fine'], nonSu: ['quindici'],
-            immagine: 'quindici-puzzle.jpg',
-            link: '/quindici.html',
-            regole: '/regole-quindici.html',
-            it: {
-                titolo: 'Gioco del 15 a Puzzle',
-                testo: 'NOVITÀ! Gentilmente richiesta dal giocatore Bruno. Ora nel Gioco del 15 puoi ricomporre quadri famosi (Leonardo, Van Gogh, Kandinsky, Monet, Klee) o caricare le tue foto dal dispositivo. Provalo!',
-                pulsante: 'PROVA'
-            },
-            en: {
-                titolo: '15 Puzzle with Pictures',
-                testo: 'NEW! Kindly requested by player Bruno. In the 15 Puzzle you can now reassemble famous paintings (Leonardo, Van Gogh, Kandinsky, Monet, Klee) or upload your own photos from your device. Give it a try!',
-                pulsante: 'TRY IT'
             }
         },
         {

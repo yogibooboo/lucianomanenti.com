@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Puzzle Rules - How to play - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-puzzle-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-puzzle.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-puzzle-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-puzzle.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Rules and instructions for playing Jigsaw and Swap Puzzles online for free: interlocking pieces or square swap tiles in 24, 54 or 96 pieces, with famous paintings or your own photos.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="puzzle-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-puzzle.html" id="btn-it">Italiano</a>
+			<a href="regole-puzzle-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Puzzle Rules</h1>
+
+		<p>A wide rectangular board (3:2 aspect ratio) to assemble famous paintings, photographs or your own pictures,
+			choosing between <strong>24</strong> (6&times;4), <strong>54</strong> (9&times;6) or <strong>96</strong>
+			(12&times;8) pieces and two different game modes.</p>
+
+		<h2>Jigsaw mode (interlocking pieces)</h2>
+		<p>The classic jigsaw puzzle with interlocking tabs and straight outer edges:</p>
+		<ul>
+			<li><strong>Piece tray</strong> &mdash; all loose pieces start neatly in the tray on the left. Click a piece
+				to bring it onto the board. The <strong>Edges only</strong> button filters straight-edge pieces so you
+				can build the border first, just like a real puzzle.</li>
+			<li><strong>Magnetic snap</strong> &mdash; drag pieces freely across the board. When a piece gets close to
+				its home spot it snaps into place with a gold flash and locks; when two matching neighbours meet on the
+				board they <strong>join into a group</strong> and move together from then on.</li>
+			<li><strong>Ghost guide</strong> &mdash; use the checkbox under the preview to toggle a faint translucent
+				background image on the board whenever you want a reference.</li>
+		</ul>
+
+		<h2>Swap mode (square tiles)</h2>
+		<p>All tiles are already laid out on the grid with no gaps and no tray:</p>
+		<ul>
+			<li><strong>How to swap</strong> &mdash; click one tile to select it and click a second tile to swap them,
+				or drag one tile directly onto another.</li>
+			<li><strong>Lock in place</strong> &mdash; when enabled, any tile that lands in its final home square locks
+				automatically so you cannot move it by mistake.</li>
+		</ul>
+
+		<h2>Paintings and your own photos</h2>
+		<p>From the start window choose one of the built-in artworks or click <strong>Add photo</strong> to load one or
+			more images from your device (up to 12). Your photos are automatically cropped to 3:2 and stored only in
+			your browser, never uploaded to any server; remove any saved photo at any time with the
+			<strong>&times;</strong> button.</p>
+
+		<p>The timer starts with your first move, so take all the time you need to study the picture before starting.</p>
+
+		<p style="text-align: center;"><a href="puzzle-en.html" onclick="goBack(); return false;"
+				class="play-btn">Close</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'puzzle-en.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>
