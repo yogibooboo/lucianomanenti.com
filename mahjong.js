@@ -3229,6 +3229,71 @@
             });
         }
 
+        // Interazione bidirezionale tra la scaletta dei livelli (#legenda-livelli) e le tessere sul tavolo
+        const legendaLivelliEl = document.getElementById('legenda-livelli');
+        const boardContainerEl = document.getElementById('board-container');
+        if (legendaLivelliEl && boardContainerEl) {
+            const gradini = legendaLivelliEl.querySelectorAll('.legenda-gradino[data-layer]');
+            let pinnedLayer = null;
+
+            const setActiveStep = (layerStr) => {
+                gradini.forEach(g => {
+                    g.classList.toggle('is-active', layerStr !== null && g.dataset.layer === layerStr);
+                });
+            };
+
+            const setPinnedStep = (layerStr) => {
+                pinnedLayer = layerStr;
+                gradini.forEach(g => {
+                    g.classList.toggle('is-pinned', pinnedLayer !== null && g.dataset.layer === pinnedLayer);
+                });
+                if (pinnedLayer !== null) {
+                    boardContainerEl.dataset.highlightLayer = pinnedLayer;
+                } else {
+                    delete boardContainerEl.dataset.highlightLayer;
+                }
+            };
+
+            // 1. Mouse & Click sulla scaletta:
+            //    - hover: anteprima temporanea del livello
+            //    - click: blocca/sblocca l'evidenziazione fissa del livello (o passa a un altro livello)
+            gradini.forEach(gradino => {
+                gradino.addEventListener('mouseenter', () => {
+                    const layer = gradino.dataset.layer;
+                    boardContainerEl.dataset.highlightLayer = layer;
+                    setActiveStep(layer);
+                });
+                gradino.addEventListener('mouseleave', () => {
+                    setActiveStep(null);
+                    if (pinnedLayer !== null) {
+                        boardContainerEl.dataset.highlightLayer = pinnedLayer;
+                    } else {
+                        delete boardContainerEl.dataset.highlightLayer;
+                    }
+                });
+                gradino.addEventListener('click', () => {
+                    const layer = gradino.dataset.layer;
+                    if (pinnedLayer === layer) {
+                        setPinnedStep(null);
+                        setActiveStep(null);
+                    } else {
+                        setPinnedStep(layer);
+                        setActiveStep(layer);
+                    }
+                    playSound('select');
+                });
+            });
+
+            // 2. Mouse su una tessera del tavolo -> evidenzia il livello corrispondente sulla scaletta
+            boardContainerEl.addEventListener('mouseover', (e) => {
+                const tileEl = e.target.closest('.mahjong-tile');
+                setActiveStep(tileEl ? tileEl.dataset.layer : null);
+            });
+            boardContainerEl.addEventListener('mouseleave', () => {
+                setActiveStep(null);
+            });
+        }
+
         // Tasto Nuova Partita Header
         const btnNewGame = document.getElementById('btn-new-game');
         if (btnNewGame) btnNewGame.addEventListener('click', window.chiediNuovaPartita);

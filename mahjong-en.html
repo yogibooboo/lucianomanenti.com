@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play Luciano Mahjong (Shanghai) online for free: match pairs of free 3D tiles, use hints and undo, and clear the entire Turtle board!">
 
-    <link rel="stylesheet" href="mahjong.css?v=2.19" />
+    <link rel="stylesheet" href="mahjong.css?v=2.25" />
 
     <script>
         window.gameConfig = { gaPrefix: 'MAHJONG_' };
@@ -147,6 +147,18 @@
                     </div>
                     <div class="combo-bar-track">
                         <div id="combo-bar-fill" class="combo-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Vertical stacked layer color scale (from top level 5 down to base 1) -->
+                <div id="legenda-livelli" aria-label="Layer height scale">
+                    <div class="legenda-header">LEVELS</div>
+                    <div class="legenda-scala">
+                        <div class="legenda-gradino lvl-4" data-layer="4"><span>5</span></div>
+                        <div class="legenda-gradino lvl-3" data-layer="3"><span>4</span></div>
+                        <div class="legenda-gradino lvl-2" data-layer="2"><span>3</span></div>
+                        <div class="legenda-gradino lvl-1" data-layer="1"><span>2</span></div>
+                        <div class="legenda-gradino lvl-0" data-layer="0"><span>1 · Base</span></div>
                     </div>
                 </div>
 
@@ -295,7 +307,7 @@
     </div>
 
     <!-- Mahjong logic -->
-    <script src="mahjong.js?v=2.24"></script>
+    <script src="mahjong.js?v=2.26"></script>
 </body>
 
 </html>

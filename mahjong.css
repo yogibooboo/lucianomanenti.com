@@ -879,6 +879,130 @@ html, body {
     transition: width 0.05s linear;
 }
 
+/* === SCALA VERTICALE COLORATA DEI LIVELLI SOVRAPPOSTI === */
+#legenda-livelli {
+    position: absolute;
+    top: 204px;
+    right: 14px;
+    width: 92px;
+    z-index: 20;
+    background: rgba(10, 30, 20, 0.78);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 8px;
+    padding: 7px 8px 9px 8px;
+    box-sizing: border-box;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    user-select: none;
+}
+
+.legenda-header {
+    font-size: 9.5px;
+    font-weight: bold;
+    color: #ffd700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin-bottom: 7px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+}
+
+.legenda-scala {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.legenda-gradino {
+    position: relative;
+    height: 23px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #ffffff 0%, #faf6ee 50%, #efe6d4 100%);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.legenda-gradino span {
+    position: relative;
+    z-index: 1;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    color: #1c241e;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+}
+
+.legenda-gradino.lvl-0 {
+    width: 74px;
+    border: 2px solid #c5bba3;
+}
+.legenda-gradino.lvl-0 span {
+    font-size: 10px;
+    color: #4a4538;
+}
+
+.legenda-gradino.lvl-1 { --lvl-color: #1ea751; width: 64px; border: 2.5px solid var(--lvl-color); }
+.legenda-gradino.lvl-2 { --lvl-color: #d81b60; width: 54px; border: 2.5px solid var(--lvl-color); }
+.legenda-gradino.lvl-3 { --lvl-color: #1976d2; width: 44px; border: 2.5px solid var(--lvl-color); }
+.legenda-gradino.lvl-4 { --lvl-color: #f57f17; width: 34px; border: 2.5px solid var(--lvl-color); }
+
+/* Sfondo della scaletta sempre al 100% dell'impostazione (0.34) */
+.legenda-gradino:not(.lvl-0)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--lvl-color);
+    opacity: 0.34;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.14s ease;
+}
+
+/* Evidenziazione del gradino attivo (hover o bloccato con click) */
+.legenda-gradino.is-active,
+.legenda-gradino.is-pinned {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2.5px #ffd700, 0 0 14px rgba(255, 215, 0, 0.95);
+    z-index: 2;
+}
+
+.legenda-gradino.is-pinned {
+    box-shadow: 0 0 0 2.5px #ffd700, 0 0 16px rgba(255, 215, 0, 1), inset 0 0 0 1.5px #ffffff;
+}
+
+.legenda-gradino:not(.lvl-0).is-active::before,
+.legenda-gradino:not(.lvl-0).is-pinned::before {
+    opacity: 0.56;
+}
+
+/* Evidenziazione netta delle tessere del livello selezionato passando sulla scaletta */
+#board-container[data-highlight-layer="0"] .mahjong-tile[data-layer="0"] .mahjong-tile-inner {
+    background: linear-gradient(135deg, #ffeb85 0%, #ffc426 100%);
+    box-shadow: inset 0 0 0 3px #d49b00, 0 0 12px rgba(255, 215, 0, 0.85);
+}
+
+#board-container[data-highlight-layer="1"] .mahjong-tile[data-layer="1"] .mahjong-tile-inner,
+#board-container[data-highlight-layer="2"] .mahjong-tile[data-layer="2"] .mahjong-tile-inner,
+#board-container[data-highlight-layer="3"] .mahjong-tile[data-layer="3"] .mahjong-tile-inner,
+#board-container[data-highlight-layer="4"] .mahjong-tile[data-layer="4"] .mahjong-tile-inner {
+    box-shadow: inset 0 0 0 3px var(--lvl-color), 0 0 12px var(--lvl-color);
+}
+
+#board-container[data-highlight-layer="1"] .mahjong-tile[data-layer="1"] .mahjong-tile-inner::before,
+#board-container[data-highlight-layer="2"] .mahjong-tile[data-layer="2"] .mahjong-tile-inner::before,
+#board-container[data-highlight-layer="3"] .mahjong-tile[data-layer="3"] .mahjong-tile-inner::before,
+#board-container[data-highlight-layer="4"] .mahjong-tile[data-layer="4"] .mahjong-tile-inner::before {
+    opacity: 0.55;
+}
+
 /* Fascia dorata record battuto nella modale vittoria */
 #vittoria-record {
     display: none;
@@ -1147,32 +1271,49 @@ html, body {
     cursor: not-allowed;
 }
 
-/* Hover su tessera libera */
+/* Hover su tessera libera: solleva la tessera e marca il colore di sfondo senza coprire il bordo del livello */
 .mahjong-tile.tile-free:hover {
     transform: translate(2px, -3px) scale(1.03);
     z-index: 1000 !important;
 }
 
 .mahjong-tile.tile-free:hover .mahjong-tile-inner {
-    border-color: #ffd700;
     box-shadow: 
         inset 1px 1px 3px rgba(255, 255, 255, 1),
-        0 0 10px rgba(255, 215, 0, 0.6);
+        0 0 10px rgba(255, 215, 0, 0.55);
 }
 
-/* Tessera Selezionata */
+.mahjong-tile.tile-free[data-layer="0"]:hover .mahjong-tile-inner {
+    background: linear-gradient(135deg, #fff4b8 0%, #ffd84d 100%);
+}
+
+.mahjong-tile.tile-free:not([data-layer="0"]):hover .mahjong-tile-inner::before {
+    opacity: 0.46;
+}
+
+/* Tessera Selezionata: mantiene il bordo colorato del livello e marca fortemente lo sfondo */
 .mahjong-tile.tile-selected {
     transform: translate(2px, -6px) scale(1.06);
     z-index: 1500 !important;
 }
 
 .mahjong-tile.tile-selected .mahjong-tile-inner {
-    border: 2px solid #ffd700;
-    background: linear-gradient(135deg, #ffffff 0%, #fffbf0 50%, #f7e6b5 100%);
     box-shadow: 
         inset 1px 1px 3px rgba(255, 255, 255, 1),
         0 0 16px rgba(255, 215, 0, 0.9),
         0 0 25px rgba(255, 180, 0, 0.6);
+}
+
+.mahjong-tile.tile-selected[data-layer="0"] .mahjong-tile-inner {
+    background: linear-gradient(135deg, #ffeb85 0%, #ffc426 100%);
+    box-shadow: 
+        inset 0 0 0 2.5px #d49b00,
+        0 0 16px rgba(255, 215, 0, 0.95),
+        0 0 25px rgba(255, 180, 0, 0.65);
+}
+
+.mahjong-tile.tile-selected:not([data-layer="0"]) .mahjong-tile-inner::before {
+    opacity: 0.56;
 }
 
 /* Suggerimento (Hint) lampeggiante raffinato con sollevamento moderato */
