@@ -291,7 +291,7 @@
         { id: 'briscola',         tipo: 'gioco', gioco: 'briscola',         peso: 3, dove: ['colonne', 'fine'] },
         { id: 'tressette',        tipo: 'gioco', gioco: 'tressette',        peso: 2, dove: ['colonne', 'fine'] },
         { id: 'woowoo',           tipo: 'gioco', gioco: 'woowoo',           peso: 6, dove: ['colonne', 'fine'] },
-        { id: 'quindici',         tipo: 'gioco', gioco: 'quindici',         peso: 4, dove: ['colonne', 'fine'] },
+        { id: 'quindici',         tipo: 'gioco', gioco: 'quindici',         peso: 2, dove: ['colonne', 'fine'] },
         { id: 'backgammon',       tipo: 'gioco', gioco: 'backgammon',       peso: 5, dove: ['colonne', 'fine'] },
         { id: 'sudoku',           tipo: 'gioco', gioco: 'sudoku',           peso: 5, dove: ['colonne', 'fine'] },
         { id: 'calcolo',          tipo: 'gioco', gioco: 'calcolo',          peso: 4, dove: ['colonne', 'fine'] },
@@ -326,6 +326,22 @@
                 titolo: 'Mahjong: 25 Layouts!',
                 testo: 'NEW! Kindly requested by Manuela: Mahjong now offers 25 board layouts (including 5 complex 144-tile challenges!) with a visual gallery, per-layout records, adjustable layer colors and Classic or Medieval tiles. Try them!',
                 pulsante: 'PLAY'
+            }
+        },
+        {
+            id: 'quindici-puzzle', tipo: 'testo', peso: 5, dove: ['colonne', 'fine'], nonSu: ['quindici'],
+            immagine: 'quindici-puzzle.jpg',
+            link: '/quindici.html',
+            regole: '/regole-quindici.html',
+            it: {
+                titolo: 'Gioco del 15 a Puzzle',
+                testo: 'NOVITÀ! Gentilmente richiesta dal giocatore Bruno. Ora nel Gioco del 15 puoi ricomporre quadri famosi (Leonardo, Van Gogh, Kandinsky, Monet, Klee) o caricare le tue foto dal dispositivo. Provalo!',
+                pulsante: 'PROVA'
+            },
+            en: {
+                titolo: '15 Puzzle with Pictures',
+                testo: 'NEW! Kindly requested by player Bruno. In the 15 Puzzle you can now reassemble famous paintings (Leonardo, Van Gogh, Kandinsky, Monet, Klee) or upload your own photos from your device. Give it a try!',
+                pulsante: 'TRY IT'
             }
         },
         {

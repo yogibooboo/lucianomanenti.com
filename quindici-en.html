@@ -15,9 +15,9 @@
     <link rel="manifest" href="favicon/site.webmanifest">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="Description" content="Play the classic 15 Puzzle online for free. Slide the fifteen numbered tiles into order from 1 to 15 in the fewest moves and shortest time. Three shuffle levels, no registration required.">
+    <meta name="Description" content="Play the classic 15 Puzzle online for free with numbered tiles, famous paintings or your own photos. Slide the fifteen tiles into order in the fewest moves and shortest time. Three shuffle levels, no registration required.">
 
-    <link rel="stylesheet" href="quindici.css?v=1.1" />
+    <link rel="stylesheet" href="quindici.css?v=1.5" />
 
     <script>
         window.gameConfig = { gaPrefix: 'QUINDICI_' };
@@ -80,6 +80,17 @@
                 </div>
             </div>
 
+            <div id="pannello-anteprima" aria-hidden="true">
+                <div class="pannello-titolo" id="anteprima-titolo"></div>
+                <div id="anteprima-box">
+                    <img id="anteprima-img" alt="Preview" />
+                </div>
+                <label id="toggle-numeri">
+                    <input type="checkbox" id="chk-numeri">
+                    <span>Show numbers</span>
+                </label>
+            </div>
+
             <div id="tabellone">
                 <div class="casella" id="c0"></div>
                 <div class="casella" id="c1"></div>
@@ -138,11 +149,17 @@
                 <h2>New game</h2>
 
                 <div class="modal-content">
+                    <p><strong>Tile style</strong></p>
+                    <div id="galleria-stili" class="galleria-stili"></div>
+                    <input type="file" id="input-foto" accept="image/*" multiple hidden>
+
+                    <hr class="modal-sep">
+
                     <p><strong>Starting shuffle</strong></p>
-                    <p>
-                        <label><input type="radio" name="difficolta" value="facile"> Easy (15 moves from the solved board)</label><br>
-                        <label><input type="radio" name="difficolta" value="normale" checked> Normal (35 moves)</label><br>
-                        <label><input type="radio" name="difficolta" value="difficile"> Full (tiles fully at random)</label>
+                    <p class="scelte-difficolta">
+                        <label><input type="radio" name="difficolta" value="facile"> Easy (15 moves)</label>
+                        <label><input type="radio" name="difficolta" value="normale" checked> Normal (35 moves)</label>
+                        <label><input type="radio" name="difficolta" value="difficile"> Full (random)</label>
                     </p>
                 </div>
 
@@ -176,7 +193,7 @@
     <audio id="snd-mossa" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
     <audio id="snd-vinta" src="sounds/scala40/tada.mp3" preload="auto"></audio>
 
-    <script src="quindici.js?v=1.2"></script>
+    <script src="quindici.js?v=1.6"></script>
     <script>
         window.initAudioToggle('#btn-audio');
     </script>
