@@ -923,6 +923,7 @@
         }
 
         setTimeout(function () {
+            if (!finita || modaleAperta()) return;
             if (typeof window.setupAmazonFinishBanner === 'function') {
                 window.setupAmazonFinishBanner('modal-fine', {
                     modalStyle: { overflow: 'visible' },
@@ -935,7 +936,7 @@
                 });
             }
             apri('modal-fine');
-        }, 700);
+        }, srcImmagineAttiva() ? 2500 : 700);
     }
 
     // ── Tastiera ─────────────────────────────────────────────────────────

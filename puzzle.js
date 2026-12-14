@@ -138,6 +138,7 @@
     var mosse = 0;
     var secondi = 0;
     var timerId = null;
+    var fineTimerId = null;
 
     var guidaSfondo = true;
     var bloccaAPosto = true;
@@ -1428,6 +1429,10 @@
 
     function nuovaPartita() {
         fermaTimer();
+        if (fineTimerId !== null) {
+            clearTimeout(fineTimerId);
+            fineTimerId = null;
+        }
         finita = false;
         mosse = 0;
         secondi = 0;
@@ -1484,7 +1489,10 @@
             });
         }
 
-        setTimeout(function () {
+        if (fineTimerId !== null) clearTimeout(fineTimerId);
+        fineTimerId = setTimeout(function () {
+            fineTimerId = null;
+            if (!finita || modaleAperta()) return;
             if (typeof window.setupAmazonFinishBanner === 'function') {
                 window.setupAmazonFinishBanner('modal-fine', {
                     modalStyle: { overflow: 'visible' },
@@ -1497,7 +1505,7 @@
                 });
             }
             apri('modal-fine');
-        }, 700);
+        }, 2500);
     }
 
     var SEGNO_RIPARTENZA = 'puzzle_ripartenza';
