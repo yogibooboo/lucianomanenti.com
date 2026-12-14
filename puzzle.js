@@ -1585,6 +1585,21 @@
             disegnaVassoio();
         });
 
+        function apriNuovaConInterstitial() {
+            var mostra = function () {
+                impostaRadio('tipo', tipo);
+                impostaRadio('livello', livello);
+                immagineScelta = immagineId;
+                disegnaGalleria();
+                apri('modal-nuova');
+            };
+            if (typeof window.waitForInterstitial === 'function') {
+                window.waitForInterstitial(mostra);
+            } else {
+                mostra();
+            }
+        }
+
         var bn = document.getElementById('btn-nuova');
         if (bn) bn.addEventListener('click', function () {
             if (!finita && mosse > 0) {
@@ -1602,11 +1617,7 @@
                 apri('modal-conferma');
                 return;
             }
-            impostaRadio('tipo', tipo);
-            impostaRadio('livello', livello);
-            immagineScelta = immagineId;
-            disegnaGalleria();
-            apri('modal-nuova');
+            apriNuovaConInterstitial();
         });
 
         var bSi = document.getElementById('btn-conferma-si');
@@ -1619,11 +1630,7 @@
                 });
             }
             finita = true;
-            impostaRadio('tipo', tipo);
-            impostaRadio('livello', livello);
-            immagineScelta = immagineId;
-            disegnaGalleria();
-            apri('modal-nuova');
+            apriNuovaConInterstitial();
         });
 
         var bNo = document.getElementById('btn-conferma-no');
@@ -1651,11 +1658,7 @@
         var bc = document.getElementById('btn-cambia');
         if (bc) bc.addEventListener('click', function () {
             chiudi('modal-fine');
-            impostaRadio('tipo', tipo);
-            impostaRadio('livello', livello);
-            immagineScelta = immagineId;
-            disegnaGalleria();
-            apri('modal-nuova');
+            apriNuovaConInterstitial();
         });
     }
 
