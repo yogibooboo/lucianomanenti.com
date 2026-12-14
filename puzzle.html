@@ -17,7 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="Description" content="Gioca a Puzzle online gratis con quadri famosi o le tue foto. Scegli tra tessere quadrate a scambio o tessere sagomate ad incastro, da 24, 54 o 96 pezzi. Nessuna registrazione.">
 
-    <link rel="stylesheet" href="puzzle.css?v=1.9" />
+    <link rel="stylesheet" href="puzzle.css?v=2.1" />
 
     <script>
         window.gameConfig = { gaPrefix: 'PUZZLE_' };
@@ -72,6 +72,10 @@
                     <label class="chk-aiuto" id="wrap-blocca">
                         <input type="checkbox" id="chk-blocca" checked>
                         <span>Blocca a posto</span>
+                    </label>
+                    <label class="chk-aiuto" id="wrap-fuori">
+                        <input type="checkbox" id="chk-fuori">
+                        <span>Scurisci fuori posto</span>
                     </label>
                 </div>
 
@@ -178,7 +182,7 @@
     <audio id="snd-mossa" src="sounds/scala40/cardplace1.mp3" preload="auto"></audio>
     <audio id="snd-vinta" src="sounds/scala40/tada.mp3" preload="auto"></audio>
 
-    <script src="puzzle.js?v=1.6"></script>
+    <script src="puzzle.js?v=1.7"></script>
     <script>
         window.initAudioToggle('#btn-audio');
     </script>

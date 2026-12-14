@@ -141,6 +141,7 @@
 
     var guidaSfondo = true;
     var bloccaAPosto = true;
+    var scurisciFuori = false;
     var soloBordi = false;
 
     var sessione = {
@@ -541,6 +542,7 @@
         var campo = document.getElementById('campogioco');
         var ws = document.getElementById('wrap-sfondo');
         var wb = document.getElementById('wrap-blocca');
+        var wf = document.getElementById('wrap-fuori');
         var cv = document.getElementById('canvas-jigsaw');
         var gs = document.getElementById('griglia-scambio');
 
@@ -552,11 +554,13 @@
         if (tipo === 'incastro') {
             if (ws) ws.style.display = 'inline-flex';
             if (wb) wb.style.display = 'none';
+            if (wf) wf.style.display = 'none';
             if (cv) cv.style.display = 'block';
             if (gs) gs.style.display = 'none';
         } else {
             if (ws) ws.style.display = 'none';
             if (wb) wb.style.display = 'inline-flex';
+            if (wf) wf.style.display = 'inline-flex';
             if (cv) cv.style.display = 'none';
             if (gs) gs.style.display = 'grid';
         }
@@ -1376,7 +1380,9 @@
 
         griglia.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
         griglia.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
-        griglia.classList.toggle('risolto', finita && contaAPosto() === scambio.length);
+        var risolto = finita && contaAPosto() === scambio.length;
+        griglia.classList.toggle('risolto', risolto);
+        griglia.classList.toggle('scurisci-fuori', !risolto && scurisciFuori);
         griglia.innerHTML = '';
 
         for (var i = 0; i < scambio.length; i++) {
@@ -1390,7 +1396,7 @@
                 var el = document.createElement('div');
                 el.className = 'tessera-scambio'
                     + (slot === selezionataScambio ? ' selezionata' : '')
-                    + (giusta ? ' corretta' : '')
+                    + (giusta ? ' corretta' : ' fuori-posto')
                     + (bloccata ? ' bloccata' : '');
                 el.setAttribute('data-slot', String(slot));
                 el.style.backgroundImage = 'url("' + src + '")';
@@ -1509,6 +1515,7 @@
                 immagineId: immagineId,
                 guidaSfondo: guidaSfondo,
                 bloccaAPosto: bloccaAPosto,
+                scurisciFuori: scurisciFuori,
                 sessione: sessione
             }));
         } catch (e) { }
@@ -1554,6 +1561,13 @@
         if (chkBlocca) chkBlocca.addEventListener('change', function () {
             bloccaAPosto = chkBlocca.checked;
             if (tipo === 'scambio') disegnaScambio();
+        });
+
+        var chkFuori = document.getElementById('chk-fuori');
+        if (chkFuori) chkFuori.addEventListener('change', function () {
+            scurisciFuori = chkFuori.checked;
+            var gs = document.getElementById('griglia-scambio');
+            if (gs) gs.classList.toggle('scurisci-fuori', !finita && scurisciFuori);
         });
 
         var btnBordi = document.getElementById('btn-solo-bordi');
@@ -1652,10 +1666,13 @@
             }
             if (typeof torna.guidaSfondo === 'boolean') guidaSfondo = torna.guidaSfondo;
             if (typeof torna.bloccaAPosto === 'boolean') bloccaAPosto = torna.bloccaAPosto;
+            if (typeof torna.scurisciFuori === 'boolean') scurisciFuori = torna.scurisciFuori;
             var cs = document.getElementById('chk-sfondo');
             var cb = document.getElementById('chk-blocca');
+            var cf = document.getElementById('chk-fuori');
             if (cs) cs.checked = guidaSfondo;
             if (cb) cb.checked = bloccaAPosto;
+            if (cf) cf.checked = scurisciFuori;
             impostaRadio('tipo', tipo);
             impostaRadio('livello', livello);
             if (torna.sessione) {
