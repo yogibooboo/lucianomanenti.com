@@ -423,7 +423,7 @@
             }
         },
         {
-            id: 'clicca-e-gioca', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'],
+            id: 'clicca-e-gioca', tipo: 'testo', peso: 6, dove: ['colonne', 'fine', 'interstitial'],
             it: {
                 immagine: 'clicca-e-gioca.svg',
                 titolo: 'Clicca e gioca',
@@ -448,7 +448,7 @@
             }
         },
         {
-            id: 'diamoci-del-tu', tipo: 'testo', peso: 4, dove: ['colonne', 'fine'],
+            id: 'diamoci-del-tu', tipo: 'testo', peso: 4, dove: ['colonne', 'fine', 'interstitial'],
             immagine: 'diamoci-del-tu-2.jpg',
             link: '/aboutme.html',
             it: {
@@ -476,7 +476,7 @@
             }
         },
         {
-            id: 'auguri', tipo: 'testo', peso: 30, dove: ['colonne', 'fine'], dal: '2026-11-27', al: '2027-01-06',
+            id: 'auguri', tipo: 'testo', peso: 30, dove: ['colonne', 'fine', 'interstitial'], dal: '2026-11-27', al: '2027-01-06',
             link: '/auguri.html',
             it: {
                 immagine: 'auguri1.jpg',
@@ -501,6 +501,53 @@
             en: {
                 titolo: 'To find me again',
                 testo: 'To come back and play, search Google for the name of the game followed by Luciano, for example "Briscola Luciano".'
+            }
+        },
+        {
+            id: 'interstitial-puzzle', tipo: 'testo', peso: 6, dove: ['colonne', 'fine'], nonSu: ['puzzle'],
+            immagine: 'puzzle1.jpg',
+            link: '/puzzle.html',
+            regole: '/regole-puzzle.html',
+            it: {
+                titolo: 'Nuovo gioco: Puzzle!',
+                testo: 'È arrivato il nuovo Puzzle su grande tavolo rettangolare: puoi scegliere tra tessere quadrate a scambio oppure un vero puzzle ad incastro con tessere sagomate da 24, 54 o 96 pezzi.\nGioca con quadri famosi, fotografie oppure carica direttamente le tue foto dal dispositivo (restano salvate solo nel tuo browser).',
+                pulsante: 'PROVA IL PUZZLE'
+            },
+            en: {
+                titolo: 'New game: Puzzle!',
+                testo: 'A brand new Puzzle game on a wide rectangular board is here: choose between square swap tiles or a classic interlocking jigsaw puzzle with 24, 54 or 96 pieces.\nPlay with famous paintings, photographs, or upload your own photos from your device (stored only in your browser).',
+                pulsante: 'TRY PUZZLE'
+            }
+        },
+        {
+            id: 'interstitial-puzzle-foto', tipo: 'testo', peso: 6, dove: ['interstitial'], nonSu: ['puzzle'],
+            immagine: 'puzzle-foto.jpg',
+            link: '/puzzle.html',
+            regole: '/regole-puzzle.html',
+            it: {
+                titolo: 'Un puzzle con le tue foto più care',
+                testo: 'Gioca a comporre un puzzle con le immagini che ti sono più care.\nLe immagini che carichi dal tuo computer restano nel tuo computer: non vengono mai inviate in rete.',
+                pulsante: 'PROVA CON LE TUE FOTO'
+            },
+            en: {
+                titolo: 'A puzzle with your favorite photos',
+                testo: 'Play and assemble a puzzle made from the pictures you love most.\nThe photos you load from your computer stay on your computer: they are never uploaded online.',
+                pulsante: 'TRY WITH YOUR PHOTOS'
+            }
+        },
+        {
+            id: 'interstitial-passaparola', tipo: 'testo', peso: 4, dove: ['colonne', 'fine', 'interstitial'],
+            immagine: ['passaparola.svg', 'passaparola2.svg'],
+            link: '/aboutme.html',
+            it: {
+                titolo: 'Un sito gratuito, senza pubblicità',
+                testo: 'Ho tolto tutta la pubblicità da questo sito per lasciarvi giocare in pace, senza distrazioni e senza registrazioni.\nLa mia più grande soddisfazione è vedere che giocate in tanti: se vi divertite qui, fatelo conoscere ai vostri amici o scrivetemi un saluto!',
+                pulsante: 'SCRIVIMI'
+            },
+            en: {
+                titolo: 'A free site, with no advertising',
+                testo: 'I removed all advertising from this site so you can play in peace, with no distractions and no sign-ups.\nMy greatest satisfaction is seeing so many of you play: if you enjoy being here, tell your friends or drop me a hello!',
+                pulsante: 'WRITE TO ME'
             }
         }
     ];
@@ -786,7 +833,33 @@
                 'font-size:15px;padding:12px;background:#4b4e53;box-shadow:0 4px 15px rgba(0,0,0,.3);}' +
             '.promo-fine .promo-finestra{width:auto;height:100%;}' +
             '.promo-fine .promo-corpo{flex:1;min-width:0;}' +
-            '.promo-fine.promo-senza-immagine .promo-corpo{padding:0 30px;}';
+            '.promo-fine.promo-senza-immagine .promo-corpo{padding:0 30px;}' +
+            // interstitial che copre tutto #campogioco (1024x750)
+            '.promo-interstitial-velo{position:absolute;inset:0;width:1024px;height:750px;z-index:100000;' +
+                'background:linear-gradient(135deg,#1a3a2a 0%,#0f2a1c 60%,#0a1f14 100%);' +
+                'display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}' +
+            '.promo-interstitial-velo.promo-fisso{position:fixed;width:100%;height:100%;}' +
+            '.promo-interstitial{display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+                'width:100%;height:100%;padding:22px 44px 20px;box-sizing:border-box;' +
+                'background:rgba(0,0,0,.22);border:2px solid #6b9b7a;border-radius:12px;' +
+                'box-shadow:inset 0 0 60px rgba(0,0,0,.35);font-size:18px;}' +
+            '.promo-interstitial .promo-finestra{width:546px;height:400px;margin-bottom:16px;' +
+                'border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.55);border:2px solid rgba(255,215,0,.45);}' +
+            '.promo-interstitial .promo-corpo{width:100%;max-width:820px;}' +
+            '.promo-interstitial .promo-titolo{font-size:1.75em;color:#ffd700;margin:0 0 10px;' +
+                'text-shadow:1px 2px 4px rgba(0,0,0,.6);}' +
+            '.promo-interstitial .promo-testo{font-size:1em;line-height:1.48;color:#e6f2e6;' +
+                'white-space:pre-line;max-width:780px;margin:0 auto;}' +
+            '.promo-interstitial .promo-pulsanti{margin-top:16px;gap:12px;}' +
+            '.promo-interstitial a.promo-pulsante{padding:10px 26px;font-size:.95em;border-radius:8px;' +
+                'border-color:#6b9b7a;color:#fff;background:rgba(0,0,0,.35);}' +
+            '.promo-interstitial a.promo-pulsante:hover{background:rgba(255,255,255,.12);border-color:#ffd700;}' +
+            '.promo-interstitial a.promo-pulsante.promo-primo{background:#ffd700;border-color:#ffd700;color:#1a2a1e;}' +
+            '.promo-interstitial a.promo-pulsante.promo-primo:hover{background:#ffe44d;border-color:#ffe44d;}' +
+            '.promo-interstitial-chiudi{margin-top:14px;padding:11px 42px;border:1px solid #6b9b7a;' +
+                'border-radius:8px;background:linear-gradient(180deg,#3a7a4a,#2a5a3a);color:#fff;' +
+                'font:bold 16px Arial,Helvetica,sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .15s;}' +
+            '.promo-interstitial-chiudi:hover{background:linear-gradient(180deg,#4a8a5a,#3a6a4a);border-color:#ffd700;}';
         document.head.appendChild(st);
     }
 
@@ -868,9 +941,64 @@
         mostraGiro();
     }
 
-    // geometria e interstitial non si definiscono: restano quelli di site.js.
+    // ── L'interstitial (messaggi dedicati con dove: ['interstitial']) ────
+
+    function ultimoInterstitial() {
+        try { return sessionStorage.getItem('sito_promo_interstitial_ultimo') || ''; } catch (e) { return ''; }
+    }
+    function ricordaInterstitial(id) {
+        try { sessionStorage.setItem('sito_promo_interstitial_ultimo', id); } catch (e) { }
+    }
+
+    function interstitial(callback, contenitore) {
+        var via = function () { if (typeof callback === 'function') callback(); };
+        var eAnteprima = !!contenitore;
+        if (!eAnteprima && (!window.sitoSpazi || typeof window.sitoSpazi.interstitialPronto !== 'function' ||
+            !window.sitoSpazi.interstitialPronto())) {
+            via();
+            return;
+        }
+        var m = pesca('interstitial', eAnteprima ? [] : [ultimoInterstitial()]);
+        if (!m) { via(); return; }
+
+        if (!eAnteprima) {
+            if (typeof window.sitoSpazi.interstitialSegnaVista === 'function') {
+                window.sitoSpazi.interstitialSegnaVista();
+            }
+            ricordaInterstitial(m.id);
+        }
+        mettiStile();
+
+        var ospite = contenitore || document.getElementById('campogioco') || document.body;
+        var suCampo = (ospite !== document.body);
+        var velo = crea('div', 'spazio-sito-interstitial promo-interstitial-velo' + (suCampo ? '' : ' promo-fisso'));
+        var s = scheda(m, 'interstitial');
+        var btnChiudi = crea('button', 'promo-interstitial-chiudi', lingua() === 'en' ? 'Continue to game' : 'Continua a giocare');
+        btnChiudi.type = 'button';
+
+        function chiudi() {
+            document.removeEventListener('keydown', onEsc);
+            if (velo.parentNode) velo.parentNode.removeChild(velo);
+            via();
+        }
+        function onEsc(ev) {
+            if (ev.key === 'Escape') chiudi();
+        }
+        if (!eAnteprima) {
+            btnChiudi.addEventListener('click', chiudi);
+            document.addEventListener('keydown', onEsc);
+        }
+
+        s.appendChild(btnChiudi);
+        velo.appendChild(s);
+        ospite.appendChild(velo);
+        mostraGiro();
+    }
+
+    // geometria resta quella di site.js; colonne, finePartita e interstitial sono qui.
     window.sitoSpazi.registra({
         colonne: colonne,
-        finePartita: finePartita
+        finePartita: finePartita,
+        interstitial: interstitial
     });
 })();

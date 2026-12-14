@@ -60,7 +60,10 @@ main{display:flex;gap:12px;padding:12px;align-items:flex-start}
 .voce.scelta{background:#2c4f68}
 .voce.spenta>:not(input){opacity:.45}
 .voce input{flex-shrink:0;margin:0;cursor:pointer}
-.testaLista{display:flex;gap:6px;align-items:center;padding:2px 2px 6px;position:sticky;top:-6px;background:inherit;z-index:1}
+.testaWrap{position:sticky;top:-6px;background:var(--pannello);z-index:1;padding:2px 2px 6px}
+.filtriLista{display:flex;gap:4px;margin-bottom:5px}
+.filtriLista button{flex:1;font-size:11px;padding:3px 6px}
+.testaLista{display:flex;gap:6px;align-items:center}
 .testaLista button{font-size:11px;padding:2px 8px}
 .testaLista span{margin-left:auto;font-size:11px;color:var(--fioco)}
 .voce img,.voce .niente{width:52px;height:38px;object-fit:cover;border-radius:3px;flex-shrink:0;background:#14171b}
@@ -88,6 +91,9 @@ main{display:flex;gap:12px;padding:12px;align-items:flex-start}
 #antCol{display:flex;flex-direction:column;align-items:center;background:#1a5c2e;
   min-height:120px;margin:0 auto 12px;border-radius:4px;padding-bottom:12px}
 #antFine{position:relative;width:700px;height:170px;background:#0f4a22;border-radius:4px}
+#antIntWrap{display:none}
+#antInt{position:relative;width:700px;height:513px;background:#0f4a22;border-radius:6px;overflow:hidden}
+#antIntStage{position:relative;width:1024px;height:750px;transform:scale(0.6836);transform-origin:top left}
 #antErr{color:var(--male);font-size:12px;white-space:pre-wrap}
 dialog{background:var(--pannello);color:var(--testo);border:1px solid var(--bordo);
   border-radius:8px;padding:16px;max-width:560px}
@@ -108,6 +114,7 @@ dialog .pul{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
   <span id="stato">carico…</span>
   <button id="bRicarica" title="Butta via le modifiche e rilegge promozioni.js">Rileggi</button>
   <button id="bSalva" class="acc" title="Ctrl+S">Salva</button>
+  <button id="bPubblica" title="Carica promozioni.js e le sue immagini su lucianomanenti.com">Pubblica…</button>
 </header>
 
 <main>
@@ -117,13 +124,20 @@ dialog .pul{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
     <h2>Anteprima</h2>
     <div class="fila" style="margin-bottom:10px">
       <select id="antLingua"><option value="it">Italiano</option><option value="en">English</option></select>
-      <label style="color:var(--fioco);font-size:12px">colonna larga
-        <input type="range" id="antLarg" min="160" max="600" step="10" value="290" style="vertical-align:middle;width:180px;padding:0">
+      <select id="antModo"><option value="normali">Colonne / Fine</option><option value="interstitial">Interstitial</option></select>
+      <label id="antLargWrap" style="color:var(--fioco);font-size:12px">colonna larga
+        <input type="range" id="antLarg" min="160" max="600" step="10" value="290" style="vertical-align:middle;width:150px;padding:0">
         <span id="antLargN">290</span> px</label>
     </div>
-    <div id="antCol"></div>
-    <div style="color:var(--fioco);font-size:12px;margin-bottom:4px">a fine partita (700 × 170)</div>
-    <div id="antFine"></div>
+    <div id="antNormWrap">
+      <div id="antCol"></div>
+      <div style="color:var(--fioco);font-size:12px;margin-bottom:4px">a fine partita (700 × 170)</div>
+      <div id="antFine"></div>
+    </div>
+    <div id="antIntWrap">
+      <div style="color:var(--fioco);font-size:12px;margin-bottom:4px">interstitial sul campo di gioco (1024 × 750)</div>
+      <div id="antInt"><div id="antIntStage"></div></div>
+    </div>
     <div id="antErr"></div>
   </div>
 </main>
@@ -154,7 +168,7 @@ dialog .pul{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 // node le pesca da qui.
 
 var LINGUE = ['it', 'en'];
-var POSTI = ['colonne', 'fine'];
+var POSTI = ['colonne', 'fine', 'interstitial'];
 
 function trova(t, inizio, fine) {
     var a = t.indexOf(inizio);
@@ -484,24 +498,53 @@ function attivo(m) {
     return !m.spento && !(m.dal && g < m.dal) && !(m.al && g > m.al) && m.dove.length > 0;
 }
 
+var filtroLista = 'tutti'; // 'tutti' | 'normali' | 'interstitial'
+
+function passaFiltro(m) {
+    var d = m.dove || [];
+    if (filtroLista === 'interstitial') return d.indexOf('interstitial') >= 0;
+    if (filtroLista === 'normali') return d.indexOf('colonne') >= 0 || d.indexOf('fine') >= 0;
+    return true;
+}
+
 function disegnaLista() {
     var L = $('lista'), totale = 0;
     L.textContent = '';
-    S.messaggi.forEach(function (m) { if (attivo(m)) totale += (m.peso || 1); });
-    // In testa: accendere o spegnere tutto in un colpo.
-    var accesi = S.messaggi.filter(function (m) { return !m.spento; }).length;
+    var visibili = [];
+    S.messaggi.forEach(function (m, i) {
+        if (passaFiltro(m)) visibili.push({ m: m, i: i });
+    });
+    visibili.forEach(function (v) { if (attivo(v.m)) totale += (v.m.peso || 1); });
+    // In testa: filtro per posto + accendere o spegnere quelli visibili in un colpo.
+    var accesi = visibili.filter(function (v) { return !v.m.spento; }).length;
     function tutti(spento) {
-        S.messaggi.forEach(function (m) { if (spento) m.spento = true; else delete m.spento; });
+        visibili.forEach(function (v) { if (spento) v.m.spento = true; else delete v.m.spento; });
         segnaSporco();
         disegnaLista();
         disegnaScheda();
     }
-    L.appendChild(crea('div', { classe: 'testaLista' }, [
-        crea('button', { testo: 'Abilita tutto', onclick: function () { tutti(false); } }),
-        crea('button', { testo: 'Disabilita tutto', onclick: function () { tutti(true); } }),
-        crea('span', { testo: accesi + ' su ' + S.messaggi.length })
+    var nInt = S.messaggi.filter(function (m) { return (m.dove || []).indexOf('interstitial') >= 0; }).length;
+    var filtri = crea('div', { classe: 'filtriLista' }, [
+        ['tutti', 'Tutti'],
+        ['normali', 'Normali'],
+        ['interstitial', 'Interstitial (' + nInt + ')']
+    ].map(function (f) {
+        return crea('button', {
+            classe: filtroLista === f[0] ? 'acc' : '',
+            testo: f[1],
+            onclick: function () { filtroLista = f[0]; disegnaLista(); }
+        });
+    }));
+    L.appendChild(crea('div', { classe: 'testaWrap' }, [
+        filtri,
+        crea('div', { classe: 'testaLista' }, [
+            crea('button', { testo: 'Abilita tutto', onclick: function () { tutti(false); } }),
+            crea('button', { testo: 'Disabilita tutto', onclick: function () { tutti(true); } }),
+            crea('span', { testo: accesi + ' su ' + visibili.length })
+        ])
     ]));
-    S.messaggi.forEach(function (m, i) {
+    visibili.forEach(function (voce) {
+        var m = voce.m, i = voce.i;
         // La spunta e' lo stesso "Acceso" della scheda.
         var spunta = crea('input', { type: 'checkbox', title: 'Acceso' });
         spunta.checked = !m.spento;
@@ -513,14 +556,16 @@ function disegnaLista() {
             if (i === scelto) disegnaScheda();
         };
         var imm = primaImmagine(m), g = oggi();
-        var nota = (m.tipo === 'gioco' ? ((S.giochi[m.gioco] || {}).strumento ? 'strumento' : 'gioco') : 'messaggio') +
-            ' · peso ' + (m.peso || 1);
+        var soloInt = (m.dove || []).length === 1 && m.dove[0] === 'interstitial';
+        var tipoEt = soloInt ? 'interstitial'
+            : (m.tipo === 'gioco' ? ((S.giochi[m.gioco] || {}).strumento ? 'strumento' : 'gioco') : 'messaggio');
+        var nota = tipoEt + ' · peso ' + (m.peso || 1);
         var avviso = '';
         if (m.spento) avviso = 'spento';
         else if (m.al && g > m.al) avviso = 'scaduto il ' + m.al;
         else if (m.dal && g < m.dal) avviso = 'dal ' + m.dal;
         else if (!m.dove.length) avviso = 'nessun posto';
-        else nota += ' · ' + ((m.peso || 1) * 100 / totale).toFixed(1).replace('.', ',') + '%';
+        else if (totale > 0) nota += ' · ' + ((m.peso || 1) * 100 / totale).toFixed(1).replace('.', ',') + '%';
         var v = crea('div', { classe: 'voce' + (i === scelto ? ' scelta' : '') + (attivo(m) ? '' : ' spenta') }, [
             spunta,
             imm ? crea('img', { src: CARTELLA + imm + '?t=' + timbro, alt: '' }) : crea('div', { classe: 'niente' }),
@@ -530,7 +575,16 @@ function disegnaLista() {
                 avviso ? crea('span', { classe: 'avv', testo: ' · ' + avviso }) : null
             ])
         ]);
-        v.onclick = function () { scelto = i; disegnaLista(); disegnaScheda(); };
+        v.onclick = function () {
+            scelto = i;
+            var d = m.dove || [];
+            var soloInt = d.length === 1 && d[0] === 'interstitial';
+            var haInt = d.indexOf('interstitial') >= 0;
+            if (soloInt) $('antModo').value = 'interstitial';
+            else if (!haInt) $('antModo').value = 'normali';
+            disegnaLista();
+            disegnaScheda();
+        };
         L.appendChild(v);
     });
 }
@@ -598,7 +652,7 @@ function disegnaScheda() {
             m.dove = POSTI.filter(function (x) { return x === p ? c.checked : m.dove.indexOf(x) >= 0; });
             cambiato();
         };
-        return crea('label', { classe: 'spunta' }, [c, p === 'colonne' ? 'nelle colonne ai lati' : 'a fine partita']);
+        return crea('label', { classe: 'spunta' }, [c, p === 'colonne' ? 'nelle colonne ai lati' : p === 'fine' ? 'a fine partita' : 'nell\'interstitial']);
     }));
     D.appendChild(crea('div', { classe: 'riga' }, [crea('label', { testo: 'Dove' }), posti]));
     var date = crea('div', { classe: 'fila' });
@@ -877,17 +931,24 @@ function campoSempre(etichetta, tipo, ogg, nome, nota) {
 
 var orologi = [];
 function anteprima() {
-    var col = $('antCol'), fine = $('antFine'), err = $('antErr');
+    var col = $('antCol'), fine = $('antFine'), intStage = $('antIntStage'), err = $('antErr');
+    var normWrap = $('antNormWrap'), intWrap = $('antIntWrap'), largWrap = $('antLargWrap');
     orologi.forEach(clearInterval);
     orologi = [];
     col.textContent = '';
     fine.textContent = '';
+    intStage.textContent = '';
     err.textContent = '';
     var m = S && S.messaggi[scelto];
     if (!m) return;
+    var eInt = ($('antModo').value === 'interstitial');
+    normWrap.style.display = eInt ? 'none' : '';
+    largWrap.style.display = eInt ? 'none' : '';
+    intWrap.style.display = eInt ? 'block' : 'none';
+
     var solo = JSON.parse(JSON.stringify(m));
     delete solo.spento; delete solo.dal; delete solo.al; delete solo.soloSu; delete solo.nonSu;
-    solo.dove = POSTI.slice();
+    solo.dove = eInt ? ['interstitial'] : ['colonne', 'fine'];
     var largo = Number($('antLarg').value);
     $('antLargN').textContent = largo;
     col.style.width = largo + 'px';
@@ -910,8 +971,13 @@ function anteprima() {
             return id;
         });
         if (!fornitore) throw new Error('promozioni.js non si è registrato');
-        fornitore.colonne({ sinistra: col, destra: crea('div'), larghezzaSinistra: largo, larghezzaDestra: 0, altezza: 3000 });
-        fornitore.finePartita('anteprima', {});
+        if (eInt) {
+            if (typeof fornitore.interstitial !== 'function') throw new Error('promozioni.js non espone interstitial');
+            fornitore.interstitial(function () { }, intStage);
+        } else {
+            fornitore.colonne({ sinistra: col, destra: crea('div'), larghezzaSinistra: largo, larghezzaDestra: 0, altezza: 3000 });
+            fornitore.finePartita('anteprima', {});
+        }
         // Qui i collegamenti si guardano, non si seguono.
         document.querySelectorAll('#anteprima a').forEach(function (a) {
             a.title = a.getAttribute('href');
@@ -922,6 +988,7 @@ function anteprima() {
     }
 }
 $('antLingua').onchange = anteprima;
+$('antModo').onchange = anteprima;
 $('antLarg').oninput = anteprima;
 
 // ═══ IL DISCO ════════════════════════════════════════════════════════════
@@ -1132,6 +1199,118 @@ document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); salva(); }
 });
 window.addEventListener('beforeunload', function (e) { if (sporco) { e.preventDefault(); e.returnValue = ''; } });
+
+// ── la pubblicazione ──
+// Il caricamento in FTP lo fa un PHP che sta FUORI dal repo, nel sito Local:
+//   C:/Users/Luciano/Local Sites/itinerari/app/public/pubblica-promozioni.php
+// Li' ci sono le credenziali (config.php) e l'estensione ftp di PHP: e' lo
+// stesso ambiente che pubblica i banner, gia' provato. Quel sito deve essere
+// avviato, altrimenti qui non risponde nessuno.
+// Carica soltanto promozioni.js e le immagini di promozioni/; le pagine del
+// sito restano in mano al client FTP.
+var PUBBLICATORE = 'http://itinerari.local/pubblica-promozioni.php';
+
+async function chiediAlPubblicatore(corpo) {
+    var r;
+    try {
+        r = await fetch(PUBBLICATORE, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+        });
+    } catch (e) {
+        throw new Error("non risponde nessuno su " + PUBBLICATORE +
+            "\nIl sito Local \"itinerari\" è avviato?");
+    }
+    var d = null;
+    try { d = await r.json(); } catch (e) { }
+    if (!d) throw new Error('risposta che non capisco (HTTP ' + r.status + ')');
+    if (d.status !== 'success') throw new Error(d.message || ('HTTP ' + r.status));
+    return d;
+}
+
+// Le pagine dei messaggi che oggi escono davvero. Se online non ci sono, la
+// promozione manda su un 404: meglio saperlo prima di pubblicare che dopo.
+function pagineDiOggi() {
+    var p = [];
+    S.messaggi.filter(attivo).forEach(function (m) {
+        if (m.tipo === 'gioco') {
+            var g = S.giochi[m.gioco] || {};
+            ['', '-en'].forEach(function (s) { p.push('/' + (g.pagina || m.gioco) + s + '.html'); });
+        } else {
+            if (m.link && m.link.charAt(0) === '/') p.push(m.link);
+            if (m.regole && m.regole.charAt(0) === '/') p.push(m.regole);
+        }
+    });
+    return p.filter(function (x, i) { return p.indexOf(x) === i; });
+}
+
+var pubblicando = false;
+async function pubblica() {
+    if (!S || pubblicando) return;
+    // Online va il file com'è sul disco, non quello che si vede qui.
+    if (sporco) {
+        if (!confirm("Ci sono modifiche non salvate: online andrebbe promozioni.js com'è sul disco, " +
+            "non quello che vedi qui.\n\nSalvo prima?")) return;
+        await salva();
+        if (sporco) return;   // perché non ha salvato lo ha già detto lui
+    }
+    pubblicando = true;
+    $('bPubblica').disabled = true;
+    try {
+        var imm = fileUsati(S).map(function (n) { return 'promozioni/' + n; });
+        var file = ['promozioni.js'].concat(imm.filter(function (x, i) { return imm.indexOf(x) === i; }));
+        stato("guardo che cosa c'è già online…", 'sporco');
+        var c = await chiediAlPubblicatore({ azione: 'controlla', file: file, pagine: pagineDiOggi() });
+
+        var nuovi = [], cambiati = [], uguali = [], senza = [];
+        file.forEach(function (n) {
+            var l = (c.locali[n] || {}).dim, r = (c.remoti[n] || {}).dim;
+            if (l < 0) senza.push(n);
+            else if (r < 0) nuovi.push(n);
+            else if (r !== l) cambiati.push(n);
+            else uguali.push(n);
+        });
+        // Un'immagine che i dati nominano ma che sul disco non c'è finirebbe
+        // online come immagine rotta: si ferma qui.
+        if (senza.length) {
+            stato('NON pubblicato: sul disco mancano ' + senza.join(', '), 'male');
+            alert('Non pubblico: questi file i dati li nominano, ma sul disco non ci sono.\n\n' +
+                senza.join('\n'));
+            return;
+        }
+
+        // promozioni.js va sempre: uguale di dimensione non vuol dire uguale.
+        var manda = nuovi.concat(cambiati).filter(function (n) { return n !== 'promozioni.js'; });
+        manda.unshift('promozioni.js');
+        var fermi = uguali.filter(function (n) { return n !== 'promozioni.js'; });
+        var mancano = Object.keys(c.pagine || {}).filter(function (x) { return !c.pagine[x]; });
+
+        var d = ['Carico su lucianomanenti.com:', ''];
+        manda.forEach(function (n) {
+            d.push('  ' + n + (nuovi.indexOf(n) >= 0 ? '  (nuovo)' :
+                n === 'promozioni.js' ? '' : '  (cambiato)'));
+        });
+        // I nomi solo se sono pochi: con novanta immagini la finestra diventa
+        // un muro di testo e l'avviso delle pagine mancanti non si legge più.
+        if (fermi.length) d.push('', 'Non le tocco, online sono identiche: ' + fermi.length +
+            (fermi.length <= 6 ? ' (' + fermi.join(', ') + ')' : ' immagini'));
+        if (mancano.length) d.push('', 'ATTENZIONE: online queste pagine non ci sono, e i messaggi accesi ' +
+            'ci rimandano:', '  ' + mancano.join('\n  '), '',
+            'Chi ci clicca trova un 404: spegni quei messaggi, oppure carica prima le pagine.');
+        d.push('', 'Continuo?');
+        if (!confirm(d.join('\n'))) { stato('non pubblicato'); return; }
+
+        stato('pubblico ' + manda.length + ' file…', 'sporco');
+        var e = await chiediAlPubblicatore({ azione: 'pubblica', file: manda });
+        stato('pubblicato alle ' + new Date().toLocaleTimeString('it-IT') + ' — ' + e.message);
+    } catch (err) {
+        stato('NON pubblicato: ' + err.message, 'male');
+        alert('Non pubblicato: ' + err.message);
+    } finally {
+        pubblicando = false;
+        $('bPubblica').disabled = false;
+    }
+}
+$('bPubblica').onclick = pubblica;
 
 // ── le immagini ──
 // Il file scelto si copia SUBITO in promozioni/, col nome giusto; il dato

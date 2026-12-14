@@ -58,7 +58,7 @@
     // Questo secondo interruttore riguarda solo l'interstitial, la schermata a
     // tutta pagina prima della partita, qui col messaggio del sito al posto
     // dell'annuncio: il meccanismo c'e', spento.
-    var INTERSTITIAL = false;
+    var INTERSTITIAL = true;
     var INTERSTITIAL_MINUTI_SESSIONE = 10;    // minuti sul sito prima della prima volta
     var INTERSTITIAL_MINUTI_INTERVALLO = 30;  // minuti fra una volta e la successiva
 
@@ -924,7 +924,7 @@
     // l'interstitial e' suo; se il file manca o non si registra, la coda si
     // scioglie e il gioco parte lo stesso. Per promozioni.js non si aspetta
     // niente: il gioco parte subito e le schede compaiono quando arrivano.
-    var fornitoreAtteso = PUBBLICITA;
+    var fornitoreAtteso = PUBBLICITA || (PROMOZIONI && INTERSTITIAL);
     var inCoda = [];
 
     function sciogliCoda() {
@@ -946,7 +946,7 @@
         if (window.gameConfig.spazi === false) { sciogliCoda(); return; }
         var s = document.createElement('script');
         s.src = PUBBLICITA ? '/pubblicita.js' : '/promozioni.js';
-        if (PUBBLICITA) {
+        if (fornitoreAtteso) {
             s.onload = sciogliCoda;
             s.onerror = sciogliCoda;
         }
@@ -971,6 +971,21 @@
         },
         // Per chi riempie il riquadro di fine partita: vedi postoFinePartita.
         postoFinePartita: postoFinePartita,
+        // Controllo condiviso dei due orologi dell'interstitial (usato anche da
+        // promozioni.js e dal pannello Ctrl+Alt+P).
+        interstitialPronto: function () {
+            if (!INTERSTITIAL || !document.body) return false;
+            try {
+                if (!sessionStorage.getItem('sito_interstitial_inizio')) {
+                    sessionStorage.setItem('sito_interstitial_inizio', String(Date.now()));
+                }
+            } catch (e) { return false; }
+            return ePassato(sessionStorage, 'sito_interstitial_inizio', INTERSTITIAL_MINUTI_SESSIONE) &&
+                ePassato(localStorage, 'sito_interstitial_vista', INTERSTITIAL_MINUTI_INTERVALLO);
+        },
+        interstitialSegnaVista: function () {
+            try { localStorage.setItem('sito_interstitial_vista', String(Date.now())); } catch (e) { }
+        },
         rotante: function (contenitore, opzioni) {
             if (fornitore && typeof fornitore.rotante === 'function') {
                 return fornitore.rotante(contenitore, opzioni);
