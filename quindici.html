@@ -17,7 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="Description" content="Gioca al Gioco del 15 online gratis con numeri classici, quadri famosi o le tue foto. Riordina le quindici tessere nel minor numero di mosse e nel minor tempo. Tre livelli di mescolamento, nessuna registrazione.">
 
-    <link rel="stylesheet" href="quindici.css?v=1.5" />
+    <link rel="stylesheet" href="quindici.css?v=1.7" />
 
     <script>
         window.gameConfig = { gaPrefix: 'QUINDICI_' };
@@ -110,21 +110,17 @@
                 <div class="casella" id="c15"></div>
             </div>
 
-            <button class="pulsante2" id="btn-nuova">NUOVA PARTITA</button>
+            <a href="puzzle.html" id="btn-promo-puzzle">
+                <span class="promo-puzzle-badge">NUOVO</span>
+                <span>Se vi piacciono i puzzle provate il nuovo gioco dei Puzzle con tessere quadrate o sagomate, anche con vostre fotografie &rarr;</span>
+            </a>
 
-            <a class="pulsante2" id="btn-regole" href="regole-quindici.html"
-                target="_blank">REGOLE</a>
-
-            <!-- Link agli altri giochi: l'ultimo e' sempre TUTTI I GIOCHI -->
-            <div class="link-giochi">
-                <a href="scala40.html" class="pulsante-link">Scala 40</a>
-                <a href="burraco.html" class="pulsante-link">Burraco</a>
-                <a href="sudoku.html" class="pulsante-link">Sudoku</a>
-                <a href="calcolo.html" class="pulsante-link">Calcolo</a>
-                <a href="index.html" class="pulsante-link pulsante-home">TUTTI I GIOCHI</a>
+            <div id="barra-azioni">
+                <button class="pulsante2 btn-azione" id="btn-nuova">NUOVA PARTITA</button>
+                <a class="pulsante2 btn-azione" id="btn-regole" href="regole-quindici.html" target="_blank">REGOLE</a>
+                <a href="index.html" class="pulsante-link pulsante-home btn-azione-link">TUTTI I GIOCHI</a>
+                <a href="aboutme.html" target="_blank" id="btn-scrivetemi" class="pulsante-link btn-azione-link">Scrivetemi</a>
             </div>
-
-            <a href="aboutme.html" target="_blank" id="btn-scrivetemi" class="pulsante-link">Scrivetemi</a>
 
             <div class="legal-links-text">
                 <a href="privacy.html" target="_blank" id="label-privacy">Privacy Policy</a>
@@ -151,6 +147,7 @@
                 <div class="modal-content">
                     <p><strong>Stile delle tessere</strong></p>
                     <div id="galleria-stili" class="galleria-stili"></div>
+                    <p class="nota-foto">Le immagini che caricate restano nel vostro computer (non vengono mai inviate in rete).</p>
                     <input type="file" id="input-foto" accept="image/*" multiple hidden>
 
                     <hr class="modal-sep">

@@ -797,6 +797,13 @@ html, body {
     padding: 2px;
 }
 
+.nota-foto {
+    font-size: 11px;
+    color: #b8d4be;
+    text-align: center;
+    margin: 4px 0 0;
+}
+
 .stile-card {
     position: relative;
     display: flex;
