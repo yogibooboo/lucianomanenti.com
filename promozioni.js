@@ -397,7 +397,7 @@
             }
         },
         {
-            id: 'woowoo-piange', tipo: 'testo', peso: 4, dove: ['colonne', 'fine'], nonSu: ['woowoo'],
+            id: 'woowoo-piange', tipo: 'testo', peso: 4, dove: ['colonne', 'fine', 'interstitial'], nonSu: ['woowoo'],
             immagine: 'woowoo-piange.svg',
             link: '/woowoo.html',
             regole: '/regole-woowoo.html',
@@ -476,7 +476,7 @@
             }
         },
         {
-            id: 'auguri', tipo: 'testo', peso: 30, dove: ['colonne', 'fine', 'interstitial'], dal: '2026-11-27', al: '2027-01-06',
+            id: 'auguri', tipo: 'testo', peso: 10, dove: ['colonne', 'fine', 'interstitial'], dal: '2026-11-27', al: '2027-01-06',
             link: '/auguri.html',
             it: {
                 immagine: 'auguri1.jpg',
@@ -520,7 +520,7 @@
             }
         },
         {
-            id: 'interstitial-puzzle-foto', tipo: 'testo', peso: 6, dove: ['interstitial'], nonSu: ['puzzle'],
+            id: 'interstitial-puzzle-foto', tipo: 'testo', peso: 10, dove: ['interstitial'], nonSu: ['puzzle'],
             immagine: 'puzzle-foto.jpg',
             link: '/puzzle.html',
             regole: '/regole-puzzle.html',
@@ -966,6 +966,7 @@
                 window.sitoSpazi.interstitialSegnaVista();
             }
             ricordaInterstitial(m.id);
+            conta('promo_vista', m, 'interstitial');
         }
         mettiStile();
 
