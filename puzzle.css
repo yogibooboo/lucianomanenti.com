@@ -500,18 +500,17 @@ html, body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 3px;
-    background: rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(107, 155, 122, 0.3);
-    border-radius: 6px;
+    padding: 2px;
+    background: transparent;
+    border: none;
     cursor: grab;
-    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    transition: transform 0.12s, filter 0.15s;
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.55));
 }
 
 .pezzo-vassoio:hover {
-    border-color: #ffd700;
-    background: rgba(255, 215, 0, 0.12);
-    transform: scale(1.03);
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.75));
 }
 
 .pezzo-vassoio canvas {
