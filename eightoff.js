@@ -66,6 +66,7 @@
     var hintEls = [];
     var dragState = null;
     var lastClickInfo = { cardId: null, time: 0 };
+    var dealTimers = [];
 
     var STORAGE_PREFS = 'eightoff_prefs_v1';
     var STORAGE_RIPARTENZA = 'eightoff_ripartenza';
@@ -928,7 +929,92 @@
 
     // ── Avvio, Riavvio e Vittoria ───────────────────────────────────────
 
+    function fermaAnimazioneDistribuzione() {
+        for (var i = 0; i < dealTimers.length; i++) clearTimeout(dealTimers[i]);
+        dealTimers = [];
+        var layer = document.getElementById('drag-layer');
+        if (layer) {
+            var flies = layer.querySelectorAll('.carta-volante');
+            for (var j = 0; j < flies.length; j++) flies[j].remove();
+        }
+        var cards = document.querySelectorAll('.carta');
+        for (var k = 0; k < cards.length; k++) cards[k].style.visibility = '';
+    }
+
+    function animaDistribuzione(deck, onFine) {
+        fermaAnimazioneDistribuzione();
+        var snd = document.getElementById('snd-distribuisci');
+        var totalMs = (snd && isFinite(snd.duration) && snd.duration > 0.5)
+            ? Math.round(snd.duration * 1000)
+            : 5000;
+        var campo = document.getElementById('campogioco');
+        var layer = document.getElementById('drag-layer');
+        var campoRect = campo.getBoundingClientRect();
+        var scaleX = campoRect.width / 1024;
+        var scaleY = campoRect.height / 750;
+
+        var items = [];
+        for (var i = 0; i < deck.length; i++) {
+            var el = trovaElementoCarta(deck[i].id);
+            if (!el) continue;
+            var r = el.getBoundingClientRect();
+            items.push({
+                card: deck[i],
+                el: el,
+                x: (r.left - campoRect.left) / scaleX,
+                y: (r.top - campoRect.top) / scaleY
+            });
+            el.style.visibility = 'hidden';
+        }
+
+        if (items.length === 0) {
+            if (onFine) onFine();
+            return;
+        }
+
+        stato.autoRunning = true;
+        aggiornaPulsanti();
+
+        var flightMs = 220;
+        var intervalMs = items.length > 1 ? Math.max(15, (totalMs - flightMs) / (items.length - 1)) : 0;
+        var startX = 415;
+        var startY = 630;
+
+        for (var idx = 0; idx < items.length; idx++) {
+            (function (item, delay) {
+                var t1 = setTimeout(function () {
+                    var fly = document.createElement('div');
+                    fly.className = 'carta-volante';
+                    fly.style.transition = 'left ' + flightMs + 'ms ease-out, top ' + flightMs + 'ms ease-out';
+                    applicaSprite(fly, item.card);
+                    fly.style.left = startX + 'px';
+                    fly.style.top = startY + 'px';
+                    layer.appendChild(fly);
+                    fly.offsetWidth;
+                    fly.style.left = item.x + 'px';
+                    fly.style.top = item.y + 'px';
+
+                    var t2 = setTimeout(function () {
+                        if (fly.parentNode) fly.parentNode.removeChild(fly);
+                        item.el.style.visibility = '';
+                    }, flightMs);
+                    dealTimers.push(t2);
+                }, delay);
+                dealTimers.push(t1);
+            })(items[idx], Math.round(idx * intervalMs));
+        }
+
+        var tEnd = setTimeout(function () {
+            fermaAnimazioneDistribuzione();
+            stato.autoRunning = false;
+            aggiornaPulsanti();
+            if (onFine) onFine();
+        }, totalMs + 40);
+        dealTimers.push(tEnd);
+    }
+
     function distribuisciPartita(dealNum, isRestart) {
+        fermaAnimazioneDistribuzione();
         fermaTimer();
         pulisciHint();
         stato.dealNumber = dealNum;
@@ -953,7 +1039,6 @@
         }
 
         chiudiTutteLeModali();
-        suona('snd-distribuisci');
         renderTutto();
 
         if (!isRestart && window.sitoPartita && typeof window.sitoPartita.inizio === 'function') {
@@ -961,9 +1046,16 @@
         }
         if (isRestart) {
             mostraMessaggio(T.restarted);
-        }
-        if (stato.autoFoundation) {
-            avviaAutoBasi();
+            if (stato.autoFoundation) {
+                avviaAutoBasi();
+            }
+        } else {
+            suona('snd-distribuisci');
+            animaDistribuzione(deck, function () {
+                if (stato.autoFoundation) {
+                    avviaAutoBasi();
+                }
+            });
         }
     }
 
