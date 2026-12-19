@@ -155,6 +155,16 @@
                     </div>
                 </div>
 
+                <!-- Scelta Mazzo di carte -->
+                <div class="opzione-gruppo">
+                    <div class="opzione-label">Mazzo di carte:</div>
+                    <div class="opzione-bottoni">
+                        <button type="button" data-opt-mazzo="napoletane" onclick="selezionaMazzoInizio('napoletane')" class="btn-opzione-sel attiva">NAPOLETANE</button>
+                        <button type="button" data-opt-mazzo="bresciane" onclick="selezionaMazzoInizio('bresciane')" class="btn-opzione-sel">BRESCIANE</button>
+                        <button type="button" data-opt-mazzo="francesi" onclick="selezionaMazzoInizio('francesi')" class="btn-opzione-sel">FRANCESI</button>
+                    </div>
+                </div>
+
                 <!-- Scelta Traguardo Punti -->
                 <div class="opzione-gruppo">
                     <div class="opzione-label">Punteggio partita:</div>
@@ -247,7 +257,7 @@
     </div>
 
     <!-- Logica del Tressette e Traversone -->
-    <script src="tressette.js?v=1.34"></script>
+    <script src="tressette.js?v=1.35"></script>
 </body>
 
 </html>

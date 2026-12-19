@@ -3239,6 +3239,9 @@ function impostaTemaMazzo(tema) {
     }
     const btn = document.getElementById('btn-mazzo');
     if (btn) btn.textContent = TRESSETTE_LANG.mazzo[tema];
+    document.querySelectorAll('[data-opt-mazzo]').forEach(b => {
+        b.classList.toggle('attiva', b.getAttribute('data-opt-mazzo') === tema);
+    });
 
     // Aggiorna nomi delle accuse in corso se cambia mazzo
     accuseSmazzata.forEach(coppia => {
@@ -3364,6 +3367,11 @@ function selezionaDifficolta(d) {
         b.classList.toggle('attiva', b.getAttribute('data-opt-diff') === d);
     });
     renderStatisticheUI();
+}
+
+function selezionaMazzoInizio(tema) {
+    if (['napoletane', 'bresciane', 'francesi'].indexOf(tema) < 0) return;
+    impostaTemaMazzo(tema);
 }
 
 function selezionaTarget(t) {
