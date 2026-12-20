@@ -792,6 +792,7 @@
     function onCartaPointerDown(e, zone, index, cardIndex, movable) {
         if (e.button !== 0 || stato.autoRunning || stato.finished) return;
         e.stopPropagation();
+        e.preventDefault();
 
         // Se c'e' gia' una selezione e clicco su un'altra colonna, provo a spostare li'
         if (stato.selection && zone === 'tab' &&
@@ -835,6 +836,7 @@
 
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
     }
 
     function avviaDragVisivo() {
@@ -867,17 +869,23 @@
         dragState.stackEl.style.top = y + 'px';
     }
 
-    function trovaDestinazioneSottoPunto(clientX, clientY) {
-        var cx = (clientX - dragState.campoLeft) / dragState.scaleX;
-        var cy = (clientY - dragState.campoTop) / dragState.scaleY;
+    function trovaDestinazioneSottoPunto(clientX, clientY, ds) {
+        var cx = (clientX - ds.campoLeft) / ds.scaleX;
+        var cy = (clientY - ds.campoTop) / ds.scaleY;
+        var cardCx = cx - ds.offsetX + 44.5;
+        var cardCy = cy - ds.offsetY + 60;
+
+        function hitPoint(el, px, py) {
+            var r = el.getBoundingClientRect();
+            var x1 = (r.left - ds.campoLeft) / ds.scaleX;
+            var y1 = (r.top - ds.campoTop) / ds.scaleY;
+            var x2 = x1 + r.width / ds.scaleX;
+            var y2 = y1 + r.height / ds.scaleY;
+            return px >= x1 - 14 && px <= x2 + 14 && py >= y1 - 14 && py <= y2 + 14;
+        }
 
         function hit(el) {
-            var r = el.getBoundingClientRect();
-            var x1 = (r.left - dragState.campoLeft) / dragState.scaleX;
-            var y1 = (r.top - dragState.campoTop) / dragState.scaleY;
-            var x2 = x1 + r.width / dragState.scaleX;
-            var y2 = y1 + r.height / dragState.scaleY;
-            return cx >= x1 - 12 && cx <= x2 + 12 && cy >= y1 - 12 && cy <= y2 + 12;
+            return hitPoint(el, cx, cy) || hitPoint(el, cardCx, cardCy);
         }
 
         // 1. Basi
@@ -889,13 +897,14 @@
             if (hit(document.getElementById('free-' + f))) return { zone: 'free', index: f };
         }
         // 3. Colonne tableau (scegli quella piu' vicina orizzontalmente se nella fascia tableau)
-        if (cy >= 188 && cy <= 680) {
-            var bestCol = -1, bestDist = 60;
+        if ((cy >= 188 && cy <= 685) || (cardCy >= 188 && cardCy <= 685)) {
+            var refX = (cy >= 188 && cy <= 685) ? cx : cardCx;
+            var bestCol = -1, bestDist = 64;
             for (var c = 0; c < 8; c++) {
                 var colEl = document.getElementById('col-' + c);
                 var r = colEl.getBoundingClientRect();
-                var centerX = (r.left - dragState.campoLeft + r.width / 2) / dragState.scaleX;
-                var d = Math.abs(cx - centerX);
+                var centerX = (r.left - ds.campoLeft + r.width / 2) / ds.scaleX;
+                var d = Math.abs(refX - centerX);
                 if (d < bestDist) { bestDist = d; bestCol = c; }
             }
             if (bestCol >= 0) return { zone: 'tab', index: bestCol };
@@ -918,6 +927,7 @@
     function onPointerUp(e) {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
         if (!dragState) return;
 
         var ds = dragState;
@@ -926,7 +936,7 @@
         if (ds.active) {
             if (ds.stackEl && ds.stackEl.parentNode) ds.stackEl.parentNode.removeChild(ds.stackEl);
             for (var i = 0; i < ds.hiddenEls.length; i++) ds.hiddenEls[i].classList.remove('nascosta-drag');
-            var dest = trovaDestinazioneSottoPunto(e.clientX, e.clientY);
+            var dest = trovaDestinazioneSottoPunto(e.clientX, e.clientY, ds);
             if (!dest || !eseguiMossa(ds.src, dest, false)) {
                 renderTutto();
             }
