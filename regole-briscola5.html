@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole Briscola a 5 (Chiamata) - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-briscola5.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole e istruzioni per giocare a Briscola a 5 (Briscola Chiamata) online gratis: asta a punteggio da 61 a 120, socio segreto, prese e classifica a punti.">
+
+	<link rel="stylesheet" href="/testo.css">
+
+	<style>
+		h3 {
+			color: #2c3e50;
+			font-size: 1.1em;
+			margin-top: 20px;
+		}
+
+		.score-table {
+			margin-top: 10px;
+			margin-bottom: 20px;
+		}
+
+		.score-table th,
+		.score-table td {
+			padding: 8px;
+		}
+
+		.score-table th {
+			background-color: #f2f2f2;
+			color: inherit;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="briscola5.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<div id="lang-it">
+			<h1>Regole della Briscola a 5 (Briscola Chiamata)</h1>
+
+			<p>La <strong>Briscola a 5</strong> (o <strong>Briscola Chiamata</strong>) &egrave; una delle varianti pi&ugrave; affascinanti della Briscola tradizionale. Si gioca in <strong>5 giocatori</strong> con un mazzo di <strong>40 carte</strong> (napoletane, bresciane o francesi), divisi a ogni mano in <strong>2 contro 3</strong>: il <strong>Chiamante</strong> e il suo <strong>Socio segreto</strong> contro gli altri tre giocatori.</p>
+
+			<p style="background: #fff8e1; border-left: 4px solid #ffd700; padding: 10px 15px; border-radius: 0 8px 8px 0;"><em>Nota: questa &egrave; la prima versione giocabile della Briscola a 5 contro il computer. L'asta e l'intelligenza artificiale (inclusa la deduzione del socio) sono in fase di messa a punto: se noti comportamenti strani o hai suggerimenti, ogni segnalazione &egrave; preziosissima!</em></p>
+
+			<h2>1. Distribuzione e Punti delle Carte</h2>
+			<p>Tutte le <strong>40 carte</strong> vengono distribuite subito, <strong>8 carte a testa</strong>: non esiste il mazzo di pesca e si giocano esattamente 8 prese per mano. Il mazziere ruota di un posto in senso antiorario a ogni mano.</p>
+			<p>Valori e forza delle carte sono identici alla Briscola classica (totale <strong>120 punti</strong> in palio):</p>
+			<table class="score-table">
+				<tr><th>Carta</th><th>Punti</th><th>Forza nella presa</th></tr>
+				<tr><td><strong>Asso</strong></td><td>11</td><td>1&ordm; (la pi&ugrave; forte)</td></tr>
+				<tr><td><strong>3</strong></td><td>10</td><td>2&ordm;</td></tr>
+				<tr><td><strong>Re</strong></td><td>4</td><td>3&ordm;</td></tr>
+				<tr><td><strong>Cavallo</strong> (o Donna)</td><td>3</td><td>4&ordm;</td></tr>
+				<tr><td><strong>Fante</strong></td><td>2</td><td>5&ordm;</td></tr>
+				<tr><td><strong>7, 6, 5, 4, 2</strong></td><td>0</td><td>a scalare, in quest'ordine</td></tr>
+			</table>
+
+			<h2>2. Fase 1 &mdash; L'Asta a Punteggio</h2>
+			<p>Prima di giocare si svolge un'asta per stabilire chi avr&agrave; il diritto di scegliere il seme di briscola e chiamare il proprio socio:</p>
+			<ul>
+				<li>Inizia il <strong>primo di mano</strong> (il giocatore subito dopo il mazziere) e si prosegue in senso antiorario.</li>
+				<li>La prima offerta minima &egrave; <strong>61 punti</strong>; ogni rilancio successivo deve essere superiore almeno di 1 punto, fino a un massimo di <strong>120</strong>.</li>
+				<li>Chi dichiara <strong>Passo</strong> esce definitivamente dall'asta di quella mano.</li>
+				<li>Vince l'asta l'ultimo giocatore rimasto dopo che gli altri quattro hanno passato (oppure chi dichiara direttamente 120).</li>
+				<li>Se tutti e cinque i giocatori passano senza alcuna offerta, la mano va a <strong>monte</strong> e si ridistribuiscono le carte con il mazziere successivo.</li>
+			</ul>
+
+			<h2>3. Fase 2 &mdash; La Chiamata del Socio</h2>
+			<p>Il vincitore dell'asta diventa il <strong>Chiamante</strong> e sceglie:</p>
+			<ul>
+				<li>il <strong>seme di briscola</strong> per tutta la mano;</li>
+				<li>una <strong>carta di quel seme</strong> che <strong>non possiede in mano</strong> (in questa versione non &egrave; prevista la chiamata "in mano" 1 contro 4: le squadre sono sempre 2 contro 3).</li>
+			</ul>
+			<p>Il giocatore che ha in mano la carta chiamata diventa automaticamente il <strong>Socio</strong> del Chiamante. All'inizio <strong>solo il Socio sa di esserlo</strong>: n&eacute; il Chiamante n&eacute; gli altri tre giocatori (i <strong>Contro</strong>) conoscono la sua identit&agrave;, finch&eacute; non la deducono dalle giocate oppure finch&eacute; il Socio non gioca la carta chiamata, scoprendosi ufficialmente.</p>
+
+			<h2>4. Fase 3 &mdash; Il Gioco (8 Prese)</h2>
+			<ul>
+				<li>La prima presa &egrave; sempre aperta dal <strong>primo di mano</strong> (indipendentemente da chi ha vinto l'asta).</li>
+				<li>Non c'&egrave; obbligo di rispondere a seme n&eacute; di superare: ognuno pu&ograve; giocare qualsiasi carta dalla propria mano.</li>
+				<li>Vince la presa la <strong>briscola pi&ugrave; alta</strong> giocata; se non sono state giocate briscole, vince la carta pi&ugrave; alta del seme di apertura.</li>
+				<li>Chi vince la presa raccoglie i punti e apre la presa successiva.</li>
+			</ul>
+
+			<h2>5. Esito della Mano e Classifica</h2>
+			<p>Al termine delle 8 prese si sommano i punti raccolti dal Chiamante e dal Socio:</p>
+			<ul>
+				<li><strong>Se raggiungono almeno il punteggio chiamato:</strong>
+					<ul>
+						<li>Chiamante: <strong>+2 punti</strong></li>
+						<li>Socio: <strong>+1 punto</strong></li>
+						<li>Ciascuno dei 3 Contro: <strong>&minus;1 punto</strong></li>
+					</ul>
+				</li>
+				<li><strong>Se non raggiungono il punteggio chiamato:</strong>
+					<ul>
+						<li>Chiamante: <strong>&minus;2 punti</strong></li>
+						<li>Socio: <strong>&minus;1 punto</strong></li>
+						<li>Ciascuno dei 3 Contro: <strong>+1 punto</strong></li>
+					</ul>
+				</li>
+			</ul>
+			<p>La somma dei punti assegnati a ogni mano &egrave; sempre zero. La classifica cumulativa tra una mano e l'altra viene salvata automaticamente nel browser (puoi azzerarla in qualsiasi momento con il pulsante &#10226;).</p>
+
+			<hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+			<h2>Come usare i controlli di gioco</h2>
+			<ul>
+				<li><strong>Asta:</strong> quando &egrave; il tuo turno puoi cliccare <em>PASSO</em>, uno dei rilanci rapidi oppure regolare l'offerta esatta con i pulsanti <strong>&minus; / +</strong> e confermare con <em>OFFRI</em>.</li>
+				<li><strong>Chiamata:</strong> se vinci l'asta, seleziona prima il seme di briscola e poi una delle carte mancanti dalla tua mano.</li>
+				<li><strong>Sei il Socio?</strong> Se possiedi la carta chiamata, nella tua mano viene evidenziata con un <strong>bordo dorato luminoso</strong> (visibile solo a te).</li>
+				<li><strong>Fine presa:</strong> a tavolo completo le 5 carte restano visibili per un attimo; puoi cliccare in qualsiasi punto del tavolo per passare subito alla presa successiva.</li>
+				<li><strong>&#128065; SCOPERTE:</strong> mostra le carte degli avversari e, durante la mano, anche il <em>punteggio di sospetto</em> che i giocatori controllati dal computer stanno calcolando per capire chi &egrave; il socio. Utile per imparare o per testare l'AI!</li>
+				<li><strong>Mazzo:</strong> cambia al volo tra carte Napoletane, Bresciane e Francesi.</li>
+			</ul>
+
+			<p style="background: #fff9c4; padding: 12px 16px; border-radius: 6px; border-left: 4px solid #ffd700;">
+				La mano in corso e la classifica vengono salvate automaticamente. Se riscontri un problema o vuoi suggerire miglioramenti su asta, regole o stile di gioco dell'AI, scrivici a
+				<a href="mailto:postmaster@lucianomanenti.com" style="color: #3498db;">postmaster@lucianomanenti.com</a>
+				&mdash; grazie per il test!
+			</p>
+
+			<p style="text-align: center;"><a href="briscola5.html" onclick="goBack(); return false;" class="play-btn">Torna al gioco</a></p>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p style="text-align: center; font-size: 0.8em; color: #888; max-width: 600px; margin: 20px auto 10px; line-height: 1.5;">
+		Le immagini delle carte Bresciane sono basate sull'opera <a href="https://commons.wikimedia.org/wiki/File:Carte_bresciane_al_completo.svg" target="_blank" style="color: #3498db; text-decoration: none;">Carte bresciane al completo.svg</a> di <strong>ZZandro</strong> (Wikimedia Commons), modificate e utilizzate sotto licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" style="color: #3498db; text-decoration: none;">CC BY-SA 4.0</a>.<br>
+		Le immagini delle carte Napoletane sono basate sui disegni vettoriali di <strong>Florixc</strong> (Wikimedia Commons), modificate e utilizzate sotto licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" style="color: #3498db; text-decoration: none;">CC BY-SA 4.0</a>.
+	</p>
+
+	<p class="copyright">
+		© 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'briscola5.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

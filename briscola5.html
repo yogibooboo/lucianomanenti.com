@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, riquadro di consenso -->
+    <script src="site.js"></script>
+
+    <title>Briscola a 5 (Briscola Chiamata) Online Gratis - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/briscola5.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Gioca gratis a Briscola a 5 (Briscola Chiamata) online contro il computer: asta a punteggio da 61 a 120, socio segreto, classifica a punti e carte napoletane, bresciane o francesi.">
+
+    <link rel="stylesheet" href="briscola5.css?v=1.0" />
+
+    <script>
+        window.gameConfig = { gaPrefix: 'BRISCOLA5_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div id="campogioco">
+            <!-- Overlay modali -->
+            <div id="schermo"></div>
+
+            <!-- Barra superiore sinistra -->
+            <div class="link-utility-bottom">
+                <a href="aboutme.html" target="_blank" id="btn-scrivetemi-briscola" class="pulsante-top">Scrivetemi</a>
+                <a href="regole-briscola5.html" target="_blank" id="btn-regole-top" class="pulsante-top pulsante-home-briscola">REGOLE</a>
+                <a href="index.html" class="pulsante-top">TUTTI I GIOCHI</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio"></div>
+            </div>
+
+            <!-- Titolo -->
+            <div id="titolo-gioco">Briscola a 5</div>
+
+            <!-- Pulsanti in alto a destra -->
+            <div class="pulsanti-top-destra">
+                <button id="btn-scoperte" class="pulsante-top" title="Mostra/nascondi le carte avversarie e i sospetti AI">👁 SCOPERTE</button>
+                <button id="btn-mazzo" class="pulsante-top">Mazzo: Napoletane</button>
+                <button id="btn-nuova-partita" class="pulsante-top pulsante-oro">NUOVA MANO</button>
+            </div>
+
+            <!-- Messaggio di stato -->
+            <div id="messaggio-stato">Caricamento...</div>
+
+            <!-- ================= PANNELLO SINISTRA: CONTRATTO ================= -->
+            <div id="pannello-contratto" class="pannello-laterale">
+                <div class="pannello-titolo">Mano #<span id="info-mano">1</span></div>
+                <div class="info-riga"><span>Mazziere:</span><strong id="info-mazziere">—</strong></div>
+                <div class="info-riga"><span>Chiamante:</span><strong id="info-chiamante">—</strong></div>
+                <div class="info-riga"><span>Offerta:</span><strong id="info-offerta">—</strong></div>
+                <div class="info-riga"><span>Chiamata:</span><strong id="info-carta-chiamata">—</strong></div>
+                <div class="info-riga"><span>Socio:</span><strong id="info-socio">Segreto</strong></div>
+                <div class="separatore"></div>
+                <div class="info-riga"><span>Presa:</span><strong id="info-presa">0 / 8</strong></div>
+                <div class="info-riga" id="riga-punti-squadra" style="display:none;">
+                    <span>Squadra:</span><strong id="info-punti-squadra">0 / 0</strong>
+                </div>
+            </div>
+
+            <!-- ================= PANNELLO DESTRA: CLASSIFICA ================= -->
+            <div id="pannello-classifica" class="pannello-laterale">
+                <div class="pannello-titolo">
+                    <span>Classifica</span>
+                    <button id="btn-reset-classifica" title="Azzera la classifica">&#10226;</button>
+                </div>
+                <div id="lista-classifica"></div>
+            </div>
+
+            <!-- ================= 4 AVVERSARI (POSTI 1..4) ================= -->
+            <!-- Posto 3: Alto-Sinistra -->
+            <div id="posto-3" class="posto-avversario">
+                <div class="avatar-riga">
+                    <img class="avatar-img" src="" alt="">
+                    <div class="avatar-testo">
+                        <span class="nome-avatar"></span>
+                        <span class="badge-ruolo"></span>
+                    </div>
+                </div>
+                <div class="fumetto-asta"></div>
+                <div class="mano-avversario" id="mano-3"></div>
+                <div class="debug-sospetto" id="sospetto-3"></div>
+            </div>
+
+            <!-- Posto 2: Alto-Destra -->
+            <div id="posto-2" class="posto-avversario">
+                <div class="avatar-riga">
+                    <img class="avatar-img" src="" alt="">
+                    <div class="avatar-testo">
+                        <span class="nome-avatar"></span>
+                        <span class="badge-ruolo"></span>
+                    </div>
+                </div>
+                <div class="fumetto-asta"></div>
+                <div class="mano-avversario" id="mano-2"></div>
+                <div class="debug-sospetto" id="sospetto-2"></div>
+            </div>
+
+            <!-- Posto 4: Centro-Sinistra -->
+            <div id="posto-4" class="posto-avversario">
+                <div class="avatar-riga">
+                    <img class="avatar-img" src="" alt="">
+                    <div class="avatar-testo">
+                        <span class="nome-avatar"></span>
+                        <span class="badge-ruolo"></span>
+                    </div>
+                </div>
+                <div class="fumetto-asta"></div>
+                <div class="mano-avversario" id="mano-4"></div>
+                <div class="debug-sospetto" id="sospetto-4"></div>
+            </div>
+
+            <!-- Posto 1: Centro-Destra -->
+            <div id="posto-1" class="posto-avversario">
+                <div class="avatar-riga">
+                    <img class="avatar-img" src="" alt="">
+                    <div class="avatar-testo">
+                        <span class="nome-avatar"></span>
+                        <span class="badge-ruolo"></span>
+                    </div>
+                </div>
+                <div class="fumetto-asta"></div>
+                <div class="mano-avversario" id="mano-1"></div>
+                <div class="debug-sospetto" id="sospetto-1"></div>
+            </div>
+
+            <!-- ================= AREA CENTRALE ================= -->
+            <!-- 1. Tavolo presa (5 slot a pentagono) -->
+            <div id="tavolo-presa">
+                <div id="slot-3" class="slot-carta"></div>
+                <div id="slot-2" class="slot-carta"></div>
+                <div id="slot-4" class="slot-carta"></div>
+                <div id="slot-1" class="slot-carta"></div>
+                <div id="slot-0" class="slot-carta"></div>
+            </div>
+
+            <!-- 2. Pannello Asta (visibile durante fase ASTA) -->
+            <div id="pannello-asta" class="pannello-centrale" style="display:none;">
+                <div class="asta-titolo">ASTA A PUNTEGGIO</div>
+                <div class="asta-stato" id="asta-stato">Nessuna offerta — minima 61</div>
+                <div id="asta-controlli" class="asta-controlli">
+                    <div class="asta-bottoni-rapidi">
+                        <button id="btn-asta-passo" class="btn-asta btn-passo">PASSO</button>
+                        <button id="btn-asta-min" class="btn-asta btn-offri">61</button>
+                        <button id="btn-asta-p2" class="btn-asta btn-offri">+2</button>
+                        <button id="btn-asta-p5" class="btn-asta btn-offri">+5</button>
+                    </div>
+                    <div class="asta-stepper">
+                        <button id="btn-asta-meno" class="btn-step">−</button>
+                        <span id="asta-valore-custom">61</span>
+                        <button id="btn-asta-piu" class="btn-step">+</button>
+                        <button id="btn-asta-conferma" class="btn-asta btn-conferma">OFFRI</button>
+                    </div>
+                </div>
+                <div id="asta-attesa" class="asta-attesa" style="display:none;">In attesa degli altri giocatori...</div>
+            </div>
+
+            <!-- 3. Pannello Chiamata Carta (visibile quando Tu vinci l'asta) -->
+            <div id="pannello-chiamata" class="pannello-centrale" style="display:none;">
+                <div class="asta-titolo">CHIAMA LA BRISCOLA (<span id="chiamata-offerta">61</span> punti)</div>
+                <div class="chiamata-sezione-label">1. Scegli il seme di briscola:</div>
+                <div id="chiamata-semi" class="chiamata-semi"></div>
+                <div class="chiamata-sezione-label">2. Scegli la carta del tuo Socio (non in mano tua):</div>
+                <div id="chiamata-carte" class="chiamata-carte"></div>
+                <button id="btn-conferma-chiamata" class="btn-continua" disabled style="margin-top:10px; padding:8px 24px; font-size:15px;">CONFERMA CHIAMATA</button>
+            </div>
+
+            <!-- ================= POSTO 0: MANO DEL GIOCATORE ================= -->
+            <div id="posto-0-header">
+                <span class="nome-tu">Tu</span>
+                <span id="badge-ruolo-0" class="badge-ruolo"></span>
+                <span id="fumetto-asta-0" class="fumetto-asta-inline"></span>
+            </div>
+            <div id="mano-basso"></div>
+
+            <!-- ================= MODALI ================= -->
+            <!-- Modale Inizio -->
+            <div id="modale-inizio" class="form-briscola">
+                <div class="form-briscola-title">Briscola a 5 (Chiamata)</div>
+                <button id="btn-riprendi" class="btn-continua" style="display:none; width:100%; max-width:280px; margin:0 auto 14px; background:#27ae60; border-color:#1e8449; color:#fff;">RIPRENDI LA MANO IN CORSO</button>
+
+                <div class="opzione-gruppo" style="margin-bottom:16px; text-align:center;">
+                    <div style="font-size:13px; font-weight:bold; margin-bottom:8px; color:#ffd700; text-transform:uppercase;">Mazzo di carte:</div>
+                    <div style="display:flex; justify-content:center; gap:10px; align-items:center;">
+                        <button id="btn-deck-napoletane" class="btn-opzione-sel attiva">NAPOLETANE</button>
+                        <button id="btn-deck-bresciane" class="btn-opzione-sel">BRESCIANE</button>
+                        <button id="btn-deck-francesi" class="btn-opzione-sel">FRANCESI</button>
+                    </div>
+                </div>
+
+                <button id="btn-inizia" class="btn-continua" style="width:100%; max-width:260px; margin:0 auto 10px; display:block;">INIZIA A GIOCARE</button>
+                <a href="regole-briscola5.html" target="_blank" class="pulsante-top pulsante-home-briscola" style="margin-bottom:14px; padding:0 16px;">LEGGI LE REGOLE COMPLETE</a>
+
+                <div class="regole-brevi">
+                    <strong>Regole rapide (v1):</strong> 8 carte a testa, nessun mazzo di pesca.
+                    Si parte con l'<strong>asta da 61 a 120</strong>: chi vince sceglie seme e carta del <strong>Socio segreto</strong> (2 contro 3).
+                    Apre sempre il primo di mano. Classifica: <strong>+2</strong> Chiamante, <strong>+1</strong> Socio, <strong>−1</strong> Contro (invertiti se il chiamante non raggiunge l'offerta).
+                </div>
+            </div>
+
+            <!-- Modale Fine Mano -->
+            <div id="modale-fine-mano" class="form-briscola" style="display:none;">
+                <div class="form-briscola-title" id="fine-titolo">Fine Mano</div>
+                <div id="fine-sottotitolo" class="fine-sottotitolo"></div>
+                <div id="fine-dettaglio" class="fine-dettaglio"></div>
+                <button id="btn-prossima-mano" class="btn-continua" style="width:260px; height:44px; font-size:16px; margin:12px auto 0;">PROSSIMA MANO</button>
+            </div>
+
+            <!-- Link altri giochi in basso -->
+            <div class="link-giochi-briscola">
+                <a href="briscola.html" class="pulsante-link-briscola">Briscola 2v2</a>
+                <a href="scopa.html" class="pulsante-link-briscola">Scopa</a>
+                <a href="burraco.html" class="pulsante-link-briscola">Burraco</a>
+                <a href="scala40.html" class="pulsante-link-briscola">Scala 40</a>
+                <a href="rummy.html" class="pulsante-link-briscola">Gin Rummy</a>
+                <a href="machiavelli.html" class="pulsante-link-briscola">Machiavelli</a>
+                <a href="index.html" class="pulsante-link-briscola pulsante-home-briscola">TUTTI I GIOCHI</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="briscola5-core.js?v=1.0"></script>
+    <script src="briscola5-ai.js?v=1.0"></script>
+    <script src="briscola5-ui.js?v=1.0"></script>
+</body>
+
+</html>

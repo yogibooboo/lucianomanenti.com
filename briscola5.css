@@ -1,0 +1,727 @@
+/* ============================================================================
+   BRISCOLA A 5 (CHIAMATA) - Stili CSS
+   Coerente con briscola.css (feltro verde 1024x750px + sprite carte condivisi)
+   ============================================================================ */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a5f2a;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* === SIDEBARS (per promozioni / AdSense e layout di site.js) === */
+.sidebar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    overflow-y: auto;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+#sidebar-left { left: 0; }
+#sidebar-right { right: 0; }
+
+#campogioco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1024px;
+    height: 750px;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    background-image: url(images/scala40/tappetoverde.png);
+    transform-origin: center center;
+    border-radius: 10px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+#schermo {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    z-index: 30000;
+    display: none;
+}
+
+/* === BARRA SUPERIORE === */
+#titolo-gioco {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffd700;
+    font-size: 25px;
+    font-family: 'Slackey', 'Outfit', sans-serif;
+    font-weight: bold;
+    z-index: 1000;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+}
+
+#messaggio-stato {
+    position: absolute;
+    top: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(0, 40, 10, 0.7);
+    padding: 5px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    z-index: 500;
+    max-width: 580px;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+}
+#messaggio-stato.msg-giallo {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+}
+#messaggio-stato.msg-rosso {
+    background: #cc0c39;
+    color: #fff;
+    border-color: #990022;
+}
+
+.link-utility-bottom {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 10001;
+    align-items: center;
+}
+
+.pulsanti-top-destra {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 10001;
+}
+
+.pulsante-top {
+    height: 30px;
+    line-height: 28px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #6b9b7a;
+    color: white;
+    border-radius: 5px;
+    padding: 0 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.pulsante-top:hover {
+    background: rgba(0, 60, 20, 0.8);
+    border-color: #ffd700;
+}
+.pulsante-top.attivo {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+.pulsante-top.pulsante-oro {
+    background: linear-gradient(180deg, #ffd700 0%, #d4af37 100%);
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+.pulsante-home-briscola {
+    background: linear-gradient(180deg, #4a7c59 0%, #2d5a3d 100%);
+}
+
+.btn-audio-game {
+    width: 30px;
+    height: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+    cursor: pointer;
+}
+.btn-audio-game.muted {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z'/%3E%3C/svg%3E");
+}
+
+/* === PANNELLI LATERALI (CONTRATTO + CLASSIFICA) === */
+.pannello-laterale {
+    position: absolute;
+    top: 84px;
+    width: 178px;
+    background: rgba(0, 35, 10, 0.62);
+    border: 1.5px solid rgba(130, 190, 140, 0.4);
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    color: #fff;
+    font-size: 12px;
+    z-index: 60;
+}
+#pannello-contratto { left: 14px; }
+#pannello-classifica { right: 14px; }
+
+.pannello-titolo {
+    font-size: 11px;
+    font-weight: bold;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+    padding-bottom: 4px;
+}
+
+#btn-reset-classifica {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 5px;
+    line-height: 18px;
+}
+#btn-reset-classifica:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+.info-riga {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    line-height: 1.55;
+    font-size: 12px;
+}
+.info-riga span { color: #b7d9b7; }
+.info-riga strong { color: #fff; text-align: right; }
+.separatore {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 5px 0;
+}
+
+.classifica-riga {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 4px;
+    border-radius: 4px;
+    line-height: 1.5;
+}
+.classifica-riga.tu { background: rgba(255, 215, 0, 0.15); font-weight: bold; }
+.classifica-punti { font-weight: bold; }
+.classifica-punti.pos { color: #7dff9b; }
+.classifica-punti.neg { color: #ff8080; }
+
+/* === POSTI AVVERSARI (PENTAGONO) === */
+.posto-avversario {
+    position: absolute;
+    width: 196px;
+    background: rgba(0, 35, 10, 0.52);
+    border: 2px solid rgba(110, 170, 120, 0.35);
+    border-radius: 10px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    z-index: 40;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.posto-avversario.turno-attivo {
+    border-color: #ffd700;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
+}
+.posto-avversario.passato {
+    opacity: 0.72;
+}
+
+#posto-3 { top: 84px; left: 222px; }
+#posto-2 { top: 84px; right: 222px; }
+#posto-4 { top: 318px; left: 14px; width: 178px; }
+#posto-1 { top: 318px; right: 14px; width: 178px; }
+
+.avatar-riga {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.avatar-img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+}
+.avatar-testo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.nome-avatar {
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.badge-ruolo {
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffd700;
+    min-height: 13px;
+}
+.badge-ruolo.socio { color: #7dff9b; }
+
+.fumetto-asta {
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    background: #ffd700;
+    color: #1a1a2e;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    display: none;
+}
+.fumetto-asta.passo {
+    background: #555;
+    color: #eee;
+}
+
+.mano-avversario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    min-height: 44px;
+    padding-left: 14px;
+}
+
+.debug-sospetto {
+    font-size: 10px;
+    color: #aef;
+    text-align: center;
+    margin-top: 3px;
+    display: none;
+}
+
+/* === CARTE (SPRITE CONDIVISI CON BRISCOLA/SCOPA) === */
+.carta {
+    position: relative;
+    width: 89px;
+    height: 120px;
+    background-image: url(images/scala40/conjollyplus.png?v=2);
+    background-size: 1541px 480px;
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+}
+.carta.coperta {
+    background-position: -1420px 0;
+}
+#campogioco.napoletane .carta {
+    background-image: url(images/scala40/carte_napoletane.png?v=4);
+    background-size: 1509px 480px;
+}
+#campogioco.bresciane .carta {
+    background-image: url(images/scala40/carte_bresciane.png?v=3);
+    background-size: 1811px 576px;
+    width: 72px;
+    height: 144px;
+}
+#campogioco.bresciane .carta.coperta {
+    background-position: -1721.25px 0;
+}
+
+/* Mini carte per mani avversari (scalate tramite zoom/transform) */
+.mini-carta-wrap {
+    width: 30px;
+    height: 44px;
+    margin-left: -14px;
+    overflow: visible;
+    position: relative;
+}
+.mini-carta-wrap .carta {
+    transform: scale(0.35);
+    transform-origin: top left;
+    pointer-events: none;
+}
+#campogioco.bresciane .mini-carta-wrap .carta {
+    transform: scale(0.30);
+}
+
+/* Bordo carta vincente e apertura */
+.carta.cartavincente::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 8px;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(90deg, #00ffff 0 8px, #000 8px 16px),
+        repeating-linear-gradient(90deg, #00ffff 0 8px, #000 8px 16px),
+        repeating-linear-gradient(0deg, #00ffff 0 8px, #000 8px 16px),
+        repeating-linear-gradient(0deg, #00ffff 0 8px, #000 8px 16px);
+    background-size: 100% 3px, 100% 3px, 3px 100%, 3px 100%;
+    background-position: 0 0, 16px 100%, 0 16px, 100% 0;
+    background-repeat: no-repeat;
+    animation: marciapresa 0.6s linear infinite;
+}
+@keyframes marciapresa {
+    to { background-position: 16px 0, 0 100%, 0 0, 100% 16px; }
+}
+.carta.carta-apertura {
+    box-shadow: 0 0 0 2px #ff3b3b, 2px 2px 5px rgba(0, 0, 0, 0.35);
+}
+.carta.carta-chiamata-glow {
+    box-shadow: 0 0 0 3px #ffd700, 0 0 14px rgba(255, 215, 0, 0.85);
+}
+
+/* === TAVOLO PRESA (5 SLOT A PENTAGONO) === */
+#tavolo-presa {
+    position: absolute;
+    top: 196px;
+    left: 212px;
+    width: 600px;
+    height: 324px;
+    pointer-events: none;
+    z-index: 30;
+}
+.slot-carta {
+    position: absolute;
+    width: 89px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#slot-3 { top: 8px; left: 145px; }
+#slot-2 { top: 8px; right: 145px; }
+#slot-4 { top: 112px; left: 45px; }
+#slot-1 { top: 112px; right: 45px; }
+#slot-0 { bottom: 6px; left: 50%; transform: translateX(-50%); }
+
+/* === MANO DEL GIOCATORE (POSTO 0) === */
+#posto-0-header {
+    position: absolute;
+    bottom: 184px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 50;
+}
+.nome-tu {
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    background: rgba(0, 35, 10, 0.65);
+    padding: 2px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.fumetto-asta-inline {
+    background: #ffd700;
+    color: #1a1a2e;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 9px;
+    border-radius: 10px;
+    display: none;
+}
+.fumetto-asta-inline.passo { background: #555; color: #eee; }
+
+#mano-basso {
+    position: absolute;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-width: 320px;
+    min-height: 134px;
+    padding: 8px 14px;
+    border: 2px solid rgba(100, 160, 110, 0.4);
+    border-radius: 12px;
+    background: rgba(0, 40, 10, 0.5);
+    box-sizing: border-box;
+    z-index: 55;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+#mano-basso.turno-attivo {
+    border-color: #ffd700;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.65);
+}
+#mano-basso .carta {
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+#mano-basso.turno-attivo .carta:hover {
+    transform: translateY(-14px);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+/* === PANNELLI CENTRALI (ASTA & CHIAMATA) === */
+.pannello-centrale {
+    position: absolute;
+    top: 230px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 470px;
+    background: rgba(12, 34, 18, 0.94);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-sizing: border-box;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 200;
+}
+.asta-titolo {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffd700;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+}
+.asta-stato {
+    font-size: 14px;
+    color: #e8f5e9;
+    margin-bottom: 12px;
+}
+.asta-bottoni-rapidi {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.btn-asta {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.1s, filter 0.15s;
+}
+.btn-asta:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-asta:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-passo { background: #c0392b; color: #fff; border-color: #922b21; }
+.btn-offri { background: #27ae60; color: #fff; border-color: #1e8449; }
+.btn-conferma { background: linear-gradient(180deg, #ffd700 0%, #d4af37 100%); color: #1a1a2e; border-color: #b8860b; }
+
+.asta-stepper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+.btn-step {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid #88b896;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-step:hover { background: rgba(255, 255, 255, 0.25); }
+#asta-valore-custom {
+    min-width: 44px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffd700;
+}
+.asta-attesa {
+    font-size: 13px;
+    color: #aed6ae;
+    font-style: italic;
+    padding: 8px 0;
+}
+
+.chiamata-sezione-label {
+    font-size: 12px;
+    color: #aed6ae;
+    margin: 6px 0;
+    font-weight: bold;
+}
+.chiamata-semi {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.chiamata-carte {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+}
+.btn-chip {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1.5px solid #6b9b7a;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+.btn-chip:hover { background: rgba(255, 255, 255, 0.22); }
+.btn-chip.attiva {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+
+/* === MODALI === */
+.form-briscola {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    background: linear-gradient(160deg, #173d22 0%, #0e2815 100%);
+    border: 3px solid #ffd700;
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-sizing: border-box;
+    color: #fff;
+    z-index: 30010;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+}
+.form-briscola-title {
+    font-size: 24px;
+    font-weight: bold;
+    font-family: 'Slackey', 'Outfit', sans-serif;
+    color: #ffd700;
+    margin-bottom: 16px;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+}
+.btn-opzione-sel {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 2px solid #6b9b7a;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+.btn-opzione-sel.attiva {
+    background: #ffd700;
+    color: #1a1a2e;
+    border-color: #b8860b;
+}
+.btn-continua {
+    background: linear-gradient(180deg, #ffd700 0%, #d4af37 100%);
+    color: #1a1a2e;
+    border: 2px solid #b8860b;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.btn-continua:disabled { opacity: 0.45; cursor: not-allowed; }
+.regole-brevi {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cfe8cf;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.fine-sottotitolo {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.fine-dettaglio {
+    width: 100%;
+    font-size: 13px;
+    line-height: 1.6;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+}
+
+/* === FOOTER GIOCHI === */
+.link-giochi-briscola {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 100;
+}
+.pulsante-link-briscola {
+    padding: 3px 9px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(107, 155, 122, 0.6);
+    color: #e0f2e0;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.pulsante-link-briscola:hover {
+    background: rgba(255, 215, 0, 0.25);
+    border-color: #ffd700;
+    color: #fff;
+}
