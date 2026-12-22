@@ -4,7 +4,7 @@
      1. Profili AI (predisposti per personaggi con stili diversi in Fase 2)
      2. Valutatore d'Asta e Scelta Carta Chiamata
      3. Belief Tracker (deduzione del socio dalle giocate)
-     4. Motore di Gioco per ruolo (Chiamante / Socio / Contro)
+     4. Motore di Gioco (simulazione su mani possibili + vincolo di collaborazione)
    Compatibile sia con browser (window.Briscola5AI) sia con Node.js.
    ============================================================================ */
 (function (root, factory) {
@@ -17,6 +17,8 @@
     'use strict';
 
     // === 1. PROFILI AI (Fase 1: equilibrato; Fase 2: personaggi differenziati) ===
+    // coperturaSocio e propensioneTaglio oggi non sono letti: li usava il motore a punteggi
+    // sostituito dalla simulazione. Restano per i personaggi della Fase 2.
     const PROFILO_EQUILIBRATO = {
         id: 'equilibrato',
         nome: 'Equilibrato',
@@ -327,6 +329,17 @@
     }
 
     // === 4. MOTORE DI GIOCO ===
+    //
+    // Per ogni decisione si immaginano MONDI distribuzioni delle carte ignote, compatibili con
+    // cio' che il giocatore sa; in ognuna si prova ogni carta e si gioca la mano fino in fondo
+    // con una politica rapida. Vince la carta col rendimento totale piu' alto.
+    // Il giocatore non sbircia: delle mani altrui si usa solo il NUMERO di carte, e di
+    // stato.socio solo quando e' scoperto o quando il socio e' lui.
+
+    const MONDI = 100;
+    const PREMIO_CONTRATTO = 40;   // quanto pesa vincere la mano...
+    const PESO_PUNTO = 0.5;        // ...rispetto a ogni punto raccolto
+    const TAVOLO_RICCO = 10;       // sotto questi punti non si taglia la presa di un compagno
 
     // Carte non ancora viste e non in mano a g
     function carteFuori(stato, g) {
@@ -343,222 +356,195 @@
         return fuori;
     }
 
-    // La carta e la piu forte rimasta (nessuna carta fuori puo batterla)?
-    function isVincenteSicura(stato, g, carta, fuori) {
-        const semeBr = stato.semeBriscola;
-        const briscoleFuori = fuori.some(function (f) { return f.suit === semeBr; });
-        if (carta.suit !== semeBr) {
-            if (briscoleFuori) return false;
-            return !fuori.some(function (f) { return f.suit === carta.suit && Core.FORZA[f.number] > Core.FORZA[carta.number]; });
+    function mescola(a, rng) {
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
         }
-        return !fuori.some(function (f) { return f.suit === semeBr && Core.FORZA[f.number] > Core.FORZA[carta.number]; });
+        return a;
     }
 
-    // Costo intrinseco di cedere una carta (basso = facile da buttare, alto = preziosa)
-    function valoreCarta(carta, semeBr, nBriscoleInMano) {
-        const pts = Core.puntiDi(carta);
-        if (carta.suit !== semeBr) {
-            return pts + Core.FORZA[carta.number] * 0.05;
-        }
-        // Briscola: vale i suoi punti + valore di controllo
-        const bonusBr = (nBriscoleInMano <= 1) ? 7.5 : 5.5;
-        return pts + bonusBr + Core.FORZA[carta.number] * 0.65;
+    // Il socio per quel che ne sa g: -1 se non lo conosce
+    function socioNoto(stato, g) {
+        if (stato.socioScoperto) return stato.socio;
+        const idChiamata = stato.cartaChiamata.id;
+        return stato.mani[g].some(function (c) { return c.id === idChiamata; }) ? g : -1;
     }
 
-    // Probabilita [0..1] che `target` sia alleato di `g`
-    function probAlleato(stato, beliefs, g, target) {
-        if (target === g) return 1.0;
-        const ioChiam = (g === stato.chiamante);
-        const ioSocio = (g === stato.socio);
-
-        if (ioSocio) {
-            return (target === stato.chiamante) ? 1.0 : 0.0;
-        }
-        if (stato.socioScoperto) {
-            if (ioChiam) return (target === stato.socio) ? 1.0 : 0.0;
-            return (target !== stato.chiamante && target !== stato.socio) ? 1.0 : 0.0;
-        }
-
-        const stima = stimaSocio(stato, beliefs, g);
-        if (ioChiam) {
-            // Chiamante: cerca il socio
-            if (stima.socio === target) return 0.25 + 0.75 * stima.confidenza;
-            if (stima.socio !== -1) return Math.max(0.05, (1 - (0.25 + 0.75 * stima.confidenza)) / 3);
-            return 0.25;
-        } else {
-            // Contro: chiamante e certamente nemico; gli altri 3 sono 2 alleati e 1 socio
-            if (target === stato.chiamante) return 0.0;
-            if (stima.socio === target) return Math.max(0.05, 0.66 * (1 - stima.confidenza));
-            if (stima.socio !== -1) return Math.min(0.95, 0.66 + 0.30 * stima.confidenza);
-            return 0.66;
-        }
+    // g sa per certo che h gioca con lui?
+    function compagnoCerto(stato, g, h) {
+        const socio = socioNoto(stato, g);
+        if (socio === -1) return false;
+        const inSquadra = function (x) { return x === stato.chiamante || x === socio; };
+        return inSquadra(g) === inSquadra(h);
     }
 
-    function scegliCartaAI(stato, g, beliefs, profilo) {
-        const prof = getProfilo(profilo);
-        const mano = stato.mani[g];
-        if (mano.length === 1) return mano[0];
+    // Una distribuzione possibile delle carte ignote: { mani, socio }
+    function immaginaMondo(stato, g, beliefs, fuori, rng) {
+        const chiamante = stato.chiamante;
+        const mani = [[], [], [], [], []];
+        mani[g] = stato.mani[g].slice();
+        let ignote = mescola(fuori.slice(), rng);
+        let socio = socioNoto(stato, g);
 
-        const semeBr = stato.semeBriscola;
-        const tavolo = stato.tavolo;
-        const pos = tavolo.length; // 0..4
-        const fuori = carteFuori(stato, g);
-        const nBr = mano.filter(function (c) { return c.suit === semeBr; }).length;
-        const isChiamante = (g === stato.chiamante);
-        const isSocio = (g === stato.socio);
-        const isSocioCoperto = isSocio && !stato.socioScoperto;
-        const cartaChiamataId = stato.cartaChiamata ? stato.cartaChiamata.id : null;
+        if (socio === -1) {
+            // La carta chiamata va a uno dei possibili soci, pesati coi sospetti
+            const candidati = [], pesi = [];
+            let totale = 0;
+            for (let h = 0; h < Core.NUM_GIOCATORI; h++) {
+                if (h === g || h === chiamante || !stato.mani[h].length) continue;
+                const sospetto = beliefs ? beliefs[g][h] : 0;
+                const p = Math.exp(Math.max(-3, Math.min(3, sospetto * 0.6)));
+                candidati.push(h);
+                pesi.push(p);
+                totale += p;
+            }
+            let r = rng() * totale, k = 0;
+            while (k < candidati.length - 1 && (r -= pesi[k]) > 0) k++;
+            socio = candidati[k];
+            const idChiamata = stato.cartaChiamata.id;
+            mani[socio].push(ignote.find(function (c) { return c.id === idChiamata; }));
+            ignote = ignote.filter(function (c) { return c.id !== idChiamata; });
+        }
 
-        // Valuta ogni carta giocabile assegnando uno score (piu alto = migliore)
-        let bestCard = mano[0];
-        let bestScore = -1e9;
+        if (g !== chiamante) {
+            // Chi ha chiamato quel seme ha piu' briscole della media
+            const conPeso = ignote.map(function (c) {
+                return { c: c, k: rng() - (c.suit === stato.semeBriscola ? 0.35 : 0) };
+            }).sort(function (a, b) { return a.k - b.k; });
+            const n = stato.mani[chiamante].length;
+            mani[chiamante] = conPeso.slice(0, n).map(function (x) { return x.c; });
+            ignote = mescola(conPeso.slice(n).map(function (x) { return x.c; }), rng);
+        }
 
+        for (let h = 0; h < Core.NUM_GIOCATORI; h++) {
+            while (mani[h].length < stato.mani[h].length) mani[h].push(ignote.pop());
+        }
+        return { mani: mani, socio: socio };
+    }
+
+    // Politica rapida per le simulazioni, a squadre note
+    function cartaRapida(mano, tavolo, g, semeBr, chiamante, socio) {
+        const miaSquadra = (g === chiamante || g === socio);
+        const amico = function (h) { return (h === chiamante || h === socio) === miaSquadra; };
+        const pos = tavolo.length;
+        let vinc = null, punti = 0, nemiciDopo = 0;
+        if (pos) {
+            vinc = tavolo[Core.idxVincente(tavolo, semeBr)];
+            punti = Core.puntiTavolo(tavolo);
+        }
+        for (let k = 1; k < Core.NUM_GIOCATORI - pos; k++) {
+            if (!amico((g + k) % Core.NUM_GIOCATORI)) nemiciDopo++;
+        }
+        const tenuta = function (c) { return 1 - nemiciDopo * (c.suit === semeBr ? 0.12 : 0.3); };
+
+        let migliore = null, migliorScore = -Infinity;
         for (let i = 0; i < mano.length; i++) {
             const c = mano[i];
-            const valC = valoreCarta(c, semeBr, nBr);
-            const ptsC = Core.puntiDi(c);
             const isBr = c.suit === semeBr;
-            const isChiamata = (c.id === cartaChiamataId);
-            let score = 0;
-
-            if (pos === 0) {
-                // === APERTURA PRESA ===
-                if (isChiamante) {
-                    // Chiamante: con molte briscole conviene battere briscola per drenare i Contro,
-                    // oppure aprire di liscio/basso per far muovere il socio.
-                    if (isBr) {
-                        if (nBr >= 4 && Core.FORZA[c.number] >= 7) {
-                            score = 8 - ptsC * 0.2; // Re/Asso/3 per pulire briscole
-                        } else if (nBr >= 3 && ptsC === 0) {
-                            score = 6; // briscolina di sondaggio
-                        } else {
-                            score = -valC * 0.6;
-                        }
-                    } else {
-                        if (ptsC === 0) {
-                            score = 5 - Core.FORZA[c.number] * 0.2; // liscio sicuro
-                        } else if (isVincenteSicura(stato, g, c, fuori)) {
-                            score = 12 + ptsC * 0.4; // carico vincente sicuro!
-                        } else {
-                            score = -ptsC * 1.1; // non regalare carichi aprendo
-                        }
-                    }
-                } else if (isSocio) {
-                    // Socio: apri di liscio per non sprecare briscole e lasciare spazio al chiamante,
-                    // oppure se hai la carta chiamata ed e alta/sicura verso meta-fine mano puoi giocarla
-                    if (isChiamata && isSocioCoperto) {
-                        score = (stato.numeroPresa >= 3 && prof.coperturaSocio < 0.6) ? 3 : -8;
-                    } else if (!isBr && ptsC === 0) {
-                        score = 6 - Core.FORZA[c.number] * 0.15;
-                    } else if (isVincenteSicura(stato, g, c, fuori)) {
-                        score = 10 + ptsC * 0.3;
-                    } else if (isBr && ptsC === 0) {
-                        score = 1;
-                    } else {
-                        score = -valC * 0.9;
-                    }
-                } else {
-                    // Contro: apri di liscio (preferibilmente seme dove non hai carichi) per costringere
-                    // il chiamante a scoprirsi, oppure carica se vincente sicura
-                    if (!isBr && ptsC === 0) {
-                        score = 6 - Core.FORZA[c.number] * 0.15;
-                    } else if (isVincenteSicura(stato, g, c, fuori)) {
-                        score = 10 + ptsC * 0.3;
-                    } else if (isBr) {
-                        score = -valC * 1.0 - 2; // i Contro raramente aprono di briscola
-                    } else {
-                        score = -ptsC * 1.2;
-                    }
-                }
+            const pts = Core.puntiDi(c);
+            const costo = pts + (isBr ? 5 + Core.FORZA[c.number] * 0.6 : Core.FORZA[c.number] * 0.05);
+            let score;
+            if (!pos) {
+                score = -costo - (pts >= 10 && !isBr ? 4 : 0);
+            } else if (Core.batte(c, vinc.carta, semeBr)) {
+                if (amico(vinc.g) && !nemiciDopo) score = pts - costo;
+                else score = (punti + pts) * (amico(vinc.g) ? 0.3 : 1.6) * tenuta(c) - costo;
+            } else if (amico(vinc.g)) {
+                score = pts * (2 * tenuta(vinc.carta) - 0.6) * (isBr ? 0.5 : 1) - (isBr ? costo * 0.8 : 0);
             } else {
-                // === RISPOSTA (pos 1..4) ===
-                const idxV = Core.idxVincente(tavolo, semeBr);
-                const vincCorrente = tavolo[idxV].g;
-                const cartaVinc = tavolo[idxV].carta;
-                const ptsSulTavolo = Core.puntiTavolo(tavolo);
-                const pAll = probAlleato(stato, beliefs, g, vincCorrente);
-                const ioVince = Core.batte(c, cartaVinc, semeBr);
-                const isUltimo = (pos === Core.NUM_GIOCATORI - 1);
-                const restanteDopo = Core.NUM_GIOCATORI - 1 - pos;
-
-                // Probabilita che la presa resti a chi la sta vincendo (se non la batto io)
-                const vincSicura = isUltimo || isVincenteSicura(stato, g, cartaVinc, fuori);
-                const pTieneVinc = vincSicura ? 1.0 : (cartaVinc.suit === semeBr ? Math.max(0.45, 1 - restanteDopo * 0.16) : Math.max(0.2, 0.7 - restanteDopo * 0.2));
-
-                if (ioVince) {
-                    const totPresa = ptsSulTavolo + ptsC;
-                    const miaSicura = isUltimo || isVincenteSicura(stato, g, c, fuori);
-                    const pTengoIo = miaSicura ? 1.0 : (isBr ? Math.max(0.45, 1 - restanteDopo * 0.15) : Math.max(0.25, 0.75 - restanteDopo * 0.2));
-
-                    // Non battere inutilmente un alleato sicuro!
-                    if (pAll >= 0.75 && pTieneVinc >= 0.75) {
-                        score = -15 - valC;
-                    } else {
-                        // Guadagno atteso nel prendere questa presa invece di lasciarla a vincCorrente
-                        const valorePresa = totPresa * (1 - pAll * 0.85);
-                        const bonusTaglio = (!isChiamante && !isSocio && isBr) ? (prof.propensioneTaglio - 0.5) * 6 : 0;
-
-                        if (isUltimo) {
-                            // Ultimo di mano: calcolo pulito!
-                            if (totPresa === 0 && pAll < 0.5) {
-                                // Presa da 0 punti: non sprecare briscole
-                                score = isBr ? (-valC - 4) : (2 - valC * 0.5);
-                            } else {
-                                score = valorePresa * 1.45 - valC * 0.85 + bonusTaglio;
-                            }
-                        } else {
-                            score = valorePresa * pTengoIo * 1.25 - valC * 0.95 + bonusTaglio;
-                        }
-
-                        // Il socio coperto evita di usare la carta chiamata per prese piccole se coperturaSocio e alta
-                        if (isChiamata && isSocioCoperto && totPresa < 8 + prof.coperturaSocio * 10) {
-                            score -= 6;
-                        }
-                    }
-                } else {
-                    // Non batto la carta vincente: o carico un alleato, o scarto un liscio
-                    const pAlleatoPrende = pAll * pTieneVinc;
-
-                    if (pAlleatoPrende >= 0.68) {
-                        // Alleato probabile/sicuro: CARICA!
-                        if (isSocioCoperto && vincCorrente === stato.chiamante) {
-                            // Il socio coperto decide se scoprirsi caricando in base a coperturaSocio e ai punti
-                            const sogliaCarico = 2 + prof.coperturaSocio * 8;
-                            if (ptsC >= 10 && (isUltimo || cartaVinc.suit === semeBr || ptsSulTavolo >= sogliaCarico)) {
-                                score = ptsC * 1.55 - (isBr ? 6 : 0);
-                            } else if (ptsC >= 2 && ptsSulTavolo + ptsC >= sogliaCarico) {
-                                score = ptsC * 1.15 - (isBr ? 5 : 0);
-                            } else {
-                                score = 4 - valC; // resta coperto con un liscio
-                            }
-                        } else {
-                            // Carico normale su alleato (non buttare briscole alte inutilmente!)
-                            if (!isBr) {
-                                score = ptsC * (1.2 + 0.4 * pAlleatoPrende) - Core.FORZA[c.number] * 0.05;
-                            } else {
-                                score = ptsC * 0.7 - valC * 0.8;
-                            }
-                        }
-                    } else {
-                        // Nemico o incerto: SCARTA il meno prezioso possibile
-                        const penalitaRegalo = (1 - pAlleatoPrende) * ptsC * 1.6;
-                        score = -valC * 1.0 - penalitaRegalo;
-                    }
-                }
+                score = -costo - pts * 0.8;
             }
-
-            // Piccola preferenza per conservare la carta chiamata finche non serve davvero (evita scarti a vuoto)
-            if (isChiamata && !Core.batte(c, tavolo.length ? tavolo[Core.idxVincente(tavolo, semeBr)].carta : c, semeBr)) {
-                if (pos > 0 && ptsC === 0) score -= 2.5;
-            }
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestCard = c;
+            if (score > migliorScore) {
+                migliorScore = score;
+                migliore = c;
             }
         }
+        return migliore;
+    }
 
-        return bestCard;
+    // Gioca `carta` nel mondo immaginato e prosegue fino in fondo: rendimento per la squadra di g
+    function simulaFinoInFondo(stato, mondo, g, carta) {
+        const semeBr = stato.semeBriscola, chiamante = stato.chiamante, socio = mondo.socio;
+        const mani = mondo.mani.map(function (m) { return m.slice(); });
+        const inSquadra = function (h) { return h === chiamante || h === socio; };
+        let tavolo = stato.tavolo.slice();
+        let turno = g, prossima = carta, punti = 0;
+        for (let h = 0; h < Core.NUM_GIOCATORI; h++) {
+            if (inSquadra(h)) punti += stato.puntiPresi[h];
+        }
+        for (;;) {
+            const c = prossima || cartaRapida(mani[turno], tavolo, turno, semeBr, chiamante, socio);
+            prossima = null;
+            mani[turno].splice(mani[turno].findIndex(function (x) { return x.id === c.id; }), 1);
+            tavolo.push({ g: turno, carta: c });
+            turno = (turno + 1) % Core.NUM_GIOCATORI;
+            if (tavolo.length === Core.NUM_GIOCATORI) {
+                turno = tavolo[Core.idxVincente(tavolo, semeBr)].g;
+                if (inSquadra(turno)) punti += Core.puntiTavolo(tavolo);
+                tavolo = [];
+                if (!mani[turno].length) break;
+            }
+        }
+        const resa = (punti >= stato.offerta ? PREMIO_CONTRATTO : 0) + punti * PESO_PUNTO;
+        return inSquadra(g) ? resa : -resa;
+    }
+
+    // Collaborazione: se la presa e' di un compagno CERTO non ci si ammazzano le briscole.
+    // Restituisce le carte tra cui scegliere (mai un elenco vuoto).
+    function carteCollaborative(stato, g) {
+        const mano = stato.mani[g], tavolo = stato.tavolo, semeBr = stato.semeBriscola;
+        if (!tavolo.length) return mano;
+        const vinc = tavolo[Core.idxVincente(tavolo, semeBr)];
+        if (!compagnoCerto(stato, g, vinc.g)) {
+            // Un Contro che non conosce il socio: chi vince di briscola, se non e' il chiamante,
+            // due volte su tre e' un compagno. Su un tavolo povero non lo si supera di briscola.
+            if (socioNoto(stato, g) === -1 && g !== stato.chiamante && vinc.g !== stato.chiamante &&
+                vinc.carta.suit === semeBr && Core.puntiTavolo(tavolo) < TAVOLO_RICCO) {
+                const altre = mano.filter(function (c) { return c.suit !== semeBr; });
+                if (altre.length) return altre;
+            }
+            return mano;
+        }
+
+        const nonBriscole = mano.filter(function (c) { return c.suit !== semeBr; });
+        if (vinc.carta.suit === semeBr) {
+            // Vince gia' di briscola: ne' superarlo ne' buttarci sotto un'altra briscola
+            if (nonBriscole.length) return nonBriscole;
+            const sotto = mano.filter(function (c) { return !Core.batte(c, vinc.carta, semeBr); });
+            return sotto.length ? sotto : mano;
+        }
+        // Vince con una carta comune: lo si taglia solo per difendere un tavolo ricco
+        // da avversari che devono ancora giocare
+        let nemiciDopo = false;
+        for (let k = 1; k < Core.NUM_GIOCATORI - tavolo.length; k++) {
+            if (!compagnoCerto(stato, g, (g + k) % Core.NUM_GIOCATORI)) nemiciDopo = true;
+        }
+        if (nemiciDopo && Core.puntiTavolo(tavolo) >= TAVOLO_RICCO) return mano;
+        return nonBriscole.length ? nonBriscole : mano;
+    }
+
+    // `rng` serve solo alle prove ripetibili al banco; nel gioco si usa Math.random
+    function scegliCartaAI(stato, g, beliefs, profilo, rng) {
+        const candidate = carteCollaborative(stato, g);
+        if (candidate.length === 1) return candidate[0];
+
+        const rand = rng || Math.random;
+        const fuori = carteFuori(stato, g);
+        const totali = candidate.map(function () { return 0; });
+        for (let i = 0; i < MONDI; i++) {
+            const mondo = immaginaMondo(stato, g, beliefs, fuori, rand);
+            for (let k = 0; k < candidate.length; k++) {
+                totali[k] += simulaFinoInFondo(stato, mondo, g, candidate[k]);
+            }
+        }
+        let best = 0;
+        for (let k = 1; k < totali.length; k++) {
+            if (totali[k] > totali[best]) best = k;
+        }
+        return candidate[best];
     }
 
     return {
