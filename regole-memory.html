@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Funzioni comuni del sito: GA, icone, navigazione, riquadro di consenso -->
+	<script src="site.js" defer></script>
+
+	<title>Regole del Memory - Come giocare - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-memory.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-memory.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-memory-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-memory.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Regole e istruzioni per giocare a Memory online gratis in solitario: scopri le tessere illustrate e trova tutte le coppie nei livelli 4x3, 6x4 e 6x6.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="memory.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Indietro</a>
+		<div class="lang-switch">
+			<a href="regole-memory.html" id="btn-it" class="active">Italiano</a>
+			<a href="regole-memory-en.html" id="btn-en">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Regole del Memory</h1>
+
+		<p>Il <strong>Memory</strong> &egrave; il classico gioco di memoria in solitario: sul tavolo sono disposte
+			alcune coppie di tessere illustrate, tutte coperte. L'obiettivo &egrave; trovare tutte le coppie nel minor
+			numero di mosse e nel minor tempo possibile.</p>
+
+		<h2>Come si gioca</h2>
+		<ul>
+			<li><strong>Scopri due tessere</strong> &mdash; clicca su una tessera coperta per girarla, poi clicca su una
+				seconda tessera. Ogni coppia di tessere scoperte conta come una <strong>mossa</strong>.</li>
+			<li><strong>Coppia uguale</strong> &mdash; se le due illustrazioni coincidono, la coppia resta scoperta e
+				illuminata in oro.</li>
+			<li><strong>Tessere diverse</strong> &mdash; se non coincidono, restano visibili per un istante cos&igrave;
+				puoi memorizzarne la posizione e poi si richiudono automaticamente. Se sei veloce, puoi cliccare subito
+				una nuova tessera senza aspettare che si richiudano.</li>
+			<li><strong>Cronometro</strong> &mdash; il tempo parte al primo clic della partita.</li>
+		</ul>
+
+		<h2>Set di tessere</h2>
+		<p>Prima di iniziare puoi scegliere tra <strong>8 categorie di tessere illustrate</strong>:
+			<strong>Misto</strong>, <strong>Animali</strong>, <strong>Frutta e Natura</strong>,
+			<strong>Bandiere</strong>, <strong>Cibo e Dolci</strong>, <strong>Trasporti</strong>,
+			<strong>Musica</strong> e <strong>Simboli</strong>. Ogni set dispone di 18 illustrazioni diverse.</p>
+
+		<h2>Livelli di difficolt&agrave;</h2>
+		<ul>
+			<li><strong>Facile (4&times;3)</strong> &mdash; 12 tessere (6 coppie), estratte ogni volta a caso tra 18
+				illustrazioni.</li>
+			<li><strong>Normale (6&times;4)</strong> &mdash; 24 tessere (12 coppie).</li>
+			<li><strong>Difficile (6&times;6)</strong> &mdash; 36 tessere (tutte le 18 coppie).</li>
+		</ul>
+
+		<h2>Record personali</h2>
+		<p>Per ciascuno dei tre livelli il gioco salva automaticamente sul tuo dispositivo il miglior risultato
+			<strong>giornaliero</strong> (Oggi), <strong>settimanale</strong> (da luned&igrave;) e
+			<strong>assoluto</strong>, ordinati per minor numero di mosse e, a parit&agrave; di mosse, per miglior
+			tempo. Ogni record pu&ograve; essere azzerato singolarmente con il pulsante <strong>&#10226;</strong> (un
+			primo clic chiede conferma, il secondo azzera).</p>
+
+		<p style="text-align: center;"><a href="memory.html" onclick="goBack(); return false;"
+				class="play-btn">Chiudi</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'memory.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Common site features: GA, icons, navigation, consent banner -->
+	<script src="site.js" defer></script>
+
+	<title>Memory Rules - How to play - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-memory-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-memory.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-memory-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-memory.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Rules and instructions for playing Memory online for free: flip illustrated tiles and match all pairs across 4x3, 6x4, and 6x6 difficulty levels.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="memory-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-memory.html" id="btn-it">Italiano</a>
+			<a href="regole-memory-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Memory Rules</h1>
+
+		<p><strong>Memory</strong> is the classic solo matching game: pairs of illustrated tiles are laid face down on
+			the board. Your goal is to uncover and match every pair in as few moves and as little time as possible.</p>
+
+		<h2>How to play</h2>
+		<ul>
+			<li><strong>Flip two tiles</strong> &mdash; click a face-down tile to reveal it, then click a second tile.
+				Each pair of flipped tiles counts as one <strong>move</strong>.</li>
+			<li><strong>Matching pair</strong> &mdash; if both illustrations match, the pair stays face up with a golden
+				highlight.</li>
+			<li><strong>Mismatch</strong> &mdash; if they do not match, they stay visible briefly so you can remember
+				their positions and then flip back down. If you are quick, you can click a new tile right away without
+				waiting.</li>
+			<li><strong>Timer</strong> &mdash; the clock starts on your first flip.</li>
+		</ul>
+
+		<h2>Tile sets</h2>
+		<p>Before starting, you can choose from <strong>8 illustrated tile sets</strong>:
+			<strong>Mixed</strong>, <strong>Animals</strong>, <strong>Fruit &amp; Nature</strong>,
+			<strong>Flags</strong>, <strong>Food &amp; Sweets</strong>, <strong>Transport</strong>,
+			<strong>Music</strong>, and <strong>Symbols</strong>. Every set includes 18 distinct illustrations.</p>
+
+		<h2>Difficulty levels</h2>
+		<ul>
+			<li><strong>Easy (4&times;3)</strong> &mdash; 12 tiles (6 pairs), randomly drawn from 18 illustrations each
+				game.</li>
+			<li><strong>Normal (6&times;4)</strong> &mdash; 24 tiles (12 pairs).</li>
+			<li><strong>Hard (6&times;6)</strong> &mdash; 36 tiles (all 18 pairs).</li>
+		</ul>
+
+		<h2>Personal records</h2>
+		<p>For each of the three levels, the game automatically saves your <strong>daily</strong> (Today),
+			<strong>weekly</strong> (starting Monday), and <strong>all-time</strong> best results locally on your
+			device, ranked by fewest moves and fastest time on ties. Each record can be reset individually with the
+			<strong>&#10226;</strong> button (first click asks for confirmation, second click resets).</p>
+
+		<p style="text-align: center;"><a href="memory-en.html" onclick="goBack(); return false;"
+				class="play-btn">Close</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		&copy; 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'memory-en.html';
+
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>
