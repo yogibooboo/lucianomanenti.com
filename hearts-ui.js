@@ -617,12 +617,10 @@
         var pan = document.getElementById('pannello-passaggio');
         if (pan) pan.style.display = 'none';
 
-        // Sequenza dei 4 passaggi: prima Tu (0), poi gli altri due bot, e per ultimo chi passa a Tu
-        var ordine = [0];
-        for (var p = 1; p <= 3; p++) {
-            if (p !== mittente) ordine.push(p);
-        }
-        ordine.push(mittente);
+        // Sequenza dei 4 passaggi: parte da Tu e segue il giro delle carte, orario verso sinistra
+        // e antiorario verso destra. Di fronte non c'è un giro: Tu, i due ai lati, e per ultimo
+        // chi passa a Tu (che chiude la sequenza in tutti e tre i casi)
+        var ordine = { left: [0, 1, 2, 3], right: [0, 3, 2, 1], across: [0, 1, 3, 2] }[dir];
 
         var myGen = animGen;
         var passoIdx = 0;
@@ -658,6 +656,8 @@
                     var elRm = document.querySelector('#mano-basso .carta-giocatore-wrap[data-card-id="' + cards[rm].id + '"]');
                     if (elRm && elRm.parentNode) elRm.parentNode.removeChild(elRm);
                 }
+            } else if (a === 0) {
+                setMessaggio(Core.t('passa-a-te', { da: nomeGiocatore(da) }));
             } else {
                 setMessaggio(Core.t('passa-a', { da: nomeGiocatore(da), a: nomeGiocatore(a) }));
             }
