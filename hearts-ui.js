@@ -32,7 +32,12 @@
     var maniScoperte = false;
     var passSelezionate = [];       // array di card.id selezionati dal giocatore (0..3)
     var ricevuteHighlight = {};     // map card.id -> true per evidenziare le 3 carte appena ricevute
-    var presaInAttesa = false;      // true durante la pausa di visualizzazione della presa completata
+    var presaInAttesa = false;      // true durante l'attesa del click per raccogliere la presa
+    var pendingTrickRes = null;     // risultato della presa completata in attesa di click
+    var animazioneInCorso = false;  // blocca click/AI mentre una carta sta volando
+    var animGen = 0;                // contatore generazionale per annullare callback obsoleti
+    var dealVisibleCounts = null;   // [n0, n1, n2, n3] durante l'animazione di distribuzione
+    var dealTimers = [];            // timer attivi durante la distribuzione
     var ultimaPresaVisibile = null; // { cards, winner, points } durante la pausa
     var timerAI = null;
     var timerPresa = null;
@@ -190,14 +195,15 @@
 
     function renderAvatar() {
         var map = [
-            { p: 0, id: 'avatar-basso' },
-            { p: 1, id: 'avatar-sinistra' },
-            { p: 2, id: 'avatar-alto' },
-            { p: 3, id: 'avatar-destra' }
+            { p: 0, id: 'avatar-basso',    manoId: 'mano-basso' },
+            { p: 1, id: 'avatar-sinistra', manoId: 'mano-sinistra' },
+            { p: 2, id: 'avatar-alto',     manoId: 'mano-alto' },
+            { p: 3, id: 'avatar-destra',   manoId: 'mano-destra' }
         ];
         for (var i = 0; i < map.length; i++) {
             var item = map[i];
             var box = document.getElementById(item.id);
+            var manoBox = document.getElementById(item.manoId);
             if (!box || !giocatori[item.p]) continue;
             var img = box.querySelector('img');
             var nome = box.querySelector('.nome-avatar');
@@ -207,6 +213,7 @@
 
             var isTurn = stato && stato.phase === 'play' && !presaInAttesa && stato.currentPlayer === item.p;
             box.classList.toggle('attivo', !!isTurn);
+            if (manoBox) manoBox.classList.toggle('turno-attivo', !!isTurn);
 
             if (badge && stato) {
                 var hp = stato.handPoints[item.p] || 0;
@@ -265,25 +272,26 @@
     function renderManiAvversari() {
         if (!stato) return;
 
-        // Alto (Player 2): orizzontale
+        // Alto (Player 2): orizzontale, carte 82x110 dentro cornice con padding 8px
         var contAlto = document.getElementById('mano-alto');
         if (contAlto) {
             contAlto.innerHTML = '';
-            var hand2 = stato.hands[2];
-            var stepH = maniScoperte ? 28 : 20;
-            var totalW = hand2.length > 0 ? ((hand2.length - 1) * stepH + 54) : 0;
-            contAlto.style.width = totalW + 'px';
-            for (var i = 0; i < hand2.length; i++) {
-                var c2 = creaElementoCarta(hand2[i], !maniScoperte);
-                c2.classList.add('carta-avv');
-                c2.style.left = (i * stepH) + 'px';
-                c2.style.top = '0px';
-                c2.style.zIndex = 10 + i;
-                contAlto.appendChild(c2);
+            var hand2Full = stato.hands[2];
+            var len2 = dealVisibleCounts ? Math.min(dealVisibleCounts[2], hand2Full.length) : hand2Full.length;
+            var stepH = maniScoperte ? 27 : 22;
+            var innerW = len2 > 0 ? ((len2 - 1) * stepH + 82) : 82;
+            contAlto.style.width = (innerW + 16) + 'px';
+            for (var i = 0; i < len2; i++) {
+                var wrap2 = document.createElement('div');
+                wrap2.className = 'carta-alto-wrap';
+                wrap2.style.left = (8 + i * stepH) + 'px';
+                wrap2.style.zIndex = 10 + i;
+                wrap2.appendChild(creaElementoCarta(hand2Full[i], !maniScoperte));
+                contAlto.appendChild(wrap2);
             }
         }
 
-        // Sinistra (Player 1) e Destra (Player 3): verticale
+        // Sinistra (Player 1) e Destra (Player 3): carte 82x110 ruotate 90° (110x82), centrate verticalmente in 344px
         var lati = [
             { p: 1, id: 'mano-sinistra' },
             { p: 3, id: 'mano-destra' }
@@ -292,15 +300,18 @@
             var cont = document.getElementById(lati[l].id);
             if (!cont) continue;
             cont.innerHTML = '';
-            var hand = stato.hands[lati[l].p];
-            var stepV = maniScoperte ? 16 : 13;
-            for (var j = 0; j < hand.length; j++) {
-                var c = creaElementoCarta(hand[j], !maniScoperte);
-                c.classList.add('carta-avv');
-                c.style.left = '6px';
-                c.style.top = (j * stepV) + 'px';
-                c.style.zIndex = 10 + j;
-                cont.appendChild(c);
+            var handFull = stato.hands[lati[l].p];
+            var lenL = dealVisibleCounts ? Math.min(dealVisibleCounts[lati[l].p], handFull.length) : handFull.length;
+            var stepV = 20;
+            var totalH = lenL > 0 ? ((lenL - 1) * stepV + 82) : 0;
+            var startTop = Math.max(8, Math.round((344 - totalH) / 2));
+            for (var j = 0; j < lenL; j++) {
+                var wrapL = document.createElement('div');
+                wrapL.className = 'carta-lat-wrap';
+                wrapL.style.top = (startTop + j * stepV) + 'px';
+                wrapL.style.zIndex = 10 + j;
+                wrapL.appendChild(creaElementoCarta(handFull[j], !maniScoperte));
+                cont.appendChild(wrapL);
             }
         }
     }
@@ -310,9 +321,11 @@
         if (!cont || !stato) return;
         cont.innerHTML = '';
 
-        var hand = stato.hands[0];
-        var isPass = (stato.phase === 'pass');
-        var isMyTurn = (stato.phase === 'play' && !presaInAttesa && stato.currentPlayer === 0);
+        var handFull = stato.hands[0];
+        var handLen = dealVisibleCounts ? Math.min(dealVisibleCounts[0], handFull.length) : handFull.length;
+        var hand = dealVisibleCounts ? handFull.slice(0, handLen) : handFull;
+        var isPass = (stato.phase === 'pass' && !dealVisibleCounts);
+        var isMyTurn = (stato.phase === 'play' && !presaInAttesa && !dealVisibleCounts && stato.currentPlayer === 0);
 
         var legaliMap = {};
         if (isMyTurn) {
@@ -347,8 +360,9 @@
                 var elCarta = creaElementoCarta(card, false);
                 wrap.appendChild(elCarta);
 
+                wrap.setAttribute('data-card-id', card.id);
                 wrap.addEventListener('click', function () {
-                    onClickCartaGiocatore(card);
+                    onClickCartaGiocatore(card, wrap);
                 });
 
                 cont.appendChild(wrap);
@@ -361,9 +375,12 @@
             var slot = document.getElementById('slot-' + p);
             if (slot) {
                 slot.innerHTML = '';
-                slot.classList.remove('vincente');
+                slot.classList.remove('vincente', 'apertura');
             }
         }
+        var campo = document.getElementById('campogioco');
+        if (campo) campo.classList.toggle('attesa-raccolta', !!(presaInAttesa && !animazioneInCorso));
+
         if (!stato) return;
 
         var cardsToShow = presaInAttesa && ultimaPresaVisibile
@@ -375,6 +392,11 @@
             var slotEl = document.getElementById('slot-' + entry.player);
             if (!slotEl) continue;
             slotEl.appendChild(creaElementoCarta(entry.card, false));
+            // Prima carta giocata nella presa: bordino rosso
+            if (i === 0) {
+                slotEl.classList.add('apertura');
+            }
+            // Carta vincente quando la presa è completa: bordo animato ciano/nero
             if (presaInAttesa && ultimaPresaVisibile && entry.player === ultimaPresaVisibile.winner) {
                 slotEl.classList.add('vincente');
             }
@@ -385,7 +407,7 @@
         var pan = document.getElementById('pannello-passaggio');
         if (!pan || !stato) return;
 
-        if (stato.phase !== 'pass') {
+        if (stato.phase !== 'pass' || dealVisibleCounts) {
             pan.style.display = 'none';
             return;
         }
@@ -407,9 +429,117 @@
         }
     }
 
+    // ─── COORDINATE & ANIMAZIONI CARTE VOLANTI ──────────────────────────────
+
+    function coordsInCampo(el) {
+        var campo = document.getElementById('campogioco');
+        if (!campo || !el) return { cx: 512, cy: 375 };
+        var cr = campo.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        var scale = (cr.width > 0) ? (cr.width / 1024) : 1;
+        return {
+            cx: (r.left + r.width / 2 - cr.left) / scale,
+            cy: (r.top + r.height / 2 - cr.top) / scale
+        };
+    }
+
+    function pulisciCarteVolanti() {
+        animGen++;
+        animazioneInCorso = false;
+        dealVisibleCounts = null;
+        for (var t = 0; t < dealTimers.length; t++) clearTimeout(dealTimers[t]);
+        dealTimers = [];
+        var campo = document.getElementById('campogioco');
+        if (!campo) return;
+        var nodes = campo.querySelectorAll('.carta-volante, .mazzo-distribuzione');
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+        }
+    }
+
+    function creaCartaVolante(card, coperta) {
+        var div = document.createElement('div');
+        div.className = 'carta-volante';
+        var pos = coperta ? Core.cardBackSpritePos() : Core.cardSpritePos(card.rank, card.suit);
+        div.style.backgroundPosition = '-' + pos.x + 'px -' + pos.y + 'px';
+        return div;
+    }
+
+    // Fa volare una carta da (from.cx, from.cy, fromRot, fromScale) a (to.cx, to.cy, toRot, toScale)
+    function volaCarta(card, coperta, from, to, durataMs, delayMs, onDone) {
+        var campo = document.getElementById('campogioco');
+        if (!campo) { if (onDone) onDone(); return; }
+        var myGen = animGen;
+
+        var el = creaCartaVolante(card, coperta);
+        var halfW = Core.CARD_W / 2;
+        var halfH = Core.CARD_H / 2;
+        var tFrom = 'translate(' + (from.cx - halfW).toFixed(1) + 'px,' + (from.cy - halfH).toFixed(1) + 'px) rotate(' + (from.rot || 0) + 'deg) scale(' + (from.scale || 1.15) + ')';
+        var tTo   = 'translate(' + (to.cx - halfW).toFixed(1)   + 'px,' + (to.cy - halfH).toFixed(1)   + 'px) rotate(' + (to.rot || 0)   + 'deg) scale(' + (to.scale || 1.15)   + ')';
+
+        el.style.transform = tFrom;
+        campo.appendChild(el);
+
+        // Forza layout prima di applicare la transizione
+        void el.offsetWidth;
+        el.style.transition = 'transform ' + durataMs + 'ms cubic-bezier(0.22, 0.85, 0.36, 1) ' + (delayMs || 0) + 'ms';
+        el.style.transform = tTo;
+
+        setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            if (myGen === animGen && onDone) onDone();
+        }, durataMs + (delayMs || 0) + 25);
+    }
+
+    function centroMano(player) {
+        var ids = ['mano-basso', 'mano-sinistra', 'mano-alto', 'mano-destra'];
+        var rots = [0, 90, 0, -90];
+        var el = document.getElementById(ids[player]);
+        var c = coordsInCampo(el);
+        return { cx: c.cx, cy: c.cy, rot: rots[player], scale: 1.15 };
+    }
+
+    function renderMazzetti() {
+        if (!stato) return;
+        var bp = Core.cardBackSpritePos();
+        var bgPos = '-' + bp.x + 'px -' + bp.y + 'px';
+
+        for (var p = 0; p < 4; p++) {
+            var el = document.getElementById('mazzetto-' + p);
+            if (!el) continue;
+            el.innerHTML = '';
+            var prese = stato.tricksWon[p] || 0;
+            // Mentre la presa è ancora sul tavolo o in volo verso il vincitore,
+            // il mazzetto mostra il conteggio precedente e si aggiorna all'arrivo!
+            if (presaInAttesa && ultimaPresaVisibile && ultimaPresaVisibile.winner === p && prese > 0) {
+                prese -= 1;
+            }
+            el.classList.toggle('ha-carte', prese > 0);
+            if (prese === 0) continue;
+
+            // Spessore visivo (fino a 5 carte impilate sfalsate di 2px)
+            var strati = Math.min(prese, 5);
+            for (var s = 0; s < strati; s++) {
+                var c = document.createElement('div');
+                c.className = 'mazzetto-carta';
+                c.style.backgroundPosition = bgPos;
+                c.style.marginLeft = (s * 1.5 - (strati - 1) * 0.75) + 'px';
+                c.style.marginTop  = (-s * 1.5 + (strati - 1) * 0.75) + 'px';
+                c.style.zIndex = 1 + s;
+                el.appendChild(c);
+            }
+
+            var badge = document.createElement('span');
+            badge.className = 'mazzetto-conteggio';
+            badge.textContent = prese;
+            el.appendChild(badge);
+        }
+    }
+
     function renderTutto() {
         renderAvatar();
         renderPunteggi();
+        renderMazzetti();
         renderManiAvversari();
         renderManoGiocatore();
         renderTavoloPresa();
@@ -418,8 +548,8 @@
 
     // ─── INTERAZIONI GIOCATORE ──────────────────────────────────────────────
 
-    function onClickCartaGiocatore(card) {
-        if (!stato || presaInAttesa) return;
+    function onClickCartaGiocatore(card, wrapEl) {
+        if (!stato || presaInAttesa || animazioneInCorso) return;
 
         if (stato.phase === 'pass') {
             var idx = passSelezionate.indexOf(card.id);
@@ -428,7 +558,6 @@
                 suona('snd-scarta', 0.35);
             } else {
                 if (passSelezionate.length >= 3) {
-                    // Sostituisci la prima selezionata o avvisa? Meglio non aggiungere oltre 3
                     mostraToast(Core.t('selezionate-n', { n: 3 }));
                     return;
                 }
@@ -445,23 +574,27 @@
                 mostraToast(Core.motivoIllegale(stato, 0, card));
                 return;
             }
-            eseguiGiocata(0, card);
+            var startPos = wrapEl ? coordsInCampo(wrapEl) : null;
+            eseguiGiocata(0, card, startPos);
         }
     }
 
     function confermaPassaggioGiocatore() {
-        if (!stato || stato.phase !== 'pass' || passSelezionate.length !== 3) return;
+        if (!stato || stato.phase !== 'pass' || passSelezionate.length !== 3 || animazioneInCorso) return;
 
-        // Costruisci le 3 carte del giocatore
+        // Cattura posizioni di partenza delle 3 carte selezionate prima di toglierle dalla mano
+        var fromPositions = [];
         var sel0 = [];
         for (var i = 0; i < stato.hands[0].length; i++) {
-            if (passSelezionate.indexOf(stato.hands[0][i].id) >= 0) {
-                sel0.push(stato.hands[0][i]);
+            var c = stato.hands[0][i];
+            if (passSelezionate.indexOf(c.id) >= 0) {
+                sel0.push(c);
+                var w = document.querySelector('#mano-basso .carta-giocatore-wrap[data-card-id="' + c.id + '"]');
+                fromPositions.push(w ? coordsInCampo(w) : centroMano(0));
             }
         }
         if (sel0.length !== 3) return;
 
-        // I 3 bot scelgono le loro 3 carte da passare
         var selections = [
             sel0,
             AI.scegliCarteDaPassare(stato.hands[1], stato.passDir),
@@ -469,7 +602,9 @@
             AI.scegliCarteDaPassare(stato.hands[3], stato.passDir)
         ];
 
-        var mittente = Core.mittentePassaggio(0, stato.passDir);
+        var dir = stato.passDir;
+        var mittente = Core.mittentePassaggio(0, dir);
+
         Core.applicaPassaggio(stato, selections);
 
         passSelezionate = [];
@@ -478,18 +613,88 @@
             ricevuteHighlight[stato.receivedCards[0][r].id] = true;
         }
 
-        suona('snd-ordina', 0.55);
-        salvaPartita();
-        renderTutto();
+        animazioneInCorso = true;
+        var pan = document.getElementById('pannello-passaggio');
+        if (pan) pan.style.display = 'none';
 
-        setMessaggio(Core.t('ricevute-da', { nome: nomeGiocatore(mittente) }), 'msg-giallo');
+        // Sequenza dei 4 passaggi: prima Tu (0), poi gli altri due bot, e per ultimo chi passa a Tu
+        var ordine = [0];
+        for (var p = 1; p <= 3; p++) {
+            if (p !== mittente) ordine.push(p);
+        }
+        ordine.push(mittente);
 
-        clearTimeout(timerRicevute);
-        timerRicevute = setTimeout(function () {
-            ricevuteHighlight = {};
-            renderManoGiocatore();
-            avanzaTurno();
-        }, 1800);
+        var myGen = animGen;
+        var passoIdx = 0;
+
+        function animaProssimoPassaggio() {
+            if (myGen !== animGen) return;
+            if (passoIdx >= ordine.length) {
+                animazioneInCorso = false;
+                salvaPartita();
+                renderTutto();
+                setMessaggio(Core.t('ricevute-da', { nome: nomeGiocatore(mittente) }), 'msg-giallo');
+
+                clearTimeout(timerRicevute);
+                timerRicevute = setTimeout(function () {
+                    ricevuteHighlight = {};
+                    renderManoGiocatore();
+                    avanzaTurno();
+                }, 1900);
+                return;
+            }
+
+            var da = ordine[passoIdx];
+            var a = Core.destinatarioPassaggio(da, dir);
+            var cards = selections[da];
+            var fromBase = centroMano(da);
+            var toBase = centroMano(a);
+            var coperta = (da !== 0 && !maniScoperte);
+
+            if (da === 0) {
+                setMessaggio(Core.t('tu-passi-a', { a: nomeGiocatore(a) }), 'msg-giallo');
+                // Rimuovi subito dalla mano visibile del giocatore le 3 carte che stanno partendo
+                for (var rm = 0; rm < cards.length; rm++) {
+                    var elRm = document.querySelector('#mano-basso .carta-giocatore-wrap[data-card-id="' + cards[rm].id + '"]');
+                    if (elRm && elRm.parentNode) elRm.parentNode.removeChild(elRm);
+                }
+            } else {
+                setMessaggio(Core.t('passa-a', { da: nomeGiocatore(da), a: nomeGiocatore(a) }));
+            }
+            suona('snd-ordina', 0.45);
+
+            var arrivate = 0;
+            var onArrivata = function () {
+                arrivate++;
+                if (arrivate < 3) return;
+                passoIdx++;
+                setTimeout(animaProssimoPassaggio, 140);
+            };
+
+            for (var k = 0; k < 3; k++) {
+                var fx, fy;
+                if (da === 0) {
+                    fx = fromPositions[k].cx;
+                    fy = fromPositions[k].cy;
+                } else if (da === 1 || da === 3) {
+                    fx = fromBase.cx;
+                    fy = fromBase.cy + (k - 1) * 24;
+                } else {
+                    fx = fromBase.cx + (k - 1) * 28;
+                    fy = fromBase.cy;
+                }
+
+                var tx = toBase.cx + (a === 0 || a === 2 ? (k - 1) * 32 : 0);
+                var ty = toBase.cy + (a === 1 || a === 3 ? (k - 1) * 22 : 0);
+
+                volaCarta(cards[k], coperta,
+                    { cx: fx, cy: fy, rot: fromBase.rot, scale: 1.15 },
+                    { cx: tx, cy: ty, rot: toBase.rot, scale: 1.0 },
+                    520, k * 95, onArrivata);
+            }
+        }
+
+        animaProssimoPassaggio();
     }
 
     // ─── FLUSSO DI GIOCO & AI ───────────────────────────────────────────────
@@ -516,50 +721,122 @@
         }
     }
 
-    function eseguiGiocata(player, card) {
+    function eseguiGiocata(player, card, customStart) {
+        var from = customStart
+            ? { cx: customStart.cx, cy: customStart.cy, rot: 0, scale: 1.15 }
+            : centroMano(player);
+        var slotEl = document.getElementById('slot-' + player);
+        var toSlot = coordsInCampo(slotEl);
+
         var wasQS = Core.isQueenOfSpades(card);
         var wasHeart = (card.suit === Core.SUIT_HEARTS);
         var res = Core.giocaCarta(stato, player, card);
 
+        // Aggiorna subito le mani (la carta è partita dalla mano!) ma tieni lo slot vuoto durante il volo
+        animazioneInCorso = true;
+        renderManiAvversari();
+        renderManoGiocatore();
+        renderAvatar();
+
         if (wasQS) {
-            suona('snd-donna', 0.65);
+            suona('snd-pesca', 0.5);
+            setTimeout(function () { suona('snd-ding', 0.45); }, 180);
         } else if (wasHeart) {
             suona('snd-pesca', 0.5);
         } else {
             suona('snd-scarta', 0.45);
         }
 
-        if (!res.trickComplete) {
+        volaCarta(card, false, from, { cx: toSlot.cx, cy: toSlot.cy, rot: 0, scale: 1.15 }, 240, 0, function () {
+            animazioneInCorso = false;
+
+            if (!res.trickComplete) {
+                salvaPartita();
+                renderTutto();
+                avanzaTurno();
+                return;
+            }
+
+            // Presa completata: mostra le 4 carte sul tavolo (apertura rossa + vincente animata)
+            // e aspetta il click del giocatore per raccoglierle nel mazzetto del vincitore!
+            presaInAttesa = true;
+            pendingTrickRes = res;
+            ultimaPresaVisibile = stato.lastTrick;
             salvaPartita();
             renderTutto();
-            avanzaTurno();
-            return;
+
+            var msg = (res.trickWinner === 0)
+                ? Core.t('presa-vinta-tu')
+                : Core.t('presa-vinta-da', { nome: nomeGiocatore(res.trickWinner) });
+            if (res.trickPoints > 0) {
+                msg += Core.t('presa-punti', { pts: res.trickPoints });
+            }
+            msg += Core.t('clicca-continua');
+            setMessaggio(msg, res.trickPoints >= 13 ? 'msg-rosso' : 'msg-giallo');
+        });
+    }
+
+    function raccogliPresaCorrente() {
+        if (!presaInAttesa || animazioneInCorso || !pendingTrickRes) return;
+
+        var res = pendingTrickRes;
+        pendingTrickRes = null;
+
+        var winner = res.trickWinner;
+        var cards = ultimaPresaVisibile ? ultimaPresaVisibile.cards.slice() : [];
+        var mazzEl = document.getElementById('mazzetto-' + winner);
+        var toMazz = coordsInCampo(mazzEl);
+        var targetRot = (winner === 1 || winner === 3) ? 90 : 0;
+
+        var campo = document.getElementById('campogioco');
+        if (campo) campo.classList.remove('attesa-raccolta');
+
+        // Svuota gli slot centrali mentre le 4 carte volano verso il mazzetto
+        var slotStarts = [];
+        for (var i = 0; i < cards.length; i++) {
+            var sEl = document.getElementById('slot-' + cards[i].player);
+            slotStarts.push(coordsInCampo(sEl));
+            if (sEl) {
+                sEl.innerHTML = '';
+                sEl.classList.remove('vincente', 'apertura');
+            }
         }
 
-        // Presa completata: mostra le 4 carte sul tavolo ed evidenzia il vincitore
-        presaInAttesa = true;
-        ultimaPresaVisibile = stato.lastTrick;
-        salvaPartita();
-        renderTutto();
+        animazioneInCorso = true;
+        suona('snd-ordina', 0.45);
 
-        var msg = Core.t('presa-vinta-da', { nome: nomeGiocatore(res.trickWinner) });
-        if (res.trickPoints > 0) {
-            msg += Core.t('presa-punti', { pts: res.trickPoints });
-        }
-        setMessaggio(msg, res.trickPoints >= 13 ? 'msg-rosso' : (res.trickPoints > 0 ? 'msg-giallo' : ''));
-
-        clearTimeout(timerPresa);
-        timerPresa = setTimeout(function () {
+        var arrived = 0;
+        var onArrive = function () {
+            arrived++;
+            if (arrived < cards.length) return;
+            animazioneInCorso = false;
             presaInAttesa = false;
             ultimaPresaVisibile = null;
             renderTutto();
+
+            if (mazzEl) {
+                mazzEl.classList.remove('mazzetto-pop');
+                void mazzEl.offsetWidth;
+                mazzEl.classList.add('mazzetto-pop');
+            }
 
             if (res.handComplete) {
                 gestisciFineMano(res);
             } else {
                 avanzaTurno();
             }
-        }, 1150);
+        };
+
+        if (cards.length === 0) {
+            onArrive();
+        } else {
+            for (var j = 0; j < cards.length; j++) {
+                volaCarta(cards[j].card, false,
+                    { cx: slotStarts[j].cx, cy: slotStarts[j].cy, rot: 0, scale: 1.15 },
+                    { cx: toMazz.cx, cy: toMazz.cy, rot: targetRot, scale: 0.78 },
+                    320, j * 28, onArrive);
+            }
+        }
     }
 
     function gestisciFineMano(res) {
@@ -609,7 +886,9 @@
         var ban = document.getElementById('fine-mano-cappotto');
         if (ban) {
             if (res.moonShooter >= 0) {
-                ban.textContent = Core.t('cappotto-banner', { nome: nomeGiocatore(res.moonShooter) });
+                ban.textContent = (res.moonShooter === 0)
+                    ? Core.t('cappotto-tu')
+                    : Core.t('cappotto-banner', { nome: nomeGiocatore(res.moonShooter) });
                 ban.style.display = 'block';
             } else {
                 ban.style.display = 'none';
@@ -618,6 +897,21 @@
 
         costruisciTabellaFine('fine-mano-tabella', false);
         mostraModale('modale-fine-mano');
+        applicaFinishBanner('modale-fine-mano', 410);
+    }
+
+    function applicaFinishBanner(modalId, targetTop) {
+        if (typeof window.setupAmazonFinishBanner === 'function') {
+            window.setupAmazonFinishBanner(modalId, {
+                modalStyle: { overflow: 'visible' },
+                targetTop: targetTop,
+                applyModalTop: false,
+                bannerWidth: 700,
+                bannerHeight: 300,
+                bannerTopOffset: 325,
+                leftOffset: 0
+            });
+        }
     }
 
     function mostraFinePartita(res) {
@@ -653,18 +947,31 @@
             tit.textContent = tuVinto ? (parita ? Core.t('parita') : Core.t('hai-vinto')) : Core.t('hai-perso');
         }
         if (sub) {
-            if (tuVinto && !parita) {
-                sub.textContent = Core.t('tu-vinci-msg', { pts: stato.matchScores[0] });
+            var puntiWin = minScore === 1 ? Core.t('un-punto') : Core.t('n-punti', { pts: minScore });
+            if (parita) {
+                // Più vincitori: verbo al plurale ed elenco "A e B", "A, B e C".
+                // In classifica il giocatore umano, se c'è, viene sempre per primo.
+                var nomiWin = vincitori.map(function (x) {
+                    return x.player === 0 ? Core.t('vincitori-tu') : nomeGiocatore(x.player);
+                });
+                var ultimoWin = nomiWin.pop();
+                sub.textContent = Core.t(tuVinto ? 'vincitori-tu-msg' : 'vincitori-msg', {
+                    nomi: nomiWin.join(', ') + Core.t('vincitori-e') + ultimoWin,
+                    punti: puntiWin
+                });
+            } else if (tuVinto) {
+                sub.textContent = Core.t('tu-vinci-msg', { punti: puntiWin });
             } else {
-                var nomiWin = vincitori.map(function (x) { return nomeGiocatore(x.player); }).join(' & ');
-                sub.textContent = Core.t('vincitore-msg', { nome: nomiWin, pts: minScore });
+                sub.textContent = Core.t('vincitore-msg', { nome: nomeGiocatore(vincitori[0].player), punti: puntiWin });
             }
         }
 
         var ban = document.getElementById('fine-partita-cappotto');
         if (ban) {
             if (res.moonShooter >= 0) {
-                ban.textContent = Core.t('cappotto-banner', { nome: nomeGiocatore(res.moonShooter) });
+                ban.textContent = (res.moonShooter === 0)
+                    ? Core.t('cappotto-tu')
+                    : Core.t('cappotto-banner', { nome: nomeGiocatore(res.moonShooter) });
                 ban.style.display = 'block';
             } else {
                 ban.style.display = 'none';
@@ -673,38 +980,101 @@
 
         costruisciTabellaFine('fine-partita-tabella', true);
         mostraModale('modale-fine-partita');
-
-        if (typeof window.setupAmazonFinishBanner === 'function') {
-            window.setupAmazonFinishBanner('modale-fine-partita', {
-                targetTop: 430,
-                bannerHeight: 280,
-                bannerTopOffset: 410
-            });
-        }
+        applicaFinishBanner('modale-fine-partita', 410);
     }
 
     // ─── AVVIO PARTITA / MANO ───────────────────────────────────────────────
+
+    // Animazione distribuzione delle 52 carte (durata ~3.7s, sincronizzata con distribuisci10.mp3)
+    function animaDistribuzione(onDone) {
+        var campo = document.getElementById('campogioco');
+        if (!campo) { if (onDone) onDone(); return; }
+
+        var myGen = animGen;
+        animazioneInCorso = true;
+        dealVisibleCounts = [0, 0, 0, 0];
+        renderTutto();
+        setMessaggio(Core.t('distribuzione'));
+
+        // Mazzo coperto temporaneo al centro del tavolo
+        var deckEl = creaCartaVolante(null, true);
+        deckEl.className = 'mazzo-distribuzione carta-volante';
+        var cxDeck = 512;
+        var cyDeck = 340;
+        var halfW = Core.CARD_W / 2;
+        var halfH = Core.CARD_H / 2;
+        deckEl.style.transform = 'translate(' + (cxDeck - halfW) + 'px,' + (cyDeck - halfH) + 'px) scale(1.15)';
+        deckEl.style.zIndex = 1900;
+        campo.appendChild(deckEl);
+
+        suona('snd-deal', 0.55);
+
+        // 52 carte distribuite in senso orario: 68 ms tra una carta e l'altra + 260 ms volo ≈ 3.73 s
+        var INTERVAL_MS = 68;
+        var FLIGHT_MS = 260;
+        var targets = [centroMano(0), centroMano(1), centroMano(2), centroMano(3)];
+        var landed = 0;
+
+        for (var i = 0; i < 52; i++) {
+            (function (idx) {
+                var p = idx % 4;
+                var cardIdx = Math.floor(idx / 4);
+                var tm = setTimeout(function () {
+                    if (myGen !== animGen) return;
+                    // Quando parte l'ultima carta, togli il mazzo dal centro
+                    if (idx === 51 && deckEl.parentNode) {
+                        deckEl.parentNode.removeChild(deckEl);
+                    }
+                    var dest = targets[p];
+                    var offX = (p === 0 || p === 2) ? ((cardIdx - 6) * 20) : 0;
+                    var offY = (p === 1 || p === 3) ? ((cardIdx - 6) * 16) : 0;
+
+                    volaCarta(null, true,
+                        { cx: cxDeck, cy: cyDeck, rot: 0, scale: 1.15 },
+                        { cx: dest.cx + offX, cy: dest.cy + offY, rot: dest.rot, scale: 1.15 },
+                        FLIGHT_MS, 0,
+                        function () {
+                            if (myGen !== animGen || !dealVisibleCounts) return;
+                            dealVisibleCounts[p]++;
+                            if (p === 0) renderManoGiocatore();
+                            else renderManiAvversari();
+
+                            landed++;
+                            if (landed >= 52) {
+                                dealVisibleCounts = null;
+                                animazioneInCorso = false;
+                                if (onDone) onDone();
+                            }
+                        });
+                }, idx * INTERVAL_MS);
+                dealTimers.push(tm);
+            })(i);
+        }
+    }
 
     function avviaManoCorrente() {
         clearTimeout(timerAI);
         clearTimeout(timerPresa);
         clearTimeout(timerRicevute);
+        pulisciCarteVolanti();
         presaInAttesa = false;
+        pendingTrickRes = null;
         ultimaPresaVisibile = null;
         passSelezionate = [];
         ricevuteHighlight = {};
 
         Core.iniziaNuovaMano(stato);
-        suona('snd-deal', 0.55);
         nascondiModali();
         salvaPartita();
-        renderTutto();
 
-        if (stato.phase === 'pass') {
-            setMessaggio(Core.t('pass-' + stato.passDir), 'msg-giallo');
-        } else {
-            avanzaTurno();
-        }
+        animaDistribuzione(function () {
+            renderTutto();
+            if (stato.phase === 'pass') {
+                setMessaggio(Core.t('pass-' + stato.passDir), 'msg-giallo');
+            } else {
+                avanzaTurno();
+            }
+        });
     }
 
     function iniziaNuovaPartita() {
@@ -737,6 +1107,7 @@
         }
         stato = saved.stato;
         giocatori = saved.giocatori;
+        pulisciCarteVolanti();
         passSelezionate = [];
         ricevuteHighlight = {};
         presaInAttesa = false;
@@ -840,6 +1211,7 @@
             btnNuovaTop.addEventListener('click', function () {
                 if (stato && (stato.phase === 'pass' || stato.phase === 'play')) {
                     mostraModale('modale-conferma-nuova');
+                    applicaFinishBanner('modale-conferma-nuova', 465);
                 } else {
                     location.reload();
                 }
@@ -875,6 +1247,24 @@
                 salvaStats();
             });
         }
+
+        // Click sul tavolo (o Spazio/Invio) per raccogliere la presa completata nel mazzetto
+        var campo = document.getElementById('campogioco');
+        if (campo) {
+            campo.addEventListener('click', function (e) {
+                if (!presaInAttesa || animazioneInCorso) return;
+                // Ignora click su pulsanti, link o modali
+                if (e.target.closest('button, a, .btn-audio-game, .form-hearts')) return;
+                raccogliPresaCorrente();
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (!presaInAttesa || animazioneInCorso) return;
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                raccogliPresaCorrente();
+            }
+        });
 
         // Mostra modale di inizio all'apertura
         sorteggiaAvversari();

@@ -16,9 +16,58 @@
 
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="Description"
-		content="Regole e istruzioni per giocare a Hearts (Cuori / Peppa) online gratis. Scopri il passaggio delle 3 carte, i Cuori rotti, la Donna di Picche e il Cappotto (Shoot the Moon).">
+		content="Come si gioca a Hearts (Cuori / Peppa), spiegato da zero con esempi: che cos'è una presa, il passaggio delle 3 carte, i Cuori rotti, la Donna di Picche e il cappotto.">
 
 	<link rel="stylesheet" href="/testo.css">
+
+	<!-- Quello che testo.css non ha: il riquadro degli esempi e le carte disegnate -->
+	<style>
+		.example-box {
+			background: #eef7f0;
+			border-left: 4px solid #27ae60;
+			padding: 12px 16px;
+			margin: 15px 0;
+			border-radius: 0 6px 6px 0;
+		}
+
+		.example-box > :first-child {
+			margin-top: 0;
+		}
+
+		.example-box > :last-child {
+			margin-bottom: 0;
+		}
+
+		/* Le quattro carte di una presa in fila, con sotto chi le ha giocate */
+		.presa-ex {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px 20px;
+		}
+
+		.presa-ex > div {
+			width: 75px;
+			text-align: center;
+			font-size: 14px;
+			line-height: 1.4;
+		}
+
+		/* La stessa immagine del gioco: una colonna per valore, una riga per seme */
+		.carta-ex {
+			display: block;
+			width: 71px;
+			height: 96px;
+			margin: 0 auto 4px;
+			background-image: url('images/scala40/conjollyplus.png');
+		}
+
+		/* Sul telefono quattro in fila non ci stanno: due e due, mai tre e una */
+		@media (max-width: 500px) {
+			.presa-ex {
+				max-width: 170px;
+			}
+		}
+	</style>
 </head>
 
 <body>
@@ -36,64 +85,163 @@
 	<div class="content-box">
 		<h1>Regole di Hearts (Cuori / Peppa)</h1>
 
-		<p><strong>Hearts</strong> (noto in Italia anche come <em>Cuori</em> o <em>Peppa</em>) è un classico gioco di
-		prese per 4 giocatori con mazzo francese da 52 carte. A differenza della maggior parte dei giochi di carte,
-		l'obiettivo è <strong>evitare di accumulare punti</strong>: vince chi ha il punteggio più basso al termine della
-		partita.</p>
+		<p style="text-align: center; font-style: italic; margin-top: -6px; margin-bottom: 18px;">Gentilmente richiesto da Daniela</p>
 
-		<h2>Distribuzione e valore delle carte</h2>
-		<p>All'inizio di ogni mano vengono distribuite <strong>13 carte</strong> a ciascun giocatore. In ogni seme la
-		gerarchia va dal <strong>2</strong> (più bassa) fino all'<strong>Asso</strong> (più alta):
-		<code>2 &lt; 3 &lt; 4 &lt; 5 &lt; 6 &lt; 7 &lt; 8 &lt; 9 &lt; 10 &lt; J &lt; Q &lt; K &lt; A</code>.</p>
-		<p>Non esiste un seme di briscola: vince la presa sempre la carta più alta del seme di uscita.</p>
+		<p><strong>Hearts</strong> è un gioco di carte per quattro, ognuno per conto suo: qui giochi contro tre
+		avversari guidati dal computer. <em>Hearts</em> in inglese vuol dire <em>Cuori</em>. In Italia lo chiamano anche
+		<em>Peppa</em>, dal soprannome della Donna di Picche, la carta che nessuno vuole.</p>
 
-		<h2>Passaggio iniziale delle 3 carte</h2>
-		<p>Prima di giocare la prima presa, ogni giocatore sceglie <strong>3 carte</strong> da passare segretamente a un
-		avversario, seguendo una rotazione di 4 mani:</p>
+		<h2>Lo scopo: fare meno punti degli altri</h2>
+		<p>In questo gioco i punti sono una penalità: <strong>vince chi ne ha di meno</strong>. A dare punti sono
+		soltanto queste carte:</p>
+		<table>
+			<tr><th>Carta</th><th>Punti</th></tr>
+			<tr><td>Ogni carta di Cuori (♥)</td><td><strong>1</strong></td></tr>
+			<tr><td>La Donna di Picche (Q♠)</td><td><strong>13</strong></td></tr>
+			<tr><td>Tutte le altre</td><td>0</td></tr>
+		</table>
+		<p>Devi quindi cercare di non prendere i Cuori e la Donna di Picche, e di farli prendere agli altri. Se conosci
+		il Traversone (o Ciapanò), l'idea è la stessa.</p>
+
+		<h2>Come funziona una presa</h2>
+		<p>A turno, in senso orario, ognuno mette una carta in tavola. Quando ci sono tutte e quattro, un giocatore se le
+		prende: questa è una <strong>presa</strong>. Le regole sono quattro:</p>
 		<ol>
-			<li><strong>1ª mano:</strong> si passano 3 carte al giocatore a <strong>sinistra</strong>.</li>
-			<li><strong>2ª mano:</strong> si passano 3 carte al giocatore a <strong>destra</strong>.</li>
-			<li><strong>3ª mano:</strong> si passano 3 carte al giocatore <strong>di fronte</strong>.</li>
-			<li><strong>4ª mano:</strong> <strong>nessun passaggio</strong> (si gioca con le carte ricevute).</li>
+			<li>Chi comincia mette una carta a sua scelta: si dice che <strong>apre</strong> (o che <strong>esce</strong>).
+			Il seme di quella carta vale per tutta la presa.</li>
+			<li>Gli altri devono giocare una carta <strong>dello stesso seme</strong>, se ce l'hanno: si dice
+			<strong>rispondere al seme</strong>.</li>
+			<li>Chi non ha quel seme gioca una carta qualsiasi: si dice <strong>scartare</strong>. È il momento buono per
+			liberarsi di un Cuore o della Donna di Picche.</li>
+			<li>Prende tutto chi ha giocato <strong>la carta più alta del seme di apertura</strong>. Le carte degli altri
+			semi non prendono mai, nemmeno se sono più alte: a Hearts non c'è briscola.</li>
 		</ol>
-		<p>Dalla 5ª mano in poi il ciclo riparte da sinistra.</p>
+		<p>Chi prende si tiene i punti che ci sono nella presa, e apre quella successiva.</p>
+		<p>I semi sono Cuori (♥), Quadri (♦), Fiori (♣) e Picche (♠). In ogni seme la carta più bassa è il 2 e la più alta
+		è l'Asso: 2, 3, 4, 5, 6, 7, 8, 9, 10, J (Fante), Q (Donna), K (Re), A (Asso).</p>
 
-		<h2>Svolgimento delle prese</h2>
+		<div class="example-box">
+			<p><strong>Esempio.</strong> Marco apre con il 7 di Quadri. Poi giocano Anna, Maria e tu:</p>
+			<div class="presa-ex">
+				<div><span class="carta-ex" role="img" aria-label="7 di Quadri"
+					style="background-position: -426px -96px;"></span><strong>Marco</strong><br>apre</div>
+				<div><span class="carta-ex" role="img" aria-label="10 di Quadri"
+					style="background-position: -639px -96px;"></span><strong>Anna</strong><br>risponde</div>
+				<div><span class="carta-ex" role="img" aria-label="Donna di Picche"
+					style="background-position: -781px -288px;"></span><strong>Maria</strong><br>scarta</div>
+				<div><span class="carta-ex" role="img" aria-label="4 di Quadri"
+					style="background-position: -213px -96px;"></span><strong>Tu</strong><br>rispondi</div>
+			</div>
+			<p>Anna ha una sola carta di Quadri, il 10, e deve giocare quella. Maria non ha Quadri e ne approfitta per
+			scartare la Donna di Picche. Tu rispondi con il 4.</p>
+			<p>La presa va ad Anna, perché il 10 è la carta di Quadri più alta. Dentro c'è la Donna di Picche, quindi Anna si
+			prende <strong>13 punti</strong>. Poi apre la presa successiva.</p>
+		</div>
+
+		<h2>Come si svolge una mano</h2>
+		<p>Tredici prese fanno una <strong>mano</strong>, e più mani fanno una partita. Ogni mano va così:</p>
+		<ol>
+			<li>Si distribuisce tutto il mazzo, 52 carte francesi senza jolly: <strong>13 carte a testa</strong>.</li>
+			<li>Ognuno sceglie <strong>3 delle sue carte</strong> e le passa a un avversario. Lo fanno tutti insieme: scegli
+			le tue prima di vedere quelle che ti arrivano.</li>
+			<li>Dopo il passaggio, chi ha in mano il <strong>2 di Fiori (2♣)</strong> apre la prima presa, e deve aprire
+			proprio con quella carta.</li>
+			<li>Si gioca finché le carte finiscono, cioè per <strong>13 prese</strong>.</li>
+			<li>Si contano i punti.</li>
+		</ol>
+		<p>Le 3 carte non vanno sempre allo stesso avversario:</p>
+		<table>
+			<tr><th>Mano</th><th>A chi passi le 3 carte</th></tr>
+			<tr><td>1ª</td><td>a chi sta alla tua <strong>sinistra</strong></td></tr>
+			<tr><td>2ª</td><td>a chi sta alla tua <strong>destra</strong></td></tr>
+			<tr><td>3ª</td><td>a chi ti sta <strong>di fronte</strong></td></tr>
+			<tr><td>4ª</td><td>a <strong>nessuno</strong>: ognuno gioca con le carte che ha</td></tr>
+		</table>
+		<p>Dalla 5ª mano si ricomincia da capo: sinistra, destra, di fronte, nessuno.</p>
+
+		<h2>Due divieti da ricordare</h2>
+		<ol>
+			<li><strong>Nella prima presa non si scartano punti.</strong> Se non hai Fiori per rispondere al 2, puoi giocare
+			qualsiasi carta, ma non un Cuore né la Donna di Picche.</li>
+			<li><strong>Non si apre a Cuori finché i Cuori non sono rotti.</strong> I Cuori sono <em>rotti</em> da quando
+			qualcuno ne ha giocato uno. Di solito succede quando un giocatore non può rispondere al seme e scarta un Cuore.
+			Prima di allora, chi apre deve scegliere un altro seme.</li>
+		</ol>
+		<div class="example-box">
+			<strong>Esempio.</strong> Anna apre con una carta di Quadri. Tu non hai Quadri e scarti il 5 di Cuori: adesso i
+			Cuori sono rotti. Dalla presa dopo, chi apre può farlo anche con un Cuore.
+		</div>
+		<p>La Donna di Picche non rompe i Cuori e, finita la prima presa, si può usare anche per aprire.</p>
+		<p>I divieti cadono solo se non hai altro da giocare. Se ti restano soltanto Cuori, puoi aprire a Cuori. E se nella
+		prima presa hai soltanto carte che danno punti, puoi scartarne una: non succede quasi mai.</p>
+
+		<h2>Il conto dei punti</h2>
+		<p>Alla fine della mano contano le carte che hai <strong>preso</strong>, non quelle che avevi all'inizio. I punti in
+		gioco sono sempre <strong>26</strong>: 13 dei Cuori e 13 della Donna di Picche.</p>
+		<div class="example-box">
+			<strong>Esempio.</strong> Una mano può finire così:
+			<table>
+				<tr><th>Giocatore</th><th>Che cosa ha preso</th><th>Punti</th></tr>
+				<tr><td>Tu</td><td>3 Cuori</td><td><strong>3</strong></td></tr>
+				<tr><td>Marco</td><td>5 Cuori e la Donna di Picche</td><td><strong>18</strong></td></tr>
+				<tr><td>Anna</td><td>5 Cuori</td><td><strong>5</strong></td></tr>
+				<tr><td>Maria</td><td>nessuna carta che dà punti</td><td><strong>0</strong></td></tr>
+			</table>
+		</div>
+
+		<h2>Il cappotto</h2>
+		<p>C'è un caso in cui prendere punti conviene: prenderli <strong>tutti</strong>. Chi in una mano prende tutti i 13
+		Cuori e anche la Donna di Picche fa <strong>cappotto</strong> (in inglese <em>shoot the moon</em>): segna
+		<strong>0 punti</strong>, e ognuno degli altri tre ne segna <strong>26</strong>.</p>
+		<p>È un colpo rischioso: se ti sfugge anche un solo Cuore il cappotto non riesce, e ti restano 25 punti.</p>
+
+		<h2>Quando finisce la partita</h2>
+		<p>Alla fine di ogni mano i punti si sommano a quelli di prima. Appena qualcuno arriva a
+		<strong>100 punti</strong>, o li supera, la partita è finita e vince <strong>chi ha il totale più basso</strong>. A
+		pari punti si vince insieme.</p>
+		<div class="example-box">
+			<strong>Esempio.</strong> Marco arriva a 103 punti, Maria ne ha 88, Anna 64 e tu 57. Marco ha superato i 100,
+			quindi la partita è finita: vinci tu, che hai il totale più basso.
+		</div>
+		<p>Prima di cominciare puoi scegliere una partita più breve: a 50 punti, oppure di una mano sola.</p>
+
+		<h2>Qualche consiglio per cominciare</h2>
 		<ul>
-			<li><strong>Prima presa:</strong> apre obbligatoriamente chi possiede il <strong>2 di Fiori (2♣)</strong>.</li>
-			<li><strong>Risposta al seme:</strong> in senso orario, ogni giocatore deve rispondere con una carta dello
-			stesso seme d'uscita. Solo se non ne possiede può scartare una carta di un altro seme.</li>
-			<li><strong>Niente punti alla prima presa:</strong> nella prima presa non è consentito scartare carte di
-			penalità (Cuori o Donna di Picche), salvo nel caso rarissimo in cui si abbiano in mano solo carte di penalità.</li>
-			<li><strong>Cuori rotti:</strong> non si può aprire una presa giocando Cuori finché almeno un Cuore non è
-			stato scartato in una presa precedente (a meno che in mano non restino esclusivamente Cuori).</li>
-			<li>Chi gioca la carta più alta del seme d'uscita vince la presa e apre la presa successiva.</li>
+			<li><strong>Che cosa passare.</strong> Prima di tutto le Picche alte (Donna, Re e Asso), se hai poche altre
+			Picche: con il Re e l'Asso rischi di prendere la Donna. Poi i Cuori alti.</li>
+			<li><strong>Resta senza un seme.</strong> Se finisci presto i Fiori o i Quadri, quando qualcuno li gioca puoi
+			scartare un Cuore o la Donna di Picche.</li>
+			<li><strong>Stai sotto.</strong> Quando rispondi, gioca la carta più alta che non prende. Se in tavola c'è un 10 e
+			tu hai il 4 e l'8, metti l'8: non prende nemmeno quello, e ti tieni il 4 per dopo.</li>
+			<li><strong>Togliti presto le carte alte.</strong> Nelle prime prese è più difficile che ti scarichino addosso dei
+			punti. La primissima, poi, non costa niente: se hai una carta alta di Fiori, giocala lì.</li>
+			<li><strong>Occhio al cappotto.</strong> Se uno sta prendendo tutti i punti, cerca di prendere tu almeno un Cuore:
+			ti costa un punto, ma ne eviti 26.</li>
 		</ul>
 
-		<h2>Punteggio</h2>
-		<table>
-			<tr><th>Carta presa</th><th>Penalità</th></tr>
-			<tr><td>Ogni carta di Cuori (♥)</td><td><strong>1 punto</strong> (13 in tutto)</td></tr>
-			<tr><td>Donna di Picche (Q♠)</td><td><strong>13 punti</strong></td></tr>
-			<tr><td>Tutte le altre carte</td><td>0 punti</td></tr>
-		</table>
-		<p>In ogni mano sono quindi in palio esattamente <strong>26 punti</strong>.</p>
-
-		<h2>Il Cappotto (Shoot the Moon)</h2>
-		<p>Se un singolo giocatore riesce nell'impresa di prendere <strong>tutti i 26 punti</strong> della mano (tutti i
-		13 Cuori e la Donna di Picche), realizza un <strong>Cappotto</strong>: quel giocatore ottiene <strong>0 punti</strong>
-		e tutti gli altri 3 giocatori ricevono <strong>26 punti di penalità</strong> ciascuno!</p>
-
-		<h2>Fine della partita</h2>
-		<p>La partita termina non appena almeno un giocatore raggiunge o supera il <strong>limite stabilito</strong>
-		(100 punti nella partita classica, oppure 50 punti o mano singola). Vince il giocatore con il
-		<strong>punteggio totale più basso</strong>.</p>
-
-		<h2>Controlli di gioco</h2>
+		<h2>Sullo schermo</h2>
 		<ul>
-			<li><strong>NUOVA PARTITA:</strong> avvia una nuova partita scegliendo il limite di punti.</li>
-			<li><strong>👁 SCOPERTE:</strong> mostra o nasconde le carte in mano agli avversari (utile per studio o verifica).</li>
-			<li><strong>&#x1F50A; / &#x1F507; (Audio):</strong> abilita o disabilita gli effetti sonori del sito.</li>
+			<li><strong>Passare le carte:</strong> clicca le 3 carte che vuoi dare. Diventano gialle, e un altro clic annulla
+			la scelta. Poi premi <strong>PASSA 3 CARTE</strong>: quelle che ricevi restano illuminate d'azzurro per un paio di
+			secondi.</li>
+			<li><strong>Giocare una carta:</strong> basta un clic. Quando tocca a te, le carte che non puoi giocare diventano
+			più scure; se ne clicchi una, un messaggio ti dice perché.</li>
+			<li><strong>Raccogliere la presa:</strong> quando le carte in tavola sono quattro, il gioco si ferma per lasciartele
+			guardare. La carta che ha aperto ha il bordo rosso, quella che prende ha il bordo tratteggiato. Per andare avanti
+			clicca sul tavolo.</li>
+			<li><strong>Mazzetti coperti:</strong> sono le prese che ogni giocatore ha già fatto. Il numero dice quante sono, non
+			quanti punti valgono.</li>
+			<li><strong>Stato Mano:</strong> dice se i Cuori sono ancora chiusi o già rotti, a chi si passano le carte e a
+			quale presa siete arrivati.</li>
+			<li><strong>Punteggi:</strong> la colonna <em>Mano</em> conta i punti presi nella mano in corso, la colonna
+			<em>Tot</em> quelli delle mani già finite.</li>
+			<li><strong>👁 SCOPERTE:</strong> mostra le carte degli avversari, utile per imparare. Con <strong>COPERTE</strong>
+			si nascondono di nuovo.</li>
+			<li><strong>NUOVA PARTITA:</strong> dopo averti chiesto conferma, ricomincia da capo e ti fa scegliere di nuovo il
+			limite di punti.</li>
+			<li><strong>RIPRENDI LA PARTITA:</strong> se te ne vai a metà, quando torni trovi questo pulsante e continui
+			dallo stesso punto.</li>
+			<li><strong>&#x1F50A; / &#x1F507;:</strong> accende e spegne i suoni.</li>
 		</ul>
 
 		<p style="text-align: center;"><a href="hearts.html" onclick="goBack(); return false;" class="play-btn">Chiudi</a></p>

@@ -16,9 +16,58 @@
 
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="Description"
-		content="Official rules and instructions for playing Hearts online for free. Learn card passing, breaking Hearts, the Queen of Spades, and Shooting the Moon.">
+		content="How to play Hearts, explained from scratch with examples: what a trick is, passing 3 cards, breaking Hearts, the Queen of Spades and shooting the moon.">
 
 	<link rel="stylesheet" href="/testo.css">
+
+	<!-- What testo.css does not have: the example box and the drawn cards -->
+	<style>
+		.example-box {
+			background: #eef7f0;
+			border-left: 4px solid #27ae60;
+			padding: 12px 16px;
+			margin: 15px 0;
+			border-radius: 0 6px 6px 0;
+		}
+
+		.example-box > :first-child {
+			margin-top: 0;
+		}
+
+		.example-box > :last-child {
+			margin-bottom: 0;
+		}
+
+		/* The four cards of a trick in a row, with the player underneath */
+		.presa-ex {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px 20px;
+		}
+
+		.presa-ex > div {
+			width: 75px;
+			text-align: center;
+			font-size: 14px;
+			line-height: 1.4;
+		}
+
+		/* The same image the game uses: one column per rank, one row per suit */
+		.carta-ex {
+			display: block;
+			width: 71px;
+			height: 96px;
+			margin: 0 auto 4px;
+			background-image: url('images/scala40/conjollyplus.png');
+		}
+
+		/* Four in a row do not fit on a phone: two and two, never three and one */
+		@media (max-width: 500px) {
+			.presa-ex {
+				max-width: 170px;
+			}
+		}
+	</style>
 </head>
 
 <body>
@@ -36,62 +85,161 @@
 	<div class="content-box">
 		<h1>Rules of Hearts</h1>
 
-		<p><strong>Hearts</strong> is a classic 4-player trick-taking card game played with a standard 52-card deck.
-		Unlike most trick-taking games, the goal is to <strong>avoid taking penalty points</strong>: the player with
-		the <strong>lowest score</strong> at the end of the match wins.</p>
+		<p style="text-align: center; font-style: italic; margin-top: -6px; margin-bottom: 18px;">Kindly requested by Daniela</p>
 
-		<h2>Deal &amp; Card Ranking</h2>
-		<p>Each player is dealt <strong>13 cards</strong>. Cards in each suit rank from <strong>2</strong> (lowest) to
-		<strong>Ace</strong> (highest):
-		<code>2 &lt; 3 &lt; 4 &lt; 5 &lt; 6 &lt; 7 &lt; 8 &lt; 9 &lt; 10 &lt; J &lt; Q &lt; K &lt; A</code>.</p>
-		<p>There is no trump suit: the highest card of the led suit always wins the trick.</p>
+		<p><strong>Hearts</strong> is a card game for four players with no teams: here you play against three computer
+		opponents. In most card games you want to win points. In this one you want to avoid them.</p>
 
-		<h2>Passing 3 Cards</h2>
-		<p>Before the first trick of a hand, each player selects <strong>3 cards</strong> to pass face-down to another
-		player, rotating every 4 hands:</p>
+		<h2>The goal: score fewer points than the others</h2>
+		<p>In Hearts, points are a penalty: <strong>the lowest score wins</strong>. Only these cards are worth points:</p>
+		<table>
+			<tr><th>Card</th><th>Points</th></tr>
+			<tr><td>Each Heart (♥)</td><td><strong>1</strong></td></tr>
+			<tr><td>The Queen of Spades (Q♠)</td><td><strong>13</strong></td></tr>
+			<tr><td>All other cards</td><td>0</td></tr>
+		</table>
+		<p>So you try not to take any Hearts or the Queen of Spades, and to make the other players take them instead.</p>
+
+		<h2>How a trick works</h2>
+		<p>Going clockwise, each player puts one card on the table. When all four are down, one player takes them: that is a
+		<strong>trick</strong>. There are four rules:</p>
 		<ol>
-			<li><strong>Hand 1:</strong> pass 3 cards to the player on your <strong>left</strong>.</li>
-			<li><strong>Hand 2:</strong> pass 3 cards to the player on your <strong>right</strong>.</li>
-			<li><strong>Hand 3:</strong> pass 3 cards to the player <strong>across</strong> from you.</li>
-			<li><strong>Hand 4:</strong> <strong>Hold</strong> (no cards are passed).</li>
+			<li>The first player puts down any card they like: this is called <strong>leading</strong>. The suit of that card
+			counts for the whole trick.</li>
+			<li>The others must play a card <strong>of the same suit</strong> if they have one: this is called
+			<strong>following suit</strong>.</li>
+			<li>A player with no card of that suit plays any other card: this is called <strong>discarding</strong>. It is a
+			good moment to get rid of a Heart or the Queen of Spades.</li>
+			<li>All four cards go to whoever played <strong>the highest card of the suit that was led</strong>. Cards of the
+			other suits never win, even if they are higher: there are no trumps in Hearts.</li>
 		</ol>
-		<p>From Hand 5 onward, the cycle repeats starting with Left.</p>
+		<p>Whoever takes the trick gets the points in it, and leads the next one.</p>
+		<p>The suits are Hearts (♥), Diamonds (♦), Clubs (♣) and Spades (♠). In every suit the lowest card is the 2 and the
+		highest is the Ace: 2, 3, 4, 5, 6, 7, 8, 9, 10, J (Jack), Q (Queen), K (King), A (Ace).</p>
 
-		<h2>Playing Tricks</h2>
+		<div class="example-box">
+			<p><strong>Example.</strong> Marco leads the 7 of Diamonds. Then Anna, Maria and you play:</p>
+			<div class="presa-ex">
+				<div><span class="carta-ex" role="img" aria-label="7 of Diamonds"
+					style="background-position: -426px -96px;"></span><strong>Marco</strong><br>leads</div>
+				<div><span class="carta-ex" role="img" aria-label="10 of Diamonds"
+					style="background-position: -639px -96px;"></span><strong>Anna</strong><br>follows</div>
+				<div><span class="carta-ex" role="img" aria-label="Queen of Spades"
+					style="background-position: -781px -288px;"></span><strong>Maria</strong><br>discards</div>
+				<div><span class="carta-ex" role="img" aria-label="4 of Diamonds"
+					style="background-position: -213px -96px;"></span><strong>You</strong><br>follow</div>
+			</div>
+			<p>Anna has only one Diamond, the 10, and has to play it. Maria has no Diamonds and takes the chance to discard the
+			Queen of Spades. You follow with the 4.</p>
+			<p>Anna takes the trick, because the 10 is the highest Diamond. The Queen of Spades is in there, so Anna gets
+			<strong>13 points</strong>, and then leads the next trick.</p>
+		</div>
+
+		<h2>How a hand is played</h2>
+		<p>Thirteen tricks make a <strong>hand</strong>, and several hands make a game. Every hand goes like this:</p>
+		<ol>
+			<li>The whole deck is dealt, 52 cards with no jokers: <strong>13 cards each</strong>.</li>
+			<li>Each player picks <strong>3 of their cards</strong> and passes them to an opponent. Everybody does it at the
+			same time: you choose yours before you see the ones coming to you.</li>
+			<li>After the pass, whoever holds the <strong>2 of Clubs (2♣)</strong> leads the first trick, and must lead that
+			very card.</li>
+			<li>Play goes on until the cards run out, which means <strong>13 tricks</strong>.</li>
+			<li>The points are counted.</li>
+		</ol>
+		<p>The 3 cards do not always go to the same opponent:</p>
+		<table>
+			<tr><th>Hand</th><th>Who gets your 3 cards</th></tr>
+			<tr><td>1st</td><td>the player on your <strong>left</strong></td></tr>
+			<tr><td>2nd</td><td>the player on your <strong>right</strong></td></tr>
+			<tr><td>3rd</td><td>the player <strong>across</strong> from you</td></tr>
+			<tr><td>4th</td><td><strong>nobody</strong>: everyone plays the cards they were dealt</td></tr>
+		</table>
+		<p>From the 5th hand it starts over: left, right, across, nobody.</p>
+
+		<h2>Two things you cannot do</h2>
+		<ol>
+			<li><strong>You cannot discard points on the first trick.</strong> If you have no Clubs to follow the 2, you may
+			play any card except a Heart or the Queen of Spades.</li>
+			<li><strong>You cannot lead a Heart until Hearts are broken.</strong> Hearts are <em>broken</em> once somebody has
+			played one. It usually happens when a player cannot follow suit and discards a Heart. Until then, whoever leads
+			has to pick another suit.</li>
+		</ol>
+		<div class="example-box">
+			<strong>Example.</strong> Anna leads a Diamond. You have no Diamonds and discard the 5 of Hearts: now Hearts are
+			broken. From the next trick on, whoever leads may also lead a Heart.
+		</div>
+		<p>The Queen of Spades does not break Hearts and, once the first trick is over, you may lead it too.</p>
+		<p>These two rules give way only when you have nothing else to play. If you have only Hearts left, you may lead a
+		Heart. And if on the first trick you hold only cards that are worth points, you may discard one of them: it almost
+		never happens.</p>
+
+		<h2>Counting the points</h2>
+		<p>At the end of the hand what counts is the cards you have <strong>taken</strong>, not the ones you started with.
+		There are always <strong>26 points</strong> in play: 13 from the Hearts and 13 from the Queen of Spades.</p>
+		<div class="example-box">
+			<strong>Example.</strong> A hand might end like this:
+			<table>
+				<tr><th>Player</th><th>Cards taken</th><th>Points</th></tr>
+				<tr><td>You</td><td>3 Hearts</td><td><strong>3</strong></td></tr>
+				<tr><td>Marco</td><td>5 Hearts and the Queen of Spades</td><td><strong>18</strong></td></tr>
+				<tr><td>Anna</td><td>5 Hearts</td><td><strong>5</strong></td></tr>
+				<tr><td>Maria</td><td>no cards worth points</td><td><strong>0</strong></td></tr>
+			</table>
+		</div>
+
+		<h2>Shooting the moon</h2>
+		<p>There is one case in which taking points pays off: taking <strong>all</strong> of them. A player who takes all 13
+		Hearts and the Queen of Spades in one hand <strong>shoots the moon</strong>: that player scores
+		<strong>0 points</strong>, and each of the other three scores <strong>26</strong>.</p>
+		<p>It is a risky move: if even one Heart gets away it fails, and you are left with 25 points.</p>
+
+		<h2>When the game ends</h2>
+		<p>At the end of each hand, the points are added to the earlier ones. As soon as somebody reaches
+		<strong>100 points</strong>, or goes over, the game is finished and <strong>the lowest total wins</strong>. Players
+		who tie for the lowest total win together.</p>
+		<div class="example-box">
+			<strong>Example.</strong> Marco reaches 103 points, Maria has 88, Anna 64 and you 57. Marco has gone over 100, so
+			the game is finished: you win, because your total is the lowest.
+		</div>
+		<p>Before you start you can choose a shorter game: up to 50 points, or just one hand.</p>
+
+		<h2>A few tips to get started</h2>
 		<ul>
-			<li><strong>First trick:</strong> the player holding the <strong>2 of Clubs (2♣)</strong> must lead it.</li>
-			<li><strong>Following suit:</strong> play proceeds clockwise. Each player must follow the led suit if able;
-			only if void in that suit may a player discard a card of another suit.</li>
-			<li><strong>No points on trick 1:</strong> penalty cards (Hearts or the Queen of Spades) cannot be discarded
-			on the first trick, unless a player holds only penalty cards.</li>
-			<li><strong>Breaking Hearts:</strong> Hearts may not be led until a Heart has been discarded on a previous
-			trick (or a player holds only Hearts).</li>
-			<li>The winner of each trick leads the next trick.</li>
+			<li><strong>What to pass.</strong> First of all your high Spades (Queen, King and Ace), if you have few other
+			Spades: with the King or the Ace you risk taking the Queen. Then your high Hearts.</li>
+			<li><strong>Run out of a suit.</strong> If you use up your Clubs or Diamonds early, you can discard a Heart or the
+			Queen of Spades when somebody leads that suit.</li>
+			<li><strong>Stay under.</strong> When you follow suit, play the highest card that does not win. If there is a 10 on
+			the table and you have the 4 and the 8, play the 8: it does not win either, and you keep the 4 for later.</li>
+			<li><strong>Get rid of high cards early.</strong> In the first few tricks it is harder for the others to dump
+			points on you. And the very first trick costs nothing: if you have a high Club, play it there.</li>
+			<li><strong>Watch out for the moon.</strong> If one player is taking all the points, try to take at least one Heart
+			yourself: it costs you 1 point, but it saves you 26.</li>
 		</ul>
 
-		<h2>Scoring</h2>
-		<table>
-			<tr><th>Card taken</th><th>Penalty</th></tr>
-			<tr><td>Each Heart (♥)</td><td><strong>1 point</strong> (13 total)</td></tr>
-			<tr><td>Queen of Spades (Q♠)</td><td><strong>13 points</strong></td></tr>
-			<tr><td>All other cards</td><td>0 points</td></tr>
-		</table>
-		<p>There are exactly <strong>26 points</strong> in play every hand.</p>
-
-		<h2>Shooting the Moon</h2>
-		<p>If one player manages to capture <strong>all 26 points</strong> in a single hand (all 13 Hearts plus the
-		Queen of Spades), they <strong>Shoot the Moon</strong>: that player scores <strong>0 points</strong> and each
-		of the other 3 players receives <strong>26 penalty points</strong>!</p>
-
-		<h2>End of the Match</h2>
-		<p>The match ends as soon as any player reaches or exceeds the <strong>target score</strong> (100 points in
-		classic Hearts, or 50 points / single hand). The player with the <strong>lowest total score</strong> wins.</p>
-
-		<h2>Game Controls</h2>
+		<h2>On the screen</h2>
 		<ul>
-			<li><strong>NEW GAME:</strong> start a new match and choose the point limit.</li>
-			<li><strong>👁 OPEN HANDS:</strong> show or hide opponents' cards (handy for learning or testing).</li>
-			<li><strong>&#x1F50A; / &#x1F507; (Audio):</strong> toggle game sound effects across the site.</li>
+			<li><strong>Passing cards:</strong> click the 3 cards you want to give away. They turn yellow, and another click
+			undoes the choice. Then press <strong>PASS 3 CARDS</strong>: the ones you receive stay lit in light blue for a
+			couple of seconds.</li>
+			<li><strong>Playing a card:</strong> one click is enough. When it is your turn, the cards you cannot play turn
+			darker; if you click one, a message tells you why.</li>
+			<li><strong>Collecting the trick:</strong> when there are four cards on the table, the game stops so that you can
+			look at them. The card that was led has a red border, the one that takes the trick has a dashed border. Click the
+			table to go on.</li>
+			<li><strong>Face-down piles:</strong> these are the tricks each player has already taken. The number says how many
+			there are, not how many points they are worth.</li>
+			<li><strong>Hand Info:</strong> tells you whether Hearts are still locked or already broken, who the cards are
+			passed to, and which trick you are on.</li>
+			<li><strong>Scores:</strong> the <em>Hand</em> column counts the points taken in the current hand, the <em>Tot</em>
+			column those of the hands already finished.</li>
+			<li><strong>👁 OPEN HANDS:</strong> shows your opponents' cards, handy for learning. <strong>HIDE HANDS</strong>
+			covers them again.</li>
+			<li><strong>NEW GAME:</strong> after asking you to confirm, starts over and lets you choose the point limit
+			again.</li>
+			<li><strong>RESUME GAME:</strong> if you leave halfway through, you will find this button when you come back, and
+			you carry on from the same point.</li>
+			<li><strong>&#x1F50A; / &#x1F507;:</strong> turns the sound on and off.</li>
 		</ul>
 
 		<p style="text-align: center;"><a href="hearts-en.html" onclick="goBack(); return false;" class="play-btn">Close</a></p>

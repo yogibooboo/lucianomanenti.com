@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Gioca gratis a Hearts (Cuori / Peppa) online contro il computer con intelligenza artificiale avanzata. Evita i Cuori e la Donna di Picche o tenta il Cappotto (Shoot the Moon).">
 
-    <link rel="stylesheet" href="hearts.css?v=1.0" />
+    <link rel="stylesheet" href="hearts.css?v=1.8" />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,65 +54,61 @@
             <!-- Barra superiore destra -->
             <div class="pulsanti-top-destra">
                 <button id="btn-scoperte" class="pulsante-top" title="Mostra/nascondi le carte degli avversari">👁 SCOPERTE</button>
-                <a href="regole-hearts.html" target="_blank" class="pulsante-top">REGOLE</a>
             </div>
 
-            <!-- ================= COLONNA SINISTRA: PUNTEGGI & BILANCIO ================= -->
-            <div id="colonna-sinistra">
-                <div class="pannello-box">
-                    <div class="pannello-header">
-                        <span>Punteggi</span>
-                        <span id="info-mano-num">#1</span>
-                    </div>
-                    <table class="tabella-punti">
-                        <thead>
-                            <tr>
-                                <th>Giocatore</th>
-                                <th>Mano</th>
-                                <th>Tot</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-punteggi"></tbody>
-                    </table>
-                    <div class="traguardo-riga">
-                        <span>Limite:</span>
-                        <strong id="info-traguardo">100</strong>
-                    </div>
+            <!-- ================= ANGOLO ALTO-SINISTRA: PUNTEGGI ================= -->
+            <div id="pannello-punteggi" class="pannello-box">
+                <div class="pannello-header">
+                    <span>Punteggi</span>
+                    <span id="info-mano-num">#1</span>
                 </div>
-
-                <div class="pannello-box">
-                    <div class="pannello-header">
-                        <span>Bilancio</span>
-                        <button id="btn-reset-stats" title="Azzera il bilancio">&#10226;</button>
-                    </div>
-                    <div class="stats-righe">
-                        <div class="stat-blocco">
-                            <div class="stat-label">Vinte</div>
-                            <div class="stat-val" id="stat-vinte">0</div>
-                        </div>
-                        <div class="stat-blocco">
-                            <div class="stat-label">Perse</div>
-                            <div class="stat-val" id="stat-perse">0</div>
-                        </div>
-                    </div>
+                <table class="tabella-punti">
+                    <thead>
+                        <tr>
+                            <th>Giocatore</th>
+                            <th>Mano</th>
+                            <th>Tot</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-punteggi"></tbody>
+                </table>
+                <div class="traguardo-riga">
+                    <span>Limite:</span>
+                    <strong id="info-traguardo">100</strong>
                 </div>
             </div>
 
-            <!-- ================= COLONNA DESTRA: INFO MANO ================= -->
-            <div id="colonna-destra">
-                <div class="pannello-box">
-                    <div class="pannello-header">
-                        <span>Stato Mano</span>
+            <!-- ================= ANGOLO ALTO-DESTRA: STATO MANO ================= -->
+            <div id="pannello-info" class="pannello-box">
+                <div class="pannello-header">
+                    <span>Stato Mano</span>
+                </div>
+                <div class="info-riga">
+                    <span>Passaggio:</span>
+                    <strong id="info-passaggio">← Sinistra</strong>
+                </div>
+                <div class="info-riga">
+                    <span>Presa:</span>
+                    <strong id="info-presa-num">1 / 13</strong>
+                </div>
+                <div id="badge-cuori">♥ Cuori chiusi</div>
+            </div>
+
+            <!-- ================= ANGOLO BASSO-DESTRA: BILANCIO ================= -->
+            <div id="pannello-stats" class="pannello-box">
+                <div class="pannello-header">
+                    <span>Bilancio</span>
+                    <button id="btn-reset-stats" title="Azzera il bilancio">&#10226;</button>
+                </div>
+                <div class="stats-righe">
+                    <div class="stat-blocco">
+                        <div class="stat-label">Vinte</div>
+                        <div class="stat-val" id="stat-vinte">0</div>
                     </div>
-                    <div class="info-riga">
-                        <span>Passaggio:</span>
-                        <strong id="info-passaggio">← Sinistra</strong>
+                    <div class="stat-blocco">
+                        <div class="stat-label">Perse</div>
+                        <div class="stat-val" id="stat-perse">0</div>
                     </div>
-                    <div class="info-riga">
-                        <span>Presa:</span>
-                        <strong id="info-presa-num">1 / 13</strong>
-                    </div>
-                    <div id="badge-cuori">♥ Cuori chiusi</div>
                 </div>
             </div>
 
@@ -137,6 +133,12 @@
                 <span class="nome-avatar">Tu</span>
                 <span class="punti-badge"></span>
             </div>
+
+            <!-- ================= MAZZETTI CARTE ACQUISITE ================= -->
+            <div id="mazzetto-0" class="mazzetto-prese mazzetto-vert"></div>
+            <div id="mazzetto-1" class="mazzetto-prese mazzetto-orizz"></div>
+            <div id="mazzetto-2" class="mazzetto-prese mazzetto-vert"></div>
+            <div id="mazzetto-3" class="mazzetto-prese mazzetto-orizz"></div>
 
             <!-- ================= MANI DEGLI AVVERSARI ================= -->
             <div id="mano-alto"></div>
@@ -260,15 +262,14 @@
     <audio id="snd-scarta"    src="sounds/scala40/cardslide1.mp3"></audio>
     <audio id="snd-ordina"    src="sounds/scala40/cardslide5.mp3"></audio>
     <audio id="snd-ding"      src="sounds/scala40/ding.mp3"></audio>
-    <audio id="snd-donna"     src="sounds/scala40/thunder.mp3"></audio>
     <audio id="snd-cappotto"  src="sounds/scala40/tada.mp3"></audio>
     <audio id="snd-vittoria"  src="sounds/scala40/applause.mp3"></audio>
     <audio id="snd-sconfitta" src="sounds/scala40/haiperso.mp3"></audio>
 
     <!-- JS -->
-    <script src="hearts-core.js?v=1.1"></script>
+    <script src="hearts-core.js?v=1.9"></script>
     <script src="hearts-ai.js?v=1.0"></script>
-    <script src="hearts-ui.js?v=1.0"></script>
+    <script src="hearts-ui.js?v=1.11"></script>
 </body>
 
 </html>

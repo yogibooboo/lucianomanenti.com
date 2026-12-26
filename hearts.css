@@ -1,6 +1,7 @@
 /* ============================================================================
    HEARTS (CUORI / PEPPA) - Stili CSS
-   Layout canonico lucianomanenti.com: 1024x750px, feltro verde, sprite francesi
+   Layout stile Briscola: 1024x750px, feltro verde, carte tutte uguali (82x110),
+   mani laterali ruotate di 90°, pannelli nei 4 angoli.
    ============================================================================ */
 
 /* === BASE & LAYOUT === */
@@ -88,11 +89,11 @@ html, body {
 /* === BARRA SUPERIORE === */
 #titolo-gioco {
     position: absolute;
-    top: 6px;
+    top: 5px;
     left: 50%;
     transform: translateX(-50%);
     color: #ffd700;
-    font-size: 26px;
+    font-size: 25px;
     font-family: 'Slackey', 'Outfit', sans-serif;
     font-weight: bold;
     z-index: 1000;
@@ -106,7 +107,7 @@ html, body {
 
 .lang-switch-header {
     position: absolute;
-    top: 10px;
+    top: 8px;
     left: 14px;
     z-index: 1001;
     display: flex;
@@ -159,15 +160,9 @@ html, body {
     box-sizing: border-box;
     transition: background 0.2s;
 }
-.btn-audio-game::after {
-    content: "🔊";
-}
-.btn-audio-game.muted::after {
-    content: "🔇";
-}
-.btn-audio-game:hover {
-    background: rgba(255, 255, 255, 0.28);
-}
+.btn-audio-game::after { content: "🔊"; }
+.btn-audio-game.muted::after { content: "🔇"; }
+.btn-audio-game:hover { background: rgba(255, 255, 255, 0.28); }
 
 #btn-nuova-partita {
     height: 28px;
@@ -189,7 +184,7 @@ html, body {
 
 .pulsanti-top-destra {
     position: absolute;
-    top: 10px;
+    top: 8px;
     right: 14px;
     z-index: 1001;
     display: flex;
@@ -224,88 +219,93 @@ html, body {
     border-color: #ffd700;
 }
 
-/* === PANNELLI LATERALI (SINISTRA: PUNTEGGI + STATS, DESTRA: INFO MANO) === */
-#colonna-sinistra {
-    position: absolute;
-    top: 50px;
-    left: 12px;
-    width: 182px;
-    z-index: 200;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
+/* === PANNELLI NEI 4 ANGOLI (stile Briscola) === */
 .pannello-box {
-    background: rgba(0, 28, 10, 0.72);
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    border-radius: 8px;
-    padding: 8px 10px;
+    background: rgba(0, 32, 10, 0.65);
+    border: 2px solid rgba(100, 160, 110, 0.42);
+    border-radius: 10px;
+    padding: 7px 10px;
     color: #fff;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
+}
+
+/* Angolo alto-sinistra: Punteggi */
+#pannello-punteggi {
+    position: absolute;
+    top: 46px;
+    left: 14px;
+    width: 196px;
+    z-index: 200;
+}
+
+/* Angolo alto-destra: Stato Mano */
+#pannello-info {
+    position: absolute;
+    top: 46px;
+    right: 14px;
+    width: 186px;
+    z-index: 200;
+}
+
+/* Angolo basso-destra: Bilancio (come in Briscola) */
+#pannello-stats {
+    position: absolute;
+    bottom: 54px;
+    right: 14px;
+    width: 170px;
+    z-index: 200;
 }
 
 .pannello-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     color: #ffd700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    padding-bottom: 4px;
-    margin-bottom: 6px;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
 }
 
 .tabella-punti {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12.5px;
 }
 .tabella-punti th {
     font-size: 10px;
     color: rgba(255, 255, 255, 0.65);
     text-transform: uppercase;
     font-weight: 600;
-    padding-bottom: 3px;
+    padding-bottom: 2px;
     text-align: right;
 }
-.tabella-punti th:first-child {
-    text-align: left;
-}
+.tabella-punti th:first-child { text-align: left; }
 .tabella-punti td {
-    padding: 3px 2px;
+    padding: 2px 2px;
     text-align: right;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .tabella-punti td:first-child {
     text-align: left;
     font-weight: 600;
-    max-width: 82px;
+    max-width: 90px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.tabella-punti tr.riga-tu td:first-child {
-    color: #ffd700;
-}
-.tabella-punti tr.riga-turno {
-    background: rgba(255, 215, 0, 0.18);
-}
-.tabella-punti td.col-mano {
-    color: #ff9aa2;
-    font-weight: 600;
-}
-.tabella-punti td.col-tot {
-    color: #fff;
-    font-weight: 700;
-}
+.tabella-punti tr.riga-tu td:first-child { color: #ffd700; }
+.tabella-punti tr.riga-turno { background: rgba(255, 215, 0, 0.18); }
+.tabella-punti td.col-mano { color: #ff9aa2; font-weight: 600; }
+.tabella-punti td.col-tot { color: #fff; font-weight: 700; }
 
 .traguardo-riga {
-    margin-top: 5px;
-    padding-top: 4px;
+    margin-top: 4px;
+    padding-top: 3px;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 11px;
     color: rgba(255, 255, 255, 0.78);
@@ -323,9 +323,7 @@ html, body {
     padding: 0 2px;
     line-height: 1;
 }
-#btn-reset-stats:hover {
-    color: #ffd700;
-}
+#btn-reset-stats:hover { color: #ffd700; }
 .stats-righe {
     display: flex;
     justify-content: space-around;
@@ -333,25 +331,16 @@ html, body {
 }
 .stat-blocco .stat-label {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.7);
+    color: #aed6ae;
+    text-transform: uppercase;
 }
 .stat-blocco .stat-val {
     font-size: 18px;
     font-weight: 700;
     color: #ffd700;
 }
-
-/* Colonna destra: Info mano (passaggio + cuori rotti) */
-#colonna-destra {
-    position: absolute;
-    top: 50px;
-    right: 12px;
-    width: 176px;
-    z-index: 200;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+#stat-vinte { color: #7fe07f; }
+#stat-perse { color: #ff8f8f; }
 
 .info-riga {
     display: flex;
@@ -360,12 +349,8 @@ html, body {
     font-size: 12px;
     margin: 3px 0;
 }
-.info-riga span {
-    color: rgba(255, 255, 255, 0.75);
-}
-.info-riga strong {
-    color: #fff;
-}
+.info-riga span { color: rgba(255, 255, 255, 0.75); }
+.info-riga strong { color: #fff; }
 
 #badge-cuori {
     margin-top: 6px;
@@ -392,8 +377,8 @@ html, body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 82px;
-    z-index: 150;
+    width: 78px;
+    z-index: 180;
     pointer-events: none;
     transition: transform 0.2s;
 }
@@ -408,17 +393,17 @@ html, body {
 }
 .avatar-blocco.attivo img {
     border-color: #ffd700;
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.85);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.9);
 }
 .avatar-blocco .nome-avatar {
     margin-top: 3px;
     font-size: 12px;
     font-weight: 700;
     color: #fff;
-    background: rgba(0, 28, 10, 0.78);
+    background: rgba(0, 28, 10, 0.8);
     padding: 1px 7px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     white-space: nowrap;
 }
 .avatar-blocco.attivo .nome-avatar {
@@ -431,79 +416,191 @@ html, body {
     font-size: 11px;
     font-weight: 700;
     color: #ffb3ba;
-    background: rgba(140, 15, 30, 0.75);
+    background: rgba(140, 15, 30, 0.8);
     padding: 0 6px;
     border-radius: 8px;
     display: none;
 }
-.avatar-blocco .punti-badge.visibile {
-    display: inline-block;
-}
+.avatar-blocco .punti-badge.visibile { display: inline-block; }
 
-#avatar-alto     { top: 48px;  left: 248px; }
-#avatar-sinistra { top: 210px; left: 204px; }
-#avatar-destra   { top: 210px; right: 204px; }
-#avatar-basso    { bottom: 68px; left: 108px; }
+#avatar-alto     { top: 68px;    left: 218px; }
+#avatar-sinistra { top: 274px;   left: 150px; }
+#avatar-destra   { top: 274px;   right: 150px; }
+#avatar-basso    { bottom: 64px; left: 20px; }
 
-/* === MANI DEGLI AVVERSARI === */
-#mano-alto {
+/* === MAZZETTI CARTE ACQUISITE (1 per giocatore) === */
+.mazzetto-prese {
     position: absolute;
-    top: 48px;
-    left: 512px;
-    transform: translateX(-50%);
-    height: 82px;
-    z-index: 120;
+    z-index: 140;
+    border-radius: 7px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.22);
+    background: rgba(0, 28, 10, 0.32);
+    box-sizing: border-box;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+.mazzetto-prese.ha-carte {
+    border-style: solid;
+    border-color: rgba(255, 215, 0, 0.45);
+    background: rgba(0, 28, 10, 0.45);
+}
+.mazzetto-prese.mazzetto-pop {
+    animation: mazzettoPop 0.32s ease-out;
+}
+@keyframes mazzettoPop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
 }
 
-#mano-sinistra {
+.mazzetto-vert  { width: 62px; height: 84px; }
+.mazzetto-orizz { width: 84px; height: 62px; }
+
+#mazzetto-0 { bottom: 62px; left: 112px; }   /* Tu (basso-sinistra, tra avatar e mano) */
+#mazzetto-1 { top: 390px;   left: 148px; }   /* Sinistra (sotto avatar sinistra) */
+#mazzetto-2 { top: 68px;    left: 744px; }   /* Alto (a destra della mano in alto) */
+#mazzetto-3 { top: 390px;   right: 148px; }  /* Destra (sotto avatar destra) */
+
+.mazzetto-carta {
     position: absolute;
-    top: 294px;
-    left: 214px;
-    width: 66px;
-    height: 240px;
-    z-index: 120;
-}
-
-#mano-destra {
-    position: absolute;
-    top: 294px;
-    right: 214px;
-    width: 66px;
-    height: 240px;
-    z-index: 120;
-}
-
-/* === CARTE (SPRITE conjollyplus.png 71x96 px) === */
-.carta {
-    width: 71px;
-    height: 96px;
+    width: 69px;
+    height: 94px;
     background-image: url(images/scala40/conjollyplus.png);
     background-repeat: no-repeat;
     border-radius: 5px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+.mazzetto-vert .mazzetto-carta {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+}
+.mazzetto-orizz .mazzetto-carta {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(90deg) scale(0.8);
+}
+
+.mazzetto-conteggio {
+    position: relative;
+    z-index: 20;
+    min-width: 24px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: rgba(0, 24, 8, 0.88);
+    border: 1px solid #ffd700;
+    color: #ffd700;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+/* === CARTE VOLANTI (animazione spostamento) === */
+.carta-volante {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 69px;
+    height: 94px;
+    background-image: url(images/scala40/conjollyplus.png);
+    background-repeat: no-repeat;
+    border-radius: 5px;
+    box-shadow: 2px 6px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    z-index: 2000;
+    will-change: transform, opacity;
+}
+
+/* === CORNICI MANI (stile Briscola con bordo oro sul turno attivo) === */
+#mano-basso, #mano-alto, #mano-sinistra, #mano-destra {
+    border: 2px solid rgba(100, 160, 110, 0.38);
+    border-radius: 10px;
+    box-sizing: border-box;
+    background: rgba(0, 40, 10, 0.45);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+#mano-basso.turno-attivo, #mano-alto.turno-attivo,
+#mano-sinistra.turno-attivo, #mano-destra.turno-attivo {
+    border-color: #ffd700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+/* === CARTE TUTTE GRANDI UGUALI (69x94 scalato 1.18x ≈ 81x111 px) === */
+.carta {
+    width: 69px;
+    height: 94px;
+    background-image: url(images/scala40/conjollyplus.png);
+    background-repeat: no-repeat;
+    border-radius: 5px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35);
     box-sizing: border-box;
     flex-shrink: 0;
 }
 
-/* Carte avversari (piccole) */
-.carta-avv {
-    width: 71px;
-    height: 96px;
-    transform: scale(0.76);
-    transform-origin: top left;
+/* Mano in alto (Player 2): orizzontale, carte 82x110 */
+#mano-alto {
     position: absolute;
-}
-
-/* Mano del giocatore (in basso, carte belle grandi 1.12x) */
-#mano-basso {
-    position: absolute;
-    bottom: 52px;
+    top: 46px;
     left: 512px;
     transform: translateX(-50%);
-    height: 124px;
+    height: 126px;
+    min-width: 110px;
+    padding: 8px;
+    z-index: 120;
+}
+
+.carta-alto-wrap {
+    position: absolute;
+    top: 8px;
+    width: 82px;
+    height: 110px;
+}
+.carta-alto-wrap .carta {
+    transform: scale(1.15);
+    transform-origin: top left;
+}
+
+/* Mani laterali (Player 1 Sinistra e Player 3 Destra): carte 82x110 ruotate di 90° -> 110x82 */
+#mano-sinistra, #mano-destra {
+    position: absolute;
+    top: 204px;
+    width: 126px;
+    height: 344px;
+    padding: 8px;
+    z-index: 120;
+}
+#mano-sinistra { left: 14px; }
+#mano-destra   { right: 14px; }
+
+.carta-lat-wrap {
+    position: absolute;
+    left: 8px;
+    width: 110px;
+    height: 82px;
+}
+.carta-lat-wrap .carta {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(90deg) scale(1.15);
+}
+#mano-destra .carta-lat-wrap .carta {
+    transform: translate(-50%, -50%) rotate(-90deg) scale(1.15);
+}
+
+/* Mano del giocatore in basso (Player 0): carte 82x110 */
+#mano-basso {
+    position: absolute;
+    bottom: 44px;
+    left: 512px;
+    transform: translateX(-50%);
+    height: 130px;
+    min-width: 130px;
+    padding: 10px 10px 8px;
     z-index: 300;
     display: flex;
     align-items: flex-end;
@@ -512,93 +609,104 @@ html, body {
 
 .carta-giocatore-wrap {
     position: relative;
-    width: 48px;
-    height: 108px;
+    width: 44px;
+    height: 110px;
     transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
     cursor: pointer;
 }
 .carta-giocatore-wrap:last-child {
-    width: 80px;
+    width: 82px;
 }
-
 .carta-giocatore-wrap .carta {
-    transform: scale(1.12);
+    transform: scale(1.15);
     transform-origin: top left;
-    box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.5);
-}
-
-.carta-giocatore-wrap.giocabile:hover {
-    transform: translateY(-16px);
-    z-index: 400 !important;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .carta-giocatore-wrap.non-giocabile {
-    opacity: 0.6;
-    filter: brightness(0.78);
     cursor: not-allowed;
 }
-
-.carta-giocatore-wrap.selezionata {
-    transform: translateY(-22px);
-    z-index: 410 !important;
+.carta-giocatore-wrap.non-giocabile .carta {
+    filter: brightness(0.6) saturate(0.75);
 }
 .carta-giocatore-wrap.selezionata .carta {
     background-image: url(images/scala40/conjollyselplus.png);
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.9), -2px 4px 10px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.9), -2px 3px 8px rgba(0, 0, 0, 0.5);
 }
-
 .carta-giocatore-wrap.ricevuta .carta {
     box-shadow: 0 0 12px rgba(80, 220, 255, 0.95), -2px 3px 8px rgba(0, 0, 0, 0.5);
 }
 
-/* === TAVOLO DELLA PRESA CENTRALE === */
+/* === TAVOLO DELLA PRESA CENTRALE (carte 82x110, stessa dimensione!) === */
 #tavolo-presa {
     position: absolute;
-    top: 214px;
+    top: 192px;
     left: 512px;
     transform: translateX(-50%);
-    width: 286px;
-    height: 244px;
+    width: 320px;
+    height: 296px;
     z-index: 160;
     pointer-events: none;
 }
 
 .slot-carta {
     position: absolute;
-    width: 71px;
-    height: 96px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 82px;
+    height: 110px;
 }
 
-#slot-2 { top: 4px;    left: 107px; } /* Alto */
-#slot-1 { top: 72px;   left: 20px;  } /* Sinistra */
-#slot-3 { top: 72px;   right: 20px; } /* Destra */
-#slot-0 { bottom: 4px; left: 107px; } /* Basso (Tu) */
+#slot-2 { top: 4px;    left: 119px; } /* Alto */
+#slot-1 { top: 93px;   left: 20px;  } /* Sinistra */
+#slot-3 { top: 93px;   right: 20px; } /* Destra */
+#slot-0 { bottom: 4px; left: 119px; } /* Basso (Tu) */
 
 .slot-carta .carta {
-    animation: cartaGiocata 0.18s ease-out;
-}
-.slot-carta.vincente .carta {
-    box-shadow: 0 0 16px 3px rgba(255, 215, 0, 0.95);
-    transform: scale(1.06);
-    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    transform: scale(1.15);
+    transform-origin: top left;
 }
 
-@keyframes cartaGiocata {
-    from { transform: scale(0.82); opacity: 0.4; }
-    to   { transform: scale(1);    opacity: 1;   }
+/* Prima carta giocata nella presa: bordino rosso (stile Briscola) */
+.slot-carta.apertura .carta {
+    box-shadow: 0 0 0 2.5px #ff2222, 0 2px 6px rgba(0, 0, 0, 0.48);
+}
+
+/* Carta che prende: bordo a trattini ciano/nero animato (marching ants, stile Briscola) */
+.slot-carta.vincente .carta::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 7px;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(90deg, #00ffff 0 8px, #000000 8px 16px),
+        repeating-linear-gradient(90deg, #00ffff 0 8px, #000000 8px 16px),
+        repeating-linear-gradient(0deg, #00ffff 0 8px, #000000 8px 16px),
+        repeating-linear-gradient(0deg, #00ffff 0 8px, #000000 8px 16px);
+    background-size: 100% 3px, 100% 3px, 3px 100%, 3px 100%;
+    background-position: 0 0, 16px 100%, 0 16px, 100% 0;
+    background-repeat: no-repeat;
+    animation: marciapresa 0.6s linear infinite;
+}
+@keyframes marciapresa {
+    to {
+        background-position: 16px 0, 0 100%, 0 0, 100% 16px;
+    }
+}
+
+/* Cursore cliccabile sul tavolo in attesa di raccogliere la presa */
+#campogioco.attesa-raccolta {
+    cursor: pointer;
 }
 
 /* === PANNELLO PASSAGGIO 3 CARTE (AL CENTRO) === */
 #pannello-passaggio {
     position: absolute;
-    top: 270px;
+    top: 268px;
     left: 512px;
     transform: translateX(-50%);
     width: 310px;
-    background: rgba(0, 32, 12, 0.88);
+    background: rgba(0, 32, 12, 0.9);
     border: 2px solid #ffd700;
     border-radius: 12px;
     padding: 16px 18px;
@@ -615,13 +723,11 @@ html, body {
     color: #ffd700;
     margin-bottom: 6px;
 }
-
 #passaggio-sottotitolo {
     font-size: 13px;
     color: rgba(255, 255, 255, 0.88);
     margin-bottom: 12px;
 }
-
 #btn-conferma-passaggio {
     padding: 9px 24px;
     font-size: 15px;
@@ -644,17 +750,17 @@ html, body {
     transform: translateY(-1px);
 }
 
-/* === MESSAGGIO DI STATO E BANNER === */
+/* === MESSAGGIO DI STATO E TOAST === */
 #messaggio-stato {
     position: absolute;
-    top: 478px;
+    top: 506px;
     left: 512px;
     transform: translateX(-50%);
     color: #fff;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
-    background: rgba(0, 35, 10, 0.8);
+    background: rgba(0, 35, 10, 0.82);
     padding: 5px 18px;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.25);
@@ -675,7 +781,7 @@ html, body {
 
 #toast-avviso {
     position: absolute;
-    top: 444px;
+    top: 472px;
     left: 512px;
     transform: translateX(-50%);
     background: rgba(180, 24, 42, 0.94);
@@ -794,9 +900,7 @@ html, body {
     gap: 5px;
 }
 
-.opzione-gruppo {
-    margin: 12px 0 16px;
-}
+.opzione-gruppo { margin: 12px 0 16px; }
 .opzione-label {
     font-size: 13px;
     font-weight: 700;
@@ -822,9 +926,7 @@ html, body {
     cursor: pointer;
     transition: all 0.15s;
 }
-.btn-opzione-sel:hover {
-    border-color: #ffd700;
-}
+.btn-opzione-sel:hover { border-color: #ffd700; }
 .btn-opzione-sel.attiva {
     background: #ffd700;
     color: #143d1f;
@@ -889,10 +991,7 @@ html, body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     text-align: right;
 }
-.tabella-fine td:first-child {
-    text-align: left;
-    font-weight: 700;
-}
+.tabella-fine td:first-child { text-align: left; font-weight: 700; }
 .tabella-fine tr.vincitore-riga {
     background: rgba(255, 215, 0, 0.18);
     color: #ffd700;
@@ -915,7 +1014,38 @@ html, body {
     margin-top: 14px;
 }
 
-/* Modale fine partita posizionabile da site.js / setupAmazonFinishBanner */
-.modale-fine {
-    width: 540px;
+/* Modali con banner finish sopra (bassa e larga, stile Briscola/Tressette) */
+#modale-fine-mano,
+#modale-fine-partita {
+    width: 700px;
+    left: 162px;
+    top: 410px;
+    transform: none;
+    padding: 14px 24px 16px;
+    overflow: visible;
+}
+#modale-fine-mano .form-hearts-title,
+#modale-fine-partita .form-hearts-title {
+    font-size: 21px;
+    margin-bottom: 6px;
+}
+#modale-fine-mano .tabella-fine,
+#modale-fine-partita .tabella-fine {
+    margin: 6px 0 12px;
+    font-size: 13px;
+}
+#modale-fine-mano .tabella-fine th,
+#modale-fine-partita .tabella-fine th,
+#modale-fine-mano .tabella-fine td,
+#modale-fine-partita .tabella-fine td {
+    padding: 3px 8px;
+}
+
+#modale-conferma-nuova {
+    width: 700px;
+    left: 162px;
+    top: 465px;
+    transform: none;
+    padding: 20px 25px;
+    overflow: visible;
 }

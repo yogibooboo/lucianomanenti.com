@@ -27,11 +27,14 @@
         11: 'J', 12: 'Q', 13: 'K', 14: 'A'
     };
 
-    // Sprite conjollyplus.png: 17 colonne x 4 righe, carta 71x96 px
+    // Sprite conjollyplus.png: 17 colonne x 4 righe, passo 71x96 px,
+    // rettangolo opaco di ciascuna carta: 69x94 px (offset +1px su X per col>=1 e +1px su Y)
     // Colonna 0 = Asso, 1 = 2, ..., 12 = K, 16 = dorso
     // Righe: 0=Fiori(♣), 1=Quadri(♦), 2=Cuori(♥), 3=Picche(♠)
-    var CARD_W = 71;
-    var CARD_H = 96;
+    var CARD_W = 69;
+    var CARD_H = 94;
+    var STEP_X = 71;
+    var STEP_Y = 96;
     var SPRITE_ROW = [2, 1, 0, 3]; // riga dello sprite per seme: Cuori, Quadri, Fiori, Picche
 
     // Direzioni passaggio 3 carte per numero mano (0-indexed mod 4)
@@ -56,11 +59,13 @@
 
     function cardSpritePos(rank, suit) {
         var col = (rank === RANK_ACE) ? 0 : (rank - 1);
-        return { x: col * CARD_W, y: SPRITE_ROW[suit] * CARD_H };
+        var x = (col === 0) ? 0 : (col * STEP_X + 1);
+        var y = SPRITE_ROW[suit] * STEP_Y + 1;
+        return { x: x, y: y };
     }
 
     function cardBackSpritePos() {
-        return { x: 16 * CARD_W, y: 0 };
+        return { x: 16 * STEP_X + 1, y: 1 };
     }
 
     function cardLabel(card) {
@@ -126,7 +131,7 @@
 
     function creaStatoPartita(targetScore) {
         return {
-            targetScore: targetScore || 100, // 0 = mano singola
+            targetScore: targetScore === 0 ? 0 : (targetScore || 100), // 0 = mano singola
             matchScores: [0, 0, 0, 0],
             handIndex: 0,
             hands: [[], [], [], []],
@@ -459,21 +464,33 @@
             'pass-short-none':      '✕ Nessuno',
             'btn-passa':            'PASSA 3 CARTE',
             'seleziona-3':          'Scegli 3 carte da passare',
+            'distribuzione':        'Distribuzione delle carte...',
             'selezionate-n':        'Selezionate {n}/3 carte',
             'ricevute-da':          'Hai ricevuto 3 carte da {nome}',
+            'tu-passi-a':           'Passi 3 carte a {a}...',
+            'passa-a':              '{da} passa 3 carte a {a}...',
             'tocca-a-te':           'Tocca a te! Gioca una carta',
             'tocca-a-te-2c':        'Tocca a te! Apri con il 2♣',
             'turno-di':             'Sta giocando {nome}...',
-            'presa-vinta-da':       'Presa di {nome}',
+            'presa-vinta-tu':       'Prendi tu',
+            'presa-vinta-da':       'Prende {nome}',
             'presa-punti':          ' (+{pts} pt)',
+            'clicca-continua':      ' — clicca per raccogliere',
+            'cappotto-tu':          '🌙 CAPPOTTO! Hai fatto 26 punti: 0 a te, +26 agli altri!',
             'cappotto-banner':      '🌙 CAPPOTTO! {nome} fa 26 punti: 0 a {nome}, +26 agli altri!',
             'fine-mano-titolo':     'Fine Mano #{n}',
             'prossima-mano':        'PROSSIMA MANO',
             'hai-vinto':            'HAI VINTO!',
             'hai-perso':            'PARTITA TERMINATA',
             'parita':               'PARITÀ AL 1° POSTO!',
-            'vincitore-msg':        'Vince {nome} con {pts} punti!',
-            'tu-vinci-msg':         'Complimenti! Hai vinto con {pts} punti!',
+            'vincitore-msg':        'Vince {nome} con {punti}!',
+            'vincitori-msg':        'Vincono {nomi} con {punti}!',
+            'vincitori-tu-msg':     'Vincete {nomi} con {punti}!',
+            'vincitori-tu':         'tu',
+            'vincitori-e':          ' e ',
+            'un-punto':             '1 punto',
+            'n-punti':              '{pts} punti',
+            'tu-vinci-msg':         'Complimenti! Hai vinto con {punti}!',
             'conferma-abbandono':   'Vuoi davvero abbandonare la partita in corso?',
             'no-continua':          'NO, CONTINUA',
             'si-nuova':             'SÌ, NUOVA PARTITA',
@@ -519,21 +536,33 @@
             'pass-short-none':      '✕ Hold',
             'btn-passa':            'PASS 3 CARDS',
             'seleziona-3':          'Select 3 cards to pass',
+            'distribuzione':        'Dealing cards...',
             'selezionate-n':        'Selected {n}/3 cards',
             'ricevute-da':          'You received 3 cards from {nome}',
+            'tu-passi-a':           'Passing 3 cards to {a}...',
+            'passa-a':              '{da} passes 3 cards to {a}...',
             'tocca-a-te':           'Your turn! Play a card',
             'tocca-a-te-2c':        'Your turn! Lead the 2♣',
             'turno-di':             '{nome} is thinking...',
-            'presa-vinta-da':       '{nome} wins the trick',
+            'presa-vinta-tu':       'You take the trick',
+            'presa-vinta-da':       '{nome} takes the trick',
             'presa-punti':          ' (+{pts} pts)',
+            'clicca-continua':      ' — click to collect',
+            'cappotto-tu':          '🌙 SHOOT THE MOON! You took all 26: 0 for you, +26 for everyone else!',
             'cappotto-banner':      '🌙 SHOOT THE MOON! {nome} took all 26: 0 for {nome}, +26 for everyone else!',
             'fine-mano-titolo':     'End of Hand #{n}',
             'prossima-mano':        'NEXT HAND',
             'hai-vinto':            'YOU WIN!',
             'hai-perso':            'GAME OVER',
             'parita':               'TIED FOR 1ST PLACE!',
-            'vincitore-msg':        '{nome} wins with {pts} points!',
-            'tu-vinci-msg':         'Congratulations! You won with {pts} points!',
+            'vincitore-msg':        '{nome} wins with {punti}!',
+            'vincitori-msg':        '{nomi} win with {punti}!',
+            'vincitori-tu-msg':     '{nomi} win with {punti}!',
+            'vincitori-tu':         'You',
+            'vincitori-e':          ' and ',
+            'un-punto':             '1 point',
+            'n-punti':              '{pts} points',
+            'tu-vinci-msg':         'Congratulations! You won with {punti}!',
             'conferma-abbandono':   'Do you really want to abandon the current game?',
             'no-continua':          'NO, CONTINUE',
             'si-nuova':             'YES, NEW GAME',
