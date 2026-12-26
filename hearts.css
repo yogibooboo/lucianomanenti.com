@@ -1,0 +1,921 @@
+/* ============================================================================
+   HEARTS (CUORI / PEPPA) - Stili CSS
+   Layout canonico lucianomanenti.com: 1024x750px, feltro verde, sprite francesi
+   ============================================================================ */
+
+/* === BASE & LAYOUT === */
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Outfit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a5f2a;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.main-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* === SIDEBARS (per site.js / promozioni.js) === */
+.sidebar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    overflow-y: auto;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+#sidebar-left { left: 0; }
+#sidebar-right { right: 0; }
+
+/* === CAMPO DI GIOCO 1024x750 === */
+#campogioco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1024px;
+    height: 750px;
+    background: linear-gradient(135deg, #1a6b30 0%, #145524 50%, #0f4a1c 100%);
+    background-image: url(images/scala40/tappetoverde.png);
+    transform-origin: center center;
+    border-radius: 10px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+/* Filigrana discreta al centro */
+.filigrana-hearts {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    z-index: 1;
+    white-space: nowrap;
+}
+
+/* Overlay modali */
+#schermo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 750px;
+    background-color: rgba(0, 0, 0, 0.68);
+    z-index: 30000;
+    display: none;
+}
+
+/* === BARRA SUPERIORE === */
+#titolo-gioco {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffd700;
+    font-size: 26px;
+    font-family: 'Slackey', 'Outfit', sans-serif;
+    font-weight: bold;
+    z-index: 1000;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
+}
+#titolo-gioco .cuore-icon {
+    color: #ff4b5c;
+    margin-right: 4px;
+}
+
+.lang-switch-header {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lang-switch-header a,
+.modale-inizio-lang a {
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 0 8px;
+    height: 28px;
+    line-height: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: all 0.2s;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.lang-switch-header a.active,
+.modale-inizio-lang a.active {
+    background: #ffd700;
+    color: #143d1f;
+    border-color: #ffd700;
+}
+.lang-switch-header a:hover:not(.active),
+.modale-inizio-lang a:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+/* Audio toggle (compatibile con site.js initAudioToggle) */
+.btn-audio-game {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: background 0.2s;
+}
+.btn-audio-game::after {
+    content: "🔊";
+}
+.btn-audio-game.muted::after {
+    content: "🔇";
+}
+.btn-audio-game:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+#btn-nuova-partita {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #143d1f;
+    background: linear-gradient(180deg, #ffe066, #e6b800);
+    border: 1px solid #b38f00;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    transition: transform 0.12s, filter 0.15s;
+}
+#btn-nuova-partita:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.pulsanti-top-destra {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pulsante-top {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0, 35, 12, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+.pulsante-top:hover {
+    background: rgba(0, 50, 18, 0.8);
+    border-color: #ffd700;
+}
+.pulsante-top.attivo {
+    background: #ffd700;
+    color: #143d1f;
+    border-color: #ffd700;
+}
+
+/* === PANNELLI LATERALI (SINISTRA: PUNTEGGI + STATS, DESTRA: INFO MANO) === */
+#colonna-sinistra {
+    position: absolute;
+    top: 50px;
+    left: 12px;
+    width: 182px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pannello-box {
+    background: rgba(0, 28, 10, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.pannello-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+}
+
+.tabella-punti {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.tabella-punti th {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.65);
+    text-transform: uppercase;
+    font-weight: 600;
+    padding-bottom: 3px;
+    text-align: right;
+}
+.tabella-punti th:first-child {
+    text-align: left;
+}
+.tabella-punti td {
+    padding: 3px 2px;
+    text-align: right;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tabella-punti td:first-child {
+    text-align: left;
+    font-weight: 600;
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tabella-punti tr.riga-tu td:first-child {
+    color: #ffd700;
+}
+.tabella-punti tr.riga-turno {
+    background: rgba(255, 215, 0, 0.18);
+}
+.tabella-punti td.col-mano {
+    color: #ff9aa2;
+    font-weight: 600;
+}
+.tabella-punti td.col-tot {
+    color: #fff;
+    font-weight: 700;
+}
+
+.traguardo-riga {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Bilancio */
+#btn-reset-stats {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 2px;
+    line-height: 1;
+}
+#btn-reset-stats:hover {
+    color: #ffd700;
+}
+.stats-righe {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+.stat-blocco .stat-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.7);
+}
+.stat-blocco .stat-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffd700;
+}
+
+/* Colonna destra: Info mano (passaggio + cuori rotti) */
+#colonna-destra {
+    position: absolute;
+    top: 50px;
+    right: 12px;
+    width: 176px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-riga {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin: 3px 0;
+}
+.info-riga span {
+    color: rgba(255, 255, 255, 0.75);
+}
+.info-riga strong {
+    color: #fff;
+}
+
+#badge-cuori {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: all 0.25s;
+}
+#badge-cuori.rotti {
+    background: rgba(220, 38, 60, 0.38);
+    color: #ffd1d6;
+    border-color: #ff4b5c;
+    box-shadow: 0 0 8px rgba(255, 75, 92, 0.4);
+}
+
+/* === AVATAR GIOCATORI === */
+.avatar-blocco {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 82px;
+    z-index: 150;
+    pointer-events: none;
+    transition: transform 0.2s;
+}
+.avatar-blocco img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    background: #143d1f;
+}
+.avatar-blocco.attivo img {
+    border-color: #ffd700;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.85);
+}
+.avatar-blocco .nome-avatar {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0, 28, 10, 0.78);
+    padding: 1px 7px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    white-space: nowrap;
+}
+.avatar-blocco.attivo .nome-avatar {
+    background: #ffd700;
+    color: #143d1f;
+    border-color: #ffd700;
+}
+.avatar-blocco .punti-badge {
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffb3ba;
+    background: rgba(140, 15, 30, 0.75);
+    padding: 0 6px;
+    border-radius: 8px;
+    display: none;
+}
+.avatar-blocco .punti-badge.visibile {
+    display: inline-block;
+}
+
+#avatar-alto     { top: 48px;  left: 248px; }
+#avatar-sinistra { top: 210px; left: 204px; }
+#avatar-destra   { top: 210px; right: 204px; }
+#avatar-basso    { bottom: 68px; left: 108px; }
+
+/* === MANI DEGLI AVVERSARI === */
+#mano-alto {
+    position: absolute;
+    top: 48px;
+    left: 512px;
+    transform: translateX(-50%);
+    height: 82px;
+    z-index: 120;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+#mano-sinistra {
+    position: absolute;
+    top: 294px;
+    left: 214px;
+    width: 66px;
+    height: 240px;
+    z-index: 120;
+}
+
+#mano-destra {
+    position: absolute;
+    top: 294px;
+    right: 214px;
+    width: 66px;
+    height: 240px;
+    z-index: 120;
+}
+
+/* === CARTE (SPRITE conjollyplus.png 71x96 px) === */
+.carta {
+    width: 71px;
+    height: 96px;
+    background-image: url(images/scala40/conjollyplus.png);
+    background-repeat: no-repeat;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+/* Carte avversari (piccole) */
+.carta-avv {
+    width: 71px;
+    height: 96px;
+    transform: scale(0.76);
+    transform-origin: top left;
+    position: absolute;
+}
+
+/* Mano del giocatore (in basso, carte belle grandi 1.12x) */
+#mano-basso {
+    position: absolute;
+    bottom: 52px;
+    left: 512px;
+    transform: translateX(-50%);
+    height: 124px;
+    z-index: 300;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.carta-giocatore-wrap {
+    position: relative;
+    width: 48px;
+    height: 108px;
+    transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+    cursor: pointer;
+}
+.carta-giocatore-wrap:last-child {
+    width: 80px;
+}
+
+.carta-giocatore-wrap .carta {
+    transform: scale(1.12);
+    transform-origin: top left;
+    box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.carta-giocatore-wrap.giocabile:hover {
+    transform: translateY(-16px);
+    z-index: 400 !important;
+}
+
+.carta-giocatore-wrap.non-giocabile {
+    opacity: 0.6;
+    filter: brightness(0.78);
+    cursor: not-allowed;
+}
+
+.carta-giocatore-wrap.selezionata {
+    transform: translateY(-22px);
+    z-index: 410 !important;
+}
+.carta-giocatore-wrap.selezionata .carta {
+    background-image: url(images/scala40/conjollyselplus.png);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.9), -2px 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.carta-giocatore-wrap.ricevuta .carta {
+    box-shadow: 0 0 12px rgba(80, 220, 255, 0.95), -2px 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* === TAVOLO DELLA PRESA CENTRALE === */
+#tavolo-presa {
+    position: absolute;
+    top: 214px;
+    left: 512px;
+    transform: translateX(-50%);
+    width: 286px;
+    height: 244px;
+    z-index: 160;
+    pointer-events: none;
+}
+
+.slot-carta {
+    position: absolute;
+    width: 71px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#slot-2 { top: 4px;    left: 107px; } /* Alto */
+#slot-1 { top: 72px;   left: 20px;  } /* Sinistra */
+#slot-3 { top: 72px;   right: 20px; } /* Destra */
+#slot-0 { bottom: 4px; left: 107px; } /* Basso (Tu) */
+
+.slot-carta .carta {
+    animation: cartaGiocata 0.18s ease-out;
+}
+.slot-carta.vincente .carta {
+    box-shadow: 0 0 16px 3px rgba(255, 215, 0, 0.95);
+    transform: scale(1.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+@keyframes cartaGiocata {
+    from { transform: scale(0.82); opacity: 0.4; }
+    to   { transform: scale(1);    opacity: 1;   }
+}
+
+/* === PANNELLO PASSAGGIO 3 CARTE (AL CENTRO) === */
+#pannello-passaggio {
+    position: absolute;
+    top: 270px;
+    left: 512px;
+    transform: translateX(-50%);
+    width: 310px;
+    background: rgba(0, 32, 12, 0.88);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+    color: #fff;
+    z-index: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    display: none;
+}
+
+#passaggio-titolo {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffd700;
+    margin-bottom: 6px;
+}
+
+#passaggio-sottotitolo {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 12px;
+}
+
+#btn-conferma-passaggio {
+    padding: 9px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #143d1f;
+    background: linear-gradient(180deg, #ffe066, #e6b800);
+    border: 2px solid #b38f00;
+    border-radius: 7px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    transition: all 0.15s;
+}
+#btn-conferma-passaggio:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+}
+#btn-conferma-passaggio:not(:disabled):hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+/* === MESSAGGIO DI STATO E BANNER === */
+#messaggio-stato {
+    position: absolute;
+    top: 478px;
+    left: 512px;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    background: rgba(0, 35, 10, 0.8);
+    padding: 5px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    z-index: 250;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    white-space: nowrap;
+}
+#messaggio-stato.msg-giallo {
+    color: #ffd700;
+    border-color: rgba(255, 215, 0, 0.55);
+}
+#messaggio-stato.msg-rosso {
+    color: #ffd1d6;
+    background: rgba(150, 15, 30, 0.88);
+    border-color: #ff4b5c;
+}
+
+#toast-avviso {
+    position: absolute;
+    top: 444px;
+    left: 512px;
+    transform: translateX(-50%);
+    background: rgba(180, 24, 42, 0.94);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    z-index: 600;
+    display: none;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* === LINK IN BASSO === */
+.link-utility-bottom {
+    position: absolute;
+    bottom: 8px;
+    left: 14px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legal-links-hearts {
+    display: flex;
+    gap: 8px;
+    margin-left: 4px;
+}
+.legal-links-hearts a {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 11px;
+    text-decoration: none;
+}
+.legal-links-hearts a:hover {
+    color: #ffd700;
+    text-decoration: underline;
+}
+
+.link-giochi-hearts {
+    position: absolute;
+    bottom: 8px;
+    right: 14px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pulsante-link-hearts {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: rgba(0, 35, 12, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    transition: all 0.18s;
+}
+.pulsante-link-hearts:hover {
+    background: rgba(0, 55, 20, 0.9);
+    border-color: #ffd700;
+    color: #ffd700;
+}
+.pulsante-home-hearts {
+    background: linear-gradient(180deg, #ffe066, #d4a600);
+    color: #143d1f;
+    border-color: #b38f00;
+}
+.pulsante-home-hearts:hover {
+    background: #ffe885;
+    color: #0e2d16;
+}
+
+/* === MODALI === */
+.form-hearts {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 480px;
+    max-width: 92%;
+    background: linear-gradient(180deg, #1b5e2e 0%, #103d1d 100%);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    padding: 22px 26px;
+    color: #fff;
+    z-index: 31000;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+    box-sizing: border-box;
+    text-align: center;
+    display: none;
+}
+
+.form-hearts-title {
+    font-family: 'Slackey', 'Outfit', sans-serif;
+    font-size: 24px;
+    color: #ffd700;
+    margin-bottom: 14px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.modale-inizio-lang {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    gap: 5px;
+}
+
+.opzione-gruppo {
+    margin: 12px 0 16px;
+}
+.opzione-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+}
+.opzione-bottoni {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.btn-opzione-sel {
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(0, 25, 8, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-opzione-sel:hover {
+    border-color: #ffd700;
+}
+.btn-opzione-sel.attiva {
+    background: #ffd700;
+    color: #143d1f;
+    border-color: #ffd700;
+}
+
+.btn-continua {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 26px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #143d1f;
+    background: linear-gradient(180deg, #ffe066, #e6b800);
+    border: 2px solid #b38f00;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.12s, filter 0.15s;
+}
+.btn-continua:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
+.regole-brevi {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: rgba(0, 20, 8, 0.45);
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: left;
+}
+
+.modale-footer-links {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Tabella fine mano / fine partita */
+.tabella-fine {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 14px;
+}
+.tabella-fine th {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #ffd700;
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+    text-align: right;
+}
+.tabella-fine th:first-child { text-align: left; }
+.tabella-fine td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: right;
+}
+.tabella-fine td:first-child {
+    text-align: left;
+    font-weight: 700;
+}
+.tabella-fine tr.vincitore-riga {
+    background: rgba(255, 215, 0, 0.18);
+    color: #ffd700;
+}
+.banner-cappotto {
+    background: rgba(255, 215, 0, 0.18);
+    border: 1px solid #ffd700;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffe885;
+}
+
+.conferma-bottoni {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+/* Modale fine partita posizionabile da site.js / setupAmazonFinishBanner */
+.modale-fine {
+    width: 540px;
+}

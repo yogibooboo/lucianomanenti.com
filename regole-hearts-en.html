@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+
+	<!-- Shared site utilities: GA, icons, navigation -->
+	<script src="site.js" defer></script>
+
+	<title>Hearts Rules - How to Play - lucianomanenti.com</title>
+	<link rel="canonical" href="https://www.lucianomanenti.com/regole-hearts-en.html">
+	<link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/regole-hearts.html">
+	<link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/regole-hearts-en.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/regole-hearts.html">
+	<link rel="manifest" href="/favicon/site.webmanifest">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="Description"
+		content="Official rules and instructions for playing Hearts online for free. Learn card passing, breaking Hearts, the Queen of Spades, and Shooting the Moon.">
+
+	<link rel="stylesheet" href="/testo.css">
+</head>
+
+<body>
+	<div class="top-bar">
+		<a href="hearts-en.html" id="btn-back" class="back-btn" onclick="goBack(); return false;">&#x2190;
+			Back</a>
+		<div class="lang-switch">
+			<a href="regole-hearts.html" id="btn-it">Italiano</a>
+			<a href="regole-hearts-en.html" id="btn-en" class="active">English</a>
+		</div>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="content-box">
+		<h1>Rules of Hearts</h1>
+
+		<p><strong>Hearts</strong> is a classic 4-player trick-taking card game played with a standard 52-card deck.
+		Unlike most trick-taking games, the goal is to <strong>avoid taking penalty points</strong>: the player with
+		the <strong>lowest score</strong> at the end of the match wins.</p>
+
+		<h2>Deal &amp; Card Ranking</h2>
+		<p>Each player is dealt <strong>13 cards</strong>. Cards in each suit rank from <strong>2</strong> (lowest) to
+		<strong>Ace</strong> (highest):
+		<code>2 &lt; 3 &lt; 4 &lt; 5 &lt; 6 &lt; 7 &lt; 8 &lt; 9 &lt; 10 &lt; J &lt; Q &lt; K &lt; A</code>.</p>
+		<p>There is no trump suit: the highest card of the led suit always wins the trick.</p>
+
+		<h2>Passing 3 Cards</h2>
+		<p>Before the first trick of a hand, each player selects <strong>3 cards</strong> to pass face-down to another
+		player, rotating every 4 hands:</p>
+		<ol>
+			<li><strong>Hand 1:</strong> pass 3 cards to the player on your <strong>left</strong>.</li>
+			<li><strong>Hand 2:</strong> pass 3 cards to the player on your <strong>right</strong>.</li>
+			<li><strong>Hand 3:</strong> pass 3 cards to the player <strong>across</strong> from you.</li>
+			<li><strong>Hand 4:</strong> <strong>Hold</strong> (no cards are passed).</li>
+		</ol>
+		<p>From Hand 5 onward, the cycle repeats starting with Left.</p>
+
+		<h2>Playing Tricks</h2>
+		<ul>
+			<li><strong>First trick:</strong> the player holding the <strong>2 of Clubs (2♣)</strong> must lead it.</li>
+			<li><strong>Following suit:</strong> play proceeds clockwise. Each player must follow the led suit if able;
+			only if void in that suit may a player discard a card of another suit.</li>
+			<li><strong>No points on trick 1:</strong> penalty cards (Hearts or the Queen of Spades) cannot be discarded
+			on the first trick, unless a player holds only penalty cards.</li>
+			<li><strong>Breaking Hearts:</strong> Hearts may not be led until a Heart has been discarded on a previous
+			trick (or a player holds only Hearts).</li>
+			<li>The winner of each trick leads the next trick.</li>
+		</ul>
+
+		<h2>Scoring</h2>
+		<table>
+			<tr><th>Card taken</th><th>Penalty</th></tr>
+			<tr><td>Each Heart (♥)</td><td><strong>1 point</strong> (13 total)</td></tr>
+			<tr><td>Queen of Spades (Q♠)</td><td><strong>13 points</strong></td></tr>
+			<tr><td>All other cards</td><td>0 points</td></tr>
+		</table>
+		<p>There are exactly <strong>26 points</strong> in play every hand.</p>
+
+		<h2>Shooting the Moon</h2>
+		<p>If one player manages to capture <strong>all 26 points</strong> in a single hand (all 13 Hearts plus the
+		Queen of Spades), they <strong>Shoot the Moon</strong>: that player scores <strong>0 points</strong> and each
+		of the other 3 players receives <strong>26 penalty points</strong>!</p>
+
+		<h2>End of the Match</h2>
+		<p>The match ends as soon as any player reaches or exceeds the <strong>target score</strong> (100 points in
+		classic Hearts, or 50 points / single hand). The player with the <strong>lowest total score</strong> wins.</p>
+
+		<h2>Game Controls</h2>
+		<ul>
+			<li><strong>NEW GAME:</strong> start a new match and choose the point limit.</li>
+			<li><strong>👁 OPEN HANDS:</strong> show or hide opponents' cards (handy for learning or testing).</li>
+			<li><strong>&#x1F50A; / &#x1F507; (Audio):</strong> toggle game sound effects across the site.</li>
+		</ul>
+
+		<p style="text-align: center;"><a href="hearts-en.html" onclick="goBack(); return false;" class="play-btn">Close</a></p>
+	</div>
+
+	<div class="striscia"></div>
+
+	<div class="nav-links" data-comune></div>
+
+	<p class="copyright">
+		© 2026 Luciano Manenti
+	</p>
+
+	<script>
+		var PAGINA_GIOCO = 'hearts-en.html';
+		function goBack() {
+			if (window.history.length > 1) {
+				window.location.href = PAGINA_GIOCO;
+				return;
+			}
+			window.close();
+		}
+	</script>
+</body>
+
+</html>

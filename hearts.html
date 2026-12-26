@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+
+    <!-- Funzioni comuni del sito: GA, icone, audio, navigazione, layout -->
+    <script src="site.js"></script>
+
+    <title>Hearts (Cuori / Peppa) Online Gratis - lucianomanenti.com</title>
+    <link rel="canonical" href="https://www.lucianomanenti.com/hearts.html">
+    <link rel="alternate" hreflang="it" href="https://www.lucianomanenti.com/hearts.html">
+    <link rel="alternate" hreflang="en" href="https://www.lucianomanenti.com/hearts-en.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.lucianomanenti.com/hearts.html">
+    <link rel="manifest" href="favicon/site.webmanifest">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description"
+        content="Gioca gratis a Hearts (Cuori / Peppa) online contro il computer con intelligenza artificiale avanzata. Evita i Cuori e la Donna di Picche o tenta il Cappotto (Shoot the Moon).">
+
+    <link rel="stylesheet" href="hearts.css?v=1.0" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Slackey&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        window.gameConfig = { gaPrefix: 'HEARTS_' };
+    </script>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div id="campogioco">
+            <!-- Filigrana -->
+            <div class="filigrana-hearts">♥ Hearts ♠</div>
+
+            <!-- Overlay modali -->
+            <div id="schermo"></div>
+
+            <!-- Barra superiore sinistra: lingua, audio, nuova partita -->
+            <div class="lang-switch-header">
+                <a href="hearts.html" class="active">IT</a>
+                <a href="hearts-en.html">EN</a>
+                <div id="btn-audio" class="btn-audio-game" aria-label="Audio" title="Audio on/off"></div>
+                <button id="btn-nuova-partita" title="Inizia una nuova partita">NUOVA PARTITA</button>
+            </div>
+
+            <!-- Titolo -->
+            <div id="titolo-gioco"><span class="cuore-icon">♥</span>Hearts Luciano</div>
+
+            <!-- Barra superiore destra -->
+            <div class="pulsanti-top-destra">
+                <button id="btn-scoperte" class="pulsante-top" title="Mostra/nascondi le carte degli avversari">👁 SCOPERTE</button>
+                <a href="regole-hearts.html" target="_blank" class="pulsante-top">REGOLE</a>
+            </div>
+
+            <!-- ================= COLONNA SINISTRA: PUNTEGGI & BILANCIO ================= -->
+            <div id="colonna-sinistra">
+                <div class="pannello-box">
+                    <div class="pannello-header">
+                        <span>Punteggi</span>
+                        <span id="info-mano-num">#1</span>
+                    </div>
+                    <table class="tabella-punti">
+                        <thead>
+                            <tr>
+                                <th>Giocatore</th>
+                                <th>Mano</th>
+                                <th>Tot</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-punteggi"></tbody>
+                    </table>
+                    <div class="traguardo-riga">
+                        <span>Limite:</span>
+                        <strong id="info-traguardo">100</strong>
+                    </div>
+                </div>
+
+                <div class="pannello-box">
+                    <div class="pannello-header">
+                        <span>Bilancio</span>
+                        <button id="btn-reset-stats" title="Azzera il bilancio">&#10226;</button>
+                    </div>
+                    <div class="stats-righe">
+                        <div class="stat-blocco">
+                            <div class="stat-label">Vinte</div>
+                            <div class="stat-val" id="stat-vinte">0</div>
+                        </div>
+                        <div class="stat-blocco">
+                            <div class="stat-label">Perse</div>
+                            <div class="stat-val" id="stat-perse">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= COLONNA DESTRA: INFO MANO ================= -->
+            <div id="colonna-destra">
+                <div class="pannello-box">
+                    <div class="pannello-header">
+                        <span>Stato Mano</span>
+                    </div>
+                    <div class="info-riga">
+                        <span>Passaggio:</span>
+                        <strong id="info-passaggio">← Sinistra</strong>
+                    </div>
+                    <div class="info-riga">
+                        <span>Presa:</span>
+                        <strong id="info-presa-num">1 / 13</strong>
+                    </div>
+                    <div id="badge-cuori">♥ Cuori chiusi</div>
+                </div>
+            </div>
+
+            <!-- ================= AVATAR DEI 4 GIOCATORI ================= -->
+            <div id="avatar-alto" class="avatar-blocco">
+                <img src="" alt="">
+                <span class="nome-avatar"></span>
+                <span class="punti-badge"></span>
+            </div>
+            <div id="avatar-sinistra" class="avatar-blocco">
+                <img src="" alt="">
+                <span class="nome-avatar"></span>
+                <span class="punti-badge"></span>
+            </div>
+            <div id="avatar-destra" class="avatar-blocco">
+                <img src="" alt="">
+                <span class="nome-avatar"></span>
+                <span class="punti-badge"></span>
+            </div>
+            <div id="avatar-basso" class="avatar-blocco">
+                <img src="favicon/apple-touch-icon.png" alt="">
+                <span class="nome-avatar">Tu</span>
+                <span class="punti-badge"></span>
+            </div>
+
+            <!-- ================= MANI DEGLI AVVERSARI ================= -->
+            <div id="mano-alto"></div>
+            <div id="mano-sinistra"></div>
+            <div id="mano-destra"></div>
+
+            <!-- ================= TAVOLO PRESA CENTRALE ================= -->
+            <div id="tavolo-presa">
+                <div id="slot-2" class="slot-carta"></div>
+                <div id="slot-1" class="slot-carta"></div>
+                <div id="slot-3" class="slot-carta"></div>
+                <div id="slot-0" class="slot-carta"></div>
+            </div>
+
+            <!-- ================= PANNELLO PASSAGGIO 3 CARTE ================= -->
+            <div id="pannello-passaggio">
+                <div id="passaggio-titolo">Passa 3 carte a sinistra ←</div>
+                <div id="passaggio-sottotitolo">Scegli 3 carte da passare</div>
+                <button id="btn-conferma-passaggio" disabled>PASSA 3 CARTE</button>
+            </div>
+
+            <!-- ================= TOAST & MESSAGGIO DI STATO ================= -->
+            <div id="toast-avviso"></div>
+            <div id="messaggio-stato">Caricamento...</div>
+
+            <!-- ================= MANO DEL GIOCATORE ================= -->
+            <div id="mano-basso"></div>
+
+            <!-- ================= MODALI ================= -->
+            <!-- 1. Modale Inizio -->
+            <div id="modale-inizio" class="form-hearts">
+                <div class="modale-inizio-lang">
+                    <a href="hearts.html" class="active">IT</a>
+                    <a href="hearts-en.html">EN</a>
+                </div>
+                <div class="form-hearts-title">♥ Hearts ♠</div>
+
+                <button id="btn-riprendi" class="btn-continua"
+                    style="display:none; width:100%; max-width:280px; margin:0 auto 14px; background:#27ae60; border-color:#1e8449; color:#fff;">
+                    RIPRENDI LA PARTITA
+                </button>
+
+                <div class="opzione-gruppo">
+                    <div class="opzione-label">Limite partita:</div>
+                    <div class="opzione-bottoni">
+                        <button type="button" data-opt-target="100" class="btn-opzione-sel attiva">100 PUNTI</button>
+                        <button type="button" data-opt-target="50" class="btn-opzione-sel">50 PUNTI</button>
+                        <button type="button" data-opt-target="0" class="btn-opzione-sel">MANO SINGOLA</button>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-inizia" class="btn-continua" style="width:100%; max-width:250px;">INIZIA A GIOCARE</button>
+
+                <div class="regole-brevi">
+                    <strong>Regole rapide:</strong> 13 carte a testa, vince chi fa <strong>meno punti</strong>.
+                    Ogni <strong>Cuore (♥) vale 1 punto</strong>, la <strong>Donna di Picche (Q♠) vale 13 punti</strong>.
+                    A inizio mano si passano 3 carte (sinistra, destra, di fronte, poi nessun passaggio).
+                    Apre il <strong>2♣</strong>; niente punti alla prima presa; i Cuori si possono giocare in uscita solo dopo essere stati rotti.
+                    <strong>Cappotto:</strong> se fai tutti i 26 punti, ne prendi 0 e gli altri 3 ne prendono 26!
+                </div>
+
+                <div class="modale-footer-links">
+                    <a href="regole-hearts.html" target="_blank" class="pulsante-link-hearts">REGOLE COMPLETE</a>
+                    <a href="index.html" class="pulsante-link-hearts pulsante-home-hearts">TUTTI I GIOCHI</a>
+                </div>
+            </div>
+
+            <!-- 2. Modale Fine Mano -->
+            <div id="modale-fine-mano" class="form-hearts">
+                <div class="form-hearts-title" id="fine-mano-titolo">Fine Mano</div>
+                <div id="fine-mano-cappotto" class="banner-cappotto" style="display:none;"></div>
+                <div id="fine-mano-tabella"></div>
+                <button type="button" id="btn-prossima-mano" class="btn-continua" style="width:240px;">PROSSIMA MANO</button>
+            </div>
+
+            <!-- 3. Modale Fine Partita -->
+            <div id="modale-fine-partita" class="form-hearts modale-fine">
+                <div class="form-hearts-title" id="fine-partita-titolo">HAI VINTO!</div>
+                <div id="fine-partita-sottotitolo" style="color:#ffe885; font-size:15px; font-weight:700; margin-bottom:10px;"></div>
+                <div id="fine-partita-cappotto" class="banner-cappotto" style="display:none;"></div>
+                <div id="fine-partita-tabella"></div>
+                <button type="button" id="btn-nuova-fine" class="btn-continua" style="width:260px;">NUOVA PARTITA 🔄</button>
+            </div>
+
+            <!-- 4. Modale Conferma Abbandono -->
+            <div id="modale-conferma-nuova" class="form-hearts">
+                <div class="form-hearts-title">Nuova Partita</div>
+                <p style="font-size:16px; margin:8px 0 18px;">Vuoi davvero abbandonare la partita in corso?</p>
+                <div class="conferma-bottoni">
+                    <button type="button" id="btn-conferma-no" class="btn-continua">NO, CONTINUA</button>
+                    <button type="button" id="btn-conferma-si" class="btn-continua"
+                        style="background:#cc0c39; border-color:#990022; color:#fff;">S&Igrave;, NUOVA PARTITA</button>
+                </div>
+            </div>
+
+            <!-- ================= LINK IN BASSO ================= -->
+            <div class="link-utility-bottom">
+                <a href="aboutme.html" target="_blank" class="pulsante-link-hearts">Scrivetemi</a>
+                <a href="regole-hearts.html" target="_blank" class="pulsante-link-hearts">REGOLE</a>
+                <div class="legal-links-hearts">
+                    <a href="privacy.html" target="_blank">Privacy Policy</a>
+                    <a href="javascript:googlefc.callbackQueue.push(googlefc.showRevocationMessage)">Gestisci Cookie</a>
+                </div>
+            </div>
+
+            <div class="link-giochi-hearts">
+                <a href="tressette.html" class="pulsante-link-hearts">Tressette</a>
+                <a href="briscola.html" class="pulsante-link-hearts">Briscola</a>
+                <a href="burraco.html" class="pulsante-link-hearts">Burraco</a>
+                <a href="scala40.html" class="pulsante-link-hearts">Scala 40</a>
+                <a href="rummy.html" class="pulsante-link-hearts">Gin Rummy</a>
+                <a href="spider.html" class="pulsante-link-hearts">Spider</a>
+                <a href="index.html" class="pulsante-link-hearts pulsante-home-hearts">TUTTI I GIOCHI</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="snd-deal"      src="sounds/scala40/distribuisci10.mp3"></audio>
+    <audio id="snd-pesca"     src="sounds/scala40/cardplace1.mp3"></audio>
+    <audio id="snd-scarta"    src="sounds/scala40/cardslide1.mp3"></audio>
+    <audio id="snd-ordina"    src="sounds/scala40/cardslide5.mp3"></audio>
+    <audio id="snd-ding"      src="sounds/scala40/ding.mp3"></audio>
+    <audio id="snd-donna"     src="sounds/scala40/thunder.mp3"></audio>
+    <audio id="snd-cappotto"  src="sounds/scala40/tada.mp3"></audio>
+    <audio id="snd-vittoria"  src="sounds/scala40/applause.mp3"></audio>
+    <audio id="snd-sconfitta" src="sounds/scala40/haiperso.mp3"></audio>
+
+    <!-- JS -->
+    <script src="hearts-core.js?v=1.1"></script>
+    <script src="hearts-ai.js?v=1.0"></script>
+    <script src="hearts-ui.js?v=1.0"></script>
+</body>
+
+</html>
