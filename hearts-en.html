@@ -18,7 +18,7 @@
     <meta name="Description"
         content="Play classic Hearts online for free against a strong AI. Avoid Hearts and the Queen of Spades, or Shoot the Moon!">
 
-    <link rel="stylesheet" href="hearts.css?v=1.8" />
+    <link rel="stylesheet" href="hearts.css?v=1.9" />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +53,7 @@
 
             <!-- Top-right bar -->
             <div class="pulsanti-top-destra">
+                <button id="btn-annulla" class="pulsante-top" title="Undo last move" disabled>↩ UNDO</button>
                 <button id="btn-scoperte" class="pulsante-top" title="Show/hide opponents' cards">👁 OPEN HANDS</button>
             </div>
 
@@ -267,9 +268,9 @@
     <audio id="snd-sconfitta" src="sounds/scala40/haiperso.mp3"></audio>
 
     <!-- JS -->
-    <script src="hearts-core.js?v=1.10"></script>
+    <script src="hearts-core.js?v=1.11"></script>
     <script src="hearts-ai.js?v=1.0"></script>
-    <script src="hearts-ui.js?v=1.12"></script>
+    <script src="hearts-ui.js?v=1.13"></script>
 </body>
 
 </html>

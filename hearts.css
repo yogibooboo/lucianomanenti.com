@@ -213,6 +213,10 @@ html, body {
     background: rgba(0, 50, 18, 0.8);
     border-color: #ffd700;
 }
+.pulsante-top:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 .pulsante-top.attivo {
     background: #ffd700;
     color: #143d1f;

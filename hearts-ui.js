@@ -38,6 +38,7 @@
     var animGen = 0;                // contatore generazionale per annullare callback obsoleti
     var dealVisibleCounts = null;   // [n0, n1, n2, n3] durante l'animazione di distribuzione
     var dealTimers = [];            // timer attivi durante la distribuzione
+    var undoStack = [];             // stato (in JSON) prima di ogni carta giocata da Tu nella mano in corso
     var ultimaPresaVisibile = null; // { cards, winner, points } durante la pausa
     var timerAI = null;
     var timerPresa = null;
@@ -544,6 +545,7 @@
         renderManoGiocatore();
         renderTavoloPresa();
         renderPannelloPassaggio();
+        aggiornaBtnAnnulla();
     }
 
     // ─── INTERAZIONI GIOCATORE ──────────────────────────────────────────────
@@ -575,8 +577,36 @@
                 return;
             }
             var startPos = wrapEl ? coordsInCampo(wrapEl) : null;
+            undoStack.push(JSON.stringify(stato));
             eseguiGiocata(0, card, startPos);
         }
+    }
+
+    // ─── ANNULLA (come in Briscola: si torna a prima dell'ultima carta giocata da Tu) ───
+
+    function puoAnnullare() {
+        return !!stato && undoStack.length > 0 && !animazioneInCorso &&
+            (presaInAttesa || (stato.phase === 'play' && stato.currentPlayer === 0));
+    }
+
+    function aggiornaBtnAnnulla() {
+        var btn = document.getElementById('btn-annulla');
+        if (btn) btn.disabled = !puoAnnullare();
+    }
+
+    function annullaMossa() {
+        if (!puoAnnullare()) return;
+        clearTimeout(timerAI);
+        clearTimeout(timerRicevute);
+        stato = JSON.parse(undoStack.pop());
+        presaInAttesa = false;
+        pendingTrickRes = null;
+        ultimaPresaVisibile = null;
+        ricevuteHighlight = {};
+        salvaPartita();
+        renderTutto();
+        setMessaggio(Core.t('mossa-annullata'), 'msg-giallo');
+        suona('snd-pesca', 0.5);
     }
 
     function confermaPassaggioGiocatore() {
@@ -707,6 +737,7 @@
         renderAvatar();
         renderPunteggi();
         renderManoGiocatore();
+        aggiornaBtnAnnulla();
 
         if (p === 0) {
             var isFirstLead = (stato.trickNumber === 0 && stato.currentTrick.length === 0);
@@ -737,6 +768,7 @@
         renderManiAvversari();
         renderManoGiocatore();
         renderAvatar();
+        aggiornaBtnAnnulla();
 
         if (wasQS) {
             suona('snd-pesca', 0.5);
@@ -803,6 +835,7 @@
         }
 
         animazioneInCorso = true;
+        aggiornaBtnAnnulla();
         suona('snd-ordina', 0.45);
 
         var arrived = 0;
@@ -840,6 +873,10 @@
     }
 
     function gestisciFineMano(res) {
+        // Mano chiusa e punti assegnati: da qui non si torna più indietro
+        undoStack = [];
+        aggiornaBtnAnnulla();
+
         if (res.moonShooter >= 0) {
             suona('snd-cappotto', 0.7);
         } else {
@@ -1062,6 +1099,7 @@
         ultimaPresaVisibile = null;
         passSelezionate = [];
         ricevuteHighlight = {};
+        undoStack = [];
 
         Core.iniziaNuovaMano(stato);
         nascondiModali();
@@ -1226,6 +1264,16 @@
             btnSi.addEventListener('click', function () {
                 cancellaSalvataggio();
                 location.reload();
+            });
+        }
+
+        // Annulla l'ultima carta giocata. Il blur evita che lo Spazio usato per
+        // raccogliere la presa prema di nuovo il pulsante
+        var btnAnnulla = document.getElementById('btn-annulla');
+        if (btnAnnulla) {
+            btnAnnulla.addEventListener('click', function () {
+                btnAnnulla.blur();
+                annullaMossa();
             });
         }
 
