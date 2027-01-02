@@ -183,7 +183,8 @@
         E: EN ? 'jurassic' : 'giurassico',
         F: EN ? 'space' : 'spazio',
         G: EN ? 'aquarium' : 'acquario',
-        H: EN ? 'money' : 'soldi'
+        H: EN ? 'money' : 'soldi',
+        I: EN ? 'orient' : 'oriente'
     };
     function t(k, v) {
         return T[k].replace(/\{(\w+)\}/g, function (m, n) { return v && v[n] !== undefined ? v[n] : m; });
